@@ -28,6 +28,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-007](docs/ai-log/AI-007.md) | 2026-11-25 | Design / UC-001 | OpenAI Codex (GPT-6) | Publish the layered class model | [Model](docs/diagrams/README.md) | N/A (documentation) |
 | [AI-008](docs/ai-log/AI-008.md) | 2026-11-25 | Role C / NFR-006 | OpenAI Codex | Typed use-case outcomes and logging | hexa_application | ~100% of changed product code |
 | [AI-009](docs/ai-log/AI-009.md) | 2026-11-27 | UC-002 / FR-004 | OpenAI Codex | Define Lines placement and acceptance scenarios | AI-009 | N/A (documentation) |
+| [AI-010](docs/ai-log/AI-010.md) | 2026-11-27 | FR-001 | OpenAI Codex | Game selector and Lines navigation | app/ | ~100% of changed product code |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
