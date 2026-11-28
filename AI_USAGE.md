@@ -29,7 +29,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-008](docs/ai-log/AI-008.md) | 2026-11-25 | Role C / NFR-006 | OpenAI Codex | Typed use-case outcomes and logging | hexa_application | ~100% of changed product code |
 | [AI-009](docs/ai-log/AI-009.md) | 2026-11-27 | UC-002 / FR-004 | OpenAI Codex | Define Lines placement and acceptance scenarios | AI-009 | N/A (documentation) |
 | [AI-010](docs/ai-log/AI-010.md) | 2026-11-27 | FR-001 | OpenAI Codex | Game selector and Lines navigation | [PR #18](https://github.com/hexablock-g5-ucab/hexablock-app/pull/18) | ~100% of changed product code |
-| [AI-011](docs/ai-log/AI-011.md) | 2026-11-28 | Testing guidelines | Claude Opus 5.5 | Port the API testing rules to the app as project rules and agent config | PR pending | N/A (documentation), reviewed by Daniel |
+| [AI-011](docs/ai-log/AI-011.md) | 2026-11-28 | Testing guidelines | Claude Opus 5.5 | Port the API testing rules to the app as project rules and agent config | [PR #19](https://github.com/hexablock-g5-ucab/hexablock-app/pull/19) | N/A (documentation), reviewed by Daniel |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
