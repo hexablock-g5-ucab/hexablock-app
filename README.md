@@ -96,6 +96,10 @@ cd ../../app
 flutter test
 ```
 
+Good tests protect against regressions, resist refactoring, give fast feedback and stay maintainable.
+Tests reach use cases and policies through a Testing API in each package's `test/testing_api/`.
+The [testing rules](harness/rules/testing.md) are the single source for humans and agents.
+
 [CI](.github/workflows/ci.yml) also discovers package test directories. The [release workflow](.github/workflows/release.yml) builds an APK for version tags.
 
 ## AI usage, contributing and license
