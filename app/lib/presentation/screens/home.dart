@@ -7,9 +7,9 @@ class _Home extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: _PageBody(
       children: [
-        const Text(
-          'HexaBlock',
-          style: TextStyle(
+        Text(
+          context.l10n.common_appTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w900,
             fontSize: 46,
             letterSpacing: -2.8,
@@ -18,9 +18,9 @@ class _Home extends StatelessWidget {
         ),
         const Divider(color: _ink),
         const SizedBox(height: 18),
-        const Text(
-          'Elige un juego',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        Text(
+          context.l10n.common_chooseGame,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
         Material(
@@ -31,18 +31,18 @@ class _Home extends StatelessWidget {
             key: const Key("open-lines"),
             onTap: () => Navigator.of(context)
                 .push(MaterialPageRoute<void>(builder: (_) => const _Lines())),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _BoardPrint(),
+                const _BoardPrint(),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(22, 8, 18, 18),
+                  padding: const EdgeInsets.fromLTRB(22, 8, 18, 18),
                   child: Row(
                     children: [
                       Expanded(
                         child: Text(
-                          'Hexa Lines',
-                          style: TextStyle(
+                          context.l10n.lines_title,
+                          style: const TextStyle(
                             fontSize: 32,
                             color: _paper,
                             fontWeight: FontWeight.w800,
@@ -50,7 +50,7 @@ class _Home extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Icon(Icons.arrow_forward, color: _mint),
+                      const Icon(Icons.arrow_forward, color: _mint),
                     ],
                   ),
                 ),
@@ -59,23 +59,22 @@ class _Home extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        for (final game in ['Hexa Sort', 'Hexa Merge'])
+        for (final (key, title, icon) in [
+          ('sort-option', context.l10n.sort_title, Icons.layers_outlined),
+          ('merge-option', context.l10n.merge_title, Icons.filter_2_outlined),
+        ])
           ListTile(
-            key: Key(game == "Hexa Sort" ? "sort-option" : "merge-option"),
+            key: Key(key),
             contentPadding: EdgeInsets.zero,
             enabled: false,
-            leading: Icon(
-              game == 'Hexa Sort'
-                  ? Icons.layers_outlined
-                  : Icons.filter_2_outlined,
-            ),
+            leading: Icon(icon),
             title: Text(
-              game,
+              title,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
-            trailing: const Text(
-              'Próximamente',
-              style: TextStyle(color: Color(0xff586461)),
+            trailing: Text(
+              context.l10n.common_comingSoon,
+              style: const TextStyle(color: Color(0xff586461)),
             ),
             shape: const Border(bottom: BorderSide(color: Color(0xffcccfc3))),
           ),

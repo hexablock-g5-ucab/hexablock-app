@@ -9,40 +9,40 @@ class _Lines extends StatelessWidget {
     appBar: AppBar(
       backgroundColor: _paper,
       foregroundColor: _ink,
-      title: const Text('Hexa Lines'),
+      title: Text(context.l10n.lines_title),
     ),
-    body: const _PageBody(
+    body: _PageBody(
       children: [
         Text(
-          'Cómo jugar',
-          style: TextStyle(
+          context.l10n.lines_guideTitle,
+          style: const TextStyle(
             fontSize: 40,
             fontWeight: FontWeight.w800,
             color: _ink,
             letterSpacing: -1.8,
           ),
         ),
-        SizedBox(height: 18),
-        ColoredBox(color: _field, child: _BoardPrint()),
-        SizedBox(height: 20),
+        const SizedBox(height: 18),
+        const ColoredBox(color: _field, child: _BoardPrint()),
+        const SizedBox(height: 20),
         Text(
-          'Completa líneas en tres direcciones',
-          style: TextStyle(
+          context.l10n.lines_guideGoal,
+          style: const TextStyle(
             fontSize: 25,
             fontWeight: FontWeight.w700,
             height: 1.15,
           ),
         ),
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
         Text(
-          'Gira una pieza de la bandeja y colócala en un espacio libre. Cuando llenas una línea de borde a borde, sus fichas desaparecen.',
-          style: TextStyle(fontSize: 18, height: 1.5),
+          context.l10n.lines_guideInstructions,
+          style: const TextStyle(fontSize: 18, height: 1.5),
         ),
-        SizedBox(height: 24),
-        Divider(color: Color(0xffcccfc3)),
+        const SizedBox(height: 24),
+        const Divider(color: Color(0xffcccfc3)),
         Text(
-          'Partida próximamente disponible.',
-          style: TextStyle(color: Color(0xff53605b)),
+          context.l10n.lines_guideUnavailable,
+          style: const TextStyle(color: Color(0xff53605b)),
         ),
       ],
     ),

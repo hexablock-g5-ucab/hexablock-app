@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n/l10n.dart';
+
 part 'presentation/screens/home.dart';
 part 'presentation/screens/lines.dart';
 
@@ -18,7 +20,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'HexaBlock',
+    onGenerateTitle: (context) => context.l10n.common_appTitle,
+    supportedLocales: appSupportedLocales,
+    localizationsDelegates: appLocalizationsDelegates,
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: _field),

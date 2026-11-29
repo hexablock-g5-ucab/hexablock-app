@@ -117,6 +117,18 @@ abstract class AppLocalizations {
   /// **'HexaBlock Suite'**
   String get common_appTitle;
 
+  /// No description provided for @common_chooseGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a game'**
+  String get common_chooseGame;
+
+  /// No description provided for @common_comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get common_comingSoon;
+
   /// No description provided for @common_defeatTitle.
   ///
   /// In en, this message translates to:
@@ -152,6 +164,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Victory!'**
   String get common_victoryTitle;
+
+  /// No description provided for @lines_guideGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete lines in three directions'**
+  String get lines_guideGoal;
+
+  /// No description provided for @lines_guideInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate a piece from the tray and place it in an empty space. Fill a line from edge to edge to clear its tiles.'**
+  String get lines_guideInstructions;
+
+  /// No description provided for @lines_guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get lines_guideTitle;
+
+  /// No description provided for @lines_guideUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Gameplay coming soon.'**
+  String get lines_guideUnavailable;
 
   /// No description provided for @lines_title.
   ///

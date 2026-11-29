@@ -21,6 +21,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_appTitle => 'HexaBlock Suite';
 
   @override
+  String get common_chooseGame => 'Choose a game';
+
+  @override
+  String get common_comingSoon => 'Coming soon';
+
+  @override
   String get common_defeatTitle => 'Game Over';
 
   @override
@@ -39,6 +45,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_victoryTitle => 'Victory!';
+
+  @override
+  String get lines_guideGoal => 'Complete lines in three directions';
+
+  @override
+  String get lines_guideInstructions =>
+      'Rotate a piece from the tray and place it in an empty space. Fill a line from edge to edge to clear its tiles.';
+
+  @override
+  String get lines_guideTitle => 'How to play';
+
+  @override
+  String get lines_guideUnavailable => 'Gameplay coming soon.';
 
   @override
   String get lines_title => 'Hexa Lines';
