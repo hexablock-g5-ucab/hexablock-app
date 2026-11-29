@@ -21,6 +21,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_appTitle => 'HexaBlock Suite';
 
   @override
+  String get common_chooseGame => 'Elige un juego';
+
+  @override
+  String get common_comingSoon => 'Próximamente';
+
+  @override
   String get common_defeatTitle => 'Fin de la partida';
 
   @override
@@ -39,6 +45,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get common_victoryTitle => '¡Victoria!';
+
+  @override
+  String get lines_guideGoal => 'Completa líneas en tres direcciones';
+
+  @override
+  String get lines_guideInstructions =>
+      'Gira una pieza de la bandeja y colócala en un espacio libre. Cuando llenas una línea de borde a borde, sus fichas desaparecen.';
+
+  @override
+  String get lines_guideTitle => 'Cómo jugar';
+
+  @override
+  String get lines_guideUnavailable => 'Partida próximamente disponible.';
 
   @override
   String get lines_title => 'Hexa Lines';
