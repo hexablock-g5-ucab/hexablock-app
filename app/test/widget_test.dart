@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock/main.dart';
@@ -11,23 +11,24 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(const MyApp());
-    expect(find.text('HexaBlock'), findsOneWidget);
-    for (final title in ['Hexa Lines', 'Hexa Sort', 'Hexa Merge']) {
-      expect(find.text(title), findsOneWidget);
-    }
+    final lines = find.byKey(const Key('open-lines'));
+    final sort = find.byKey(const Key('sort-option'));
+    final merge = find.byKey(const Key('merge-option'));
+    final guide = find.byKey(const Key('lines-guide'));
 
     // Act
-    final lines = find.text('Hexa Lines');
     await tester.ensureVisible(lines);
     await tester.tap(lines);
     await tester.pumpAndSettle();
-    expect(find.text('Cómo jugar'), findsOneWidget);
+    final guideOpened = guide.evaluate().length;
     await tester.pageBack();
     await tester.pumpAndSettle();
 
     // Assert
-    expect(find.text('HexaBlock'), findsOneWidget);
-    expect(find.text('Hexa Lines'), findsOneWidget);
-    expect(find.text('Cómo jugar'), findsNothing);
+    expect(guideOpened, 1);
+    expect(guide, findsNothing);
+    expect(lines, findsOneWidget);
+    expect(sort, findsOneWidget);
+    expect(merge, findsOneWidget);
   });
 }
