@@ -52,8 +52,8 @@ Breaking changes: add `!` after the scope (`feat(engine)!: ...`) and a `BREAKING
 ## Definition of Done
 
 - [ ] Behaviour matches the linked use case (no more, no less)
-- [ ] Tests follow AAA, are named `should_<result>_when_<condition>` and grouped by UC id
-- [ ] `flutter analyze && dart test && flutter test` passes locally
+- [ ] Tests follow the [testing rules](harness/rules/testing.md): TDD, three layers, AAA, named `should_<result>_when_<condition>` and grouped by UC id
+- [ ] `flutter analyze`, `dart test` in every `packages/*/` with tests and `flutter test` in `app/` pass locally ([commands](harness/rules/testing.md#running-the-tests))
 - [ ] Docs updated (README section, ADR, handoff) when relevant
 - [ ] `AI_USAGE.md` / `docs/ai-log/` entry written if AI was used
 - [ ] The author can explain every line in the defense
