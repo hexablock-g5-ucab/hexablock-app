@@ -30,9 +30,10 @@ Read before starting:
 ```bash
 dart format --output=none --set-exit-if-changed .
 flutter analyze
-(cd packages/hexa_engine && dart test)
-(cd app && flutter test)
 ```
+
+Then the tests of every `packages/*/` with a `test/` folder and of `app/`, with the sh or PowerShell commands in
+`harness/rules/testing.md` ("Running the tests").
 
 ## After completion
 

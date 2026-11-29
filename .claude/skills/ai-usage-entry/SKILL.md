@@ -4,7 +4,7 @@ description: Create or close an AI usage log entry (docs/ai-log/AI-xxx.md and th
 ---
 # ai-usage-entry
 
-1. Next free id from `AI_USAGE.md`.
+1. Next free id from `AI_USAGE.md`. Entries are numbered sequentially: right before merging, take the next free number on `develop`.
 2. Fill every field of the template; the prompt must be literal or a faithful paraphrase.
 3. "Modifications made by the team" must describe real human changes; ask if unknown.
 4. Estimate the % of AI-assisted code in the PR from the diff.

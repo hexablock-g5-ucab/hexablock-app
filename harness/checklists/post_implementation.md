@@ -7,10 +7,10 @@ type: checklists
 - [ ] Validation commands pass:
   ```bash
   dart format --output=none --set-exit-if-changed .
-flutter analyze
-(cd packages/hexa_engine && dart test)
-(cd app && flutter test)
+  flutter analyze
   ```
+  and the tests of every `packages/*/` with a `test/` folder and of `app/`
+  ([commands](../rules/testing.md#running-the-tests))
 - [ ] Each flow / rule of the UC has a test named `should_<result>_when_<condition>`
 - [ ] No outward dependency introduced (architecture test green)
 - [ ] Manual check done if UI, audio or network changed

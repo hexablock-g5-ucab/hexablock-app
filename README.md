@@ -83,21 +83,41 @@ stay out of the log. The first gameplay use case can reuse this wrapper when wir
 
 ## Running tests
 
-From the workspace root:
+From the workspace root, check the format and analyze:
 
 ```sh
 dart format --output=none --set-exit-if-changed .
 flutter analyze
-cd packages/hexa_engine
-dart test
-cd ../hexa_application
-dart test
-cd ../../app
-flutter test
+```
+
+Then run `dart test` in every package under `packages/` that has a `test/` folder, and `flutter test` in `app/`.
+
+sh (Git Bash, macOS, Linux):
+
+```sh
+(set -e
+  for pkg in packages/*/; do [ ! -d "$pkg/test" ] || (cd "$pkg" && dart test); done
+  cd app && flutter test)
+```
+
+PowerShell (Windows):
+
+```powershell
+& {
+  foreach ($pkg in Get-ChildItem packages -Directory) {
+    if (-not (Test-Path (Join-Path $pkg.FullName 'test'))) { continue }
+    Push-Location $pkg.FullName
+    try { dart test } finally { Pop-Location }
+    if ($LASTEXITCODE -ne 0) { throw "dart test failed in $($pkg.Name)" }
+  }
+  Push-Location app
+  try { flutter test } finally { Pop-Location }
+  if ($LASTEXITCODE -ne 0) { throw 'flutter test failed in app' }
+}
 ```
 
 Good tests protect against regressions, resist refactoring, give fast feedback and stay maintainable.
-Tests reach use cases and policies through a Testing API in each package's `test/testing_api/`.
+Tests reach use cases and policies through a Testing API in each package's `test/testing_api/`, with test data from Object Mothers in `test/mothers/`.
 The [testing rules](harness/rules/testing.md) are the single source for humans and agents.
 
 [CI](.github/workflows/ci.yml) also discovers package test directories. The [release workflow](.github/workflows/release.yml) builds an APK for version tags.
