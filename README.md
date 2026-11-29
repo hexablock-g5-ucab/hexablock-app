@@ -27,6 +27,10 @@ The engine owns geometry and game rules. Application use cases coordinate sessio
 
 [Editable source](docs/diagrams/clean-architecture.mmd)
 
+## Lines resolution
+
+After an accepted placement, collect complete axial lines on the post-placement board, then clear their union in one resolution. Two crossing lines count twice for scoring and share one removed cell. [Resolver](packages/hexa_engine/lib/src/variants/lines/line_clear_resolver.dart) · [Behaviour checks](packages/hexa_engine/test/line_clear_resolver_test.dart)
+
 ## Generic engine
 
 | Variant | Cell | Move | State | Piece source produces |

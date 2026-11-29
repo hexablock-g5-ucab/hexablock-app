@@ -26,6 +26,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-004](docs/ai-log/AI-004.md) | 2026-11-23 | Design baseline v6.3 | Claude Opus 5.5, reviewed with Gemini | Class model v6.3 and complete README diagram | [Model](docs/diagrams/README.md) | N/A (documentation) |
 | [AI-005](docs/ai-log/AI-005.md) | 2026-11-24 | Role C / NFR-006 | OpenAI Codex | Implement and test application logging | hexa_application | ~100% of new product code |
 | [AI-006](docs/ai-log/AI-006.md) | 2026-11-24 | Core engine / FR-003 | GitHub Copilot SDK in VS Code (model not disclosed) | Implement the generic hexa_engine core structures | packages/hexa_engine/lib/src | ~100% of new product code |
+| [AI-012](docs/ai-log/AI-012.md) | 2026-11-28 | UC-002 / FR-004 | OpenAI Codex | Resolve completed Lines | hexa_engine | ~100% of changed product code |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
