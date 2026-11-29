@@ -24,7 +24,7 @@ A Lines game is active on the radius-four board. At least one of the three tray 
 
 - **A1 (step 2):** An empty slot, an overlap or an off-board cell rejects the placement. Board, tray, score, streak and random sequence stay as they were.
 - **A2 (step 3):** An accepted move clears no line. The placed cells remain, placement points apply and the clearing streak resets.
-- **A3 (step 5):** After any refill, if no available piece fits in any orientation, the game shows defeat with the final score.
+- **A3 (step 5):** After every accepted placement, if no piece in the remaining tray (or the new tray after refill) fits in any orientation, the game shows defeat with the final score.
 
 ## Business rules and acceptance examples
 
@@ -43,4 +43,6 @@ Use a parameterized rule check for the three axes and one intersection regressio
 
 ## Open questions
 
-None recorded. Team review is required before treating this draft as approved.
+The model specifies 10 points per placed cell, a ×1.5 combo per extra line and the BR-002-3 streak tiers. Confirm the line bonus, the multiplier base and rounding before implementing score assertions.
+
+Worked proposal for review: with 50 points per cleared line, apply combo to the line bonus and streak to the whole turn, rounding once at the end. A three-cell placement clearing two lines on the fourth consecutive clearing turn would earn (3 × 10 + 2 × 50 × 1.5) × 2 = 360 points. The 50-point value and this order are provisional.
