@@ -12,6 +12,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 | --- | --- |
 | Claude Opus 5.5 (as reported in AI-001 and AI-002) | Initial analysis, repository scaffold review and tooling |
 | OpenAI Codex, GPT-6 | Class-model review, documentation and repository preparation |
+| GitHub Copilot SDK (model undisclosed) | Original core prototype, AI-006 |
 | Gemini (model not shown by the interface) | Review of the v6.1–v6.3 class model (AI-004) |
 | Antigravity (Gemini 4 Neon, High) | Role B localization configuration, ARB catalogs, tests and documentation (AI-015) |
 
@@ -26,11 +27,13 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-003](docs/ai-log/AI-003.md) | 2026-11-20 | Design baseline | OpenAI Codex | Final class model and documentation | [Model](docs/diagrams/README.md) | N/A (documentation) |
 | [AI-004](docs/ai-log/AI-004.md) | 2026-11-23 | Design baseline v6.3 | Claude Opus 5.5, reviewed with Gemini | Class model v6.3 and complete README diagram | [Model](docs/diagrams/README.md) | N/A (documentation) |
 | [AI-005](docs/ai-log/AI-005.md) | 2026-11-24 | Role C / NFR-006 | OpenAI Codex | Implement and test application logging | hexa_application | ~100% of new product code |
+| [AI-006](docs/ai-log/AI-006.md) | 2026-11-24 | Core prototype | GitHub Copilot SDK | Original core by Alejandro | [PR #13](https://github.com/hexablock-g5-ucab/hexablock-app/pull/13) | ~100% of original core |
 | [AI-007](docs/ai-log/AI-007.md) | 2026-11-25 | Design / UC-001 | OpenAI Codex (GPT-6) | Publish the layered class model | [Model](docs/diagrams/README.md) | N/A (documentation) |
 | [AI-008](docs/ai-log/AI-008.md) | 2026-11-25 | Role C / NFR-006 | OpenAI Codex | Typed use-case outcomes and logging | hexa_application | ~100% of changed product code |
 | [AI-009](docs/ai-log/AI-009.md) | 2026-11-27 | UC-002 / FR-004 | OpenAI Codex | Define Lines placement and acceptance scenarios | AI-009 | N/A (documentation) |
 | [AI-010](docs/ai-log/AI-010.md) | 2026-11-27 | FR-001 | OpenAI Codex | Game selector and Lines navigation | [PR #18](https://github.com/hexablock-g5-ucab/hexablock-app/pull/18) | ~100% of changed product code |
 | [AI-011](docs/ai-log/AI-011.md) | 2026-11-28 | Testing guidelines | Claude Opus 5.5 | Port the API testing rules to the app as project rules and agent config | [PR #19](https://github.com/hexablock-g5-ucab/hexablock-app/pull/19) | N/A (documentation), reviewed by Daniel |
+| [AI-014](docs/ai-log/AI-014.md) | 2026-11-30 | FR-003 / UC-002 | OpenAI Codex | Correct and publish hexagonal board geometry | hexa_engine | ~100% of product changes |
 | [AI-015](docs/ai-log/AI-015.md) | 2026-11-28 | Role B / FR-014 | Antigravity (Gemini 4 Neon, High) | Spanish/English l10n base and ARB tests | [PR #20](https://github.com/hexablock-g5-ucab/hexablock-app/pull/20) | ~100% of handwritten barrel (`l10n.dart`) |
 | [AI-016](docs/ai-log/AI-016.md) | 2026-11-30 | Role D / NFR-008 | Claude Opus 5.5 | Seeded generator and piece source, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #26](https://github.com/hexablock-g5-ucab/hexablock-app/pull/26) | ~100% of new product code (~110 lines) |
 
