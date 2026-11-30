@@ -29,6 +29,10 @@ The engine owns geometry and game rules. Application use cases coordinate sessio
 
 [Hexa Lines placement and acceptance examples](docs/specs/use-cases/UC-002-lines-placement.md)
 
+## Lines
+
+After a placement, `LineClearResolver.fullLines(board)` finds complete lines across the three axes. Pass those lines to `clear` to remove their union and preserve the previous board. See [UC-002](docs/specs/use-cases/UC-002-lines-placement.md).
+
 ## Generic engine
 
 Import `package:hexa_engine/hexa_engine.dart` for axial coordinates, hexagonal shapes and the immutable board. A radius-four board has 61 playable cells. Positive rotation steps turn clockwise in the pointy-top layout, and board rings are clipped at the edge.
