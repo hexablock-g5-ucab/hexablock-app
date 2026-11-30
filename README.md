@@ -31,6 +31,8 @@ The engine owns geometry and game rules. Application use cases coordinate sessio
 
 ## Generic engine
 
+Import `package:hexa_engine/hexa_engine.dart` for axial coordinates, hexagonal shapes and the immutable board. A radius-four board has 61 playable cells. Positive rotation steps turn clockwise in the pointy-top layout, and board rings are clipped at the edge.
+
 | Variant | Cell | Move | State | Piece source produces |
 | --- | --- | --- | --- | --- |
 | Lines | TileColor | PlacePiece | LinesState | `Piece<TileColor>` |
