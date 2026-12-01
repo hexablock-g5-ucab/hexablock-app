@@ -1,76 +1,62 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
+import 'mothers/line_clear_mother.dart';
+import 'testing_api/line_clear_testing_api.dart';
+
 void main() {
-  const resolver = LineClearResolver();
-  final shape = HexagonShape(4);
+  group('UC-002 · complete lines and simultaneous clearing', () {
+    for (final axis in HexAxis.values) {
+      test('should_detect_complete_mixed_color_line_on_${axis.name}', () {
+        final game = LineClearTestApi(LineClearMother.line(axis));
 
-  for (final axis in HexAxis.values) {
-    final coords = shape.cells.where((coord) {
-      return switch (axis) {
-        HexAxis.q => coord.q == -1,
-        HexAxis.r => coord.r == -1,
-        HexAxis.s => coord.s == -1,
-      };
-    }).toList();
+        final lines = game.detect();
 
-    test('should_detect_line_when_${axis.name}_line_is_full', () {
-      // Arrange
-      final board = HexBoard(shape, {
-        for (final coord in coords)
-          coord: coord == coords.first ? 'red' : 'blue',
+        expect(lines, [(axis: axis, value: -1)]);
       });
 
-      // Act
-      final lines = resolver.fullLines(board);
+      test('should_detect_no_line_when_${axis.name}_line_has_a_gap', () {
+        final game = LineClearTestApi(LineClearMother.line(axis, gap: true));
 
-      // Assert
-      expect(lines, [(axis: axis, value: -1)]);
-    });
+        final lines = game.detect();
 
-    test('should_keep_tiles_when_${axis.name}_line_has_a_gap', () {
-      // Arrange
-      final board = HexBoard(shape, {
-        for (final coord in coords)
-          if (coord != coords[1]) coord: 'green',
+        expect(lines, isEmpty);
       });
+    }
 
-      // Act
-      final lines = resolver.fullLines(board);
-      final cleared = resolver.clear(board, lines);
+    test('should_keep_tiles_when_no_lines_are_selected_for_clearing', () {
+      final game = LineClearTestApi(LineClearMother.line(HexAxis.r, gap: true));
 
-      // Assert
-      expect(lines, isEmpty);
-      expect(cleared.cells, board.cells);
+      final result = game.clear([]);
+
+      expect(result.cells, game.originalCells);
     });
-  }
 
-  test('should_clear_union_when_two_complete_lines_intersect', () {
-    // Arrange
-    const survivor = HexCoord(1, -1);
-    final tiles = {
-      for (final coord in shape.cells)
-        if (coord.q == 0 || coord.r == 0) coord: 'blue',
-      survivor: 'yellow',
-    };
-    const center = HexCoord(0, 0);
-    final before = HexBoard(shape, Map.of(tiles)..remove(center));
+    test('should_detect_each_intersecting_line_once', () {
+      final game = LineClearTestApi(LineClearMother.crossWithSurvivor());
 
-    // Act
-    final board = before.put(center, 'blue');
-    final lines = resolver.fullLines(board);
-    final cleared = resolver.clear(board, lines);
+      final lines = game.detect();
 
-    // Assert
-    expect(
-      lines,
-      unorderedEquals([
-        (axis: HexAxis.q, value: 0),
-        (axis: HexAxis.r, value: 0),
-      ]),
+      expect(lines, unorderedEquals(LineClearMother.crossingLines));
+    });
+
+    test(
+      'should_remove_union_and_keep_unrelated_tile_when_lines_intersect',
+      () {
+        final game = LineClearTestApi(LineClearMother.crossWithSurvivor());
+
+        final result = game.clear(LineClearMother.crossingLines);
+
+        game.expectOnlySurvivor(result);
+      },
     );
-    expect(cleared.cells, {survivor: 'yellow'});
-    expect(board.cells, tiles);
-    expect(before.isFree(center), isTrue);
+
+    test('should_preserve_original_board_when_clearing_intersecting_lines', () {
+      final game = LineClearTestApi(LineClearMother.crossWithSurvivor());
+
+      game.clear(LineClearMother.crossingLines);
+
+      game.expectOriginalBoard();
+    });
   });
 }
