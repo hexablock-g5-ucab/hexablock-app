@@ -37,3 +37,7 @@ into `MaterialApp` (do not use `AppLocalizations.localizationsDelegates` directl
 uses its own `MaterialLocalizations`). Access strings via `context.l10n`. Add new keys to both
 `app_en.arb` and `app_es.arb` in strict alphabetical order using prefixes `auth_`, `common_`,
 `lines_`, `merge_`, or `sort_`, then re-run `cd app && flutter gen-l10n`.
+
+## Role B · rules specification · 2026-11-28
+
+Canonical game rules and boundary cases for Sort (no stars), Lines (with base/combo scoring pending `UC-002`), and Merge (including v6.3 `GoalReached` + `ongoing` and 1-move undo limits) live in [docs/RULES.md](RULES.md). Use Section 5's edge-case matrix when deriving unit tests for `hexa_engine/lib/src/variants/`.
