@@ -14,7 +14,8 @@ abstract final class BoardGeometryMother {
     int radius = 2,
     int centerValue = 2,
     bool eastFirst = false,
-  }) => HexBoard(HexagonShape(radius), eastFirst
-      ? {east: 4, origin: centerValue}
-      : {origin: centerValue, east: 4});
+  }) => HexBoard(
+    HexagonShape(radius),
+    eastFirst ? {east: 4, origin: centerValue} : {origin: centerValue, east: 4},
+  );
 }
