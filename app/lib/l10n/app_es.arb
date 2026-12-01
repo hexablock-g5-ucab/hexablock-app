@@ -1,0 +1,18 @@
+{
+  "@@locale": "es",
+  "auth_loginAction": "Iniciar sesión",
+  "auth_registerAction": "Crear cuenta",
+  "common_appTitle": "HexaBlock Suite",
+  "common_defeatTitle": "Fin de la partida",
+  "common_languageLabel": "Idioma",
+  "common_retry": "Reintentar",
+  "common_score": "Puntaje: {score}",
+  "common_settingsTitle": "Ajustes",
+  "common_victoryTitle": "¡Victoria!",
+  "lines_title": "Hexa Lines",
+  "merge_title": "Hexa Merge",
+  "merge_undoAction": "Deshacer",
+  "sort_levelLabel": "Nivel {number}",
+  "sort_nextLevel": "Siguiente nivel",
+  "sort_title": "Hexa Sort"
+}

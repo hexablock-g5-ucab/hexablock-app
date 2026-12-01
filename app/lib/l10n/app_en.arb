@@ -1,0 +1,34 @@
+{
+  "@@locale": "en",
+  "auth_loginAction": "Sign in",
+  "auth_registerAction": "Create account",
+  "common_appTitle": "HexaBlock Suite",
+  "common_defeatTitle": "Game Over",
+  "common_languageLabel": "Language",
+  "common_retry": "Retry",
+  "common_score": "Score: {score}",
+  "@common_score": {
+    "description": "Formatted score label shown in game and result screens.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "common_settingsTitle": "Settings",
+  "common_victoryTitle": "Victory!",
+  "lines_title": "Hexa Lines",
+  "merge_title": "Hexa Merge",
+  "merge_undoAction": "Undo",
+  "sort_levelLabel": "Level {number}",
+  "@sort_levelLabel": {
+    "description": "Label identifying a Hexa Sort level by its order number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sort_nextLevel": "Next level",
+  "sort_title": "Hexa Sort"
+}

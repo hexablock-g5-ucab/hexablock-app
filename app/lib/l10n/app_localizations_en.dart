@@ -1,0 +1,62 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get auth_loginAction => 'Sign in';
+
+  @override
+  String get auth_registerAction => 'Create account';
+
+  @override
+  String get common_appTitle => 'HexaBlock Suite';
+
+  @override
+  String get common_defeatTitle => 'Game Over';
+
+  @override
+  String get common_languageLabel => 'Language';
+
+  @override
+  String get common_retry => 'Retry';
+
+  @override
+  String common_score(int score) {
+    return 'Score: $score';
+  }
+
+  @override
+  String get common_settingsTitle => 'Settings';
+
+  @override
+  String get common_victoryTitle => 'Victory!';
+
+  @override
+  String get lines_title => 'Hexa Lines';
+
+  @override
+  String get merge_title => 'Hexa Merge';
+
+  @override
+  String get merge_undoAction => 'Undo';
+
+  @override
+  String sort_levelLabel(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String get sort_nextLevel => 'Next level';
+
+  @override
+  String get sort_title => 'Hexa Sort';
+}
