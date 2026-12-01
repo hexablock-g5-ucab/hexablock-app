@@ -28,3 +28,12 @@ See the [class model](diagrams/README.md), [assessment scope](specs/requirements
 Implement new application operations with `Future<Result<O, AppFailure>>`. Return a `Failure` for
 an expected application rejection; let unexpected exceptions propagate. The decorator handles
 both outcomes. Concrete gameplay and optional lookups are separate increments.
+
+## Role B · l10n base · 2026-11-28
+
+English (`en`) and Spanish (`es`) localization is configured via `app/l10n.yaml` and `app/lib/l10n/`.
+Import `package:hexablock/l10n/l10n.dart` and wire `appLocalizationsDelegates` and `appSupportedLocales`
+into `MaterialApp` (do not use `AppLocalizations.localizationsDelegates` directly because `material_ui`
+uses its own `MaterialLocalizations`). Access strings via `context.l10n`. Add new keys to both
+`app_en.arb` and `app_es.arb` in strict alphabetical order using prefixes `auth_`, `common_`,
+`lines_`, `merge_`, or `sort_`, then re-run `cd app && flutter gen-l10n`.

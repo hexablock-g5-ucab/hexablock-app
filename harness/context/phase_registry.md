@@ -7,3 +7,4 @@ type: context
 | Phase | Date | UC / FR | Owner | Branch | PR | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | P00 bootstrap | 2026-11-11 | — | sebaimmortal098 | chore/repo-review-fixes, chore/repo-setup-fixes | #1 | done |
+| P01-b l10n base | 2026-11-28 | FR-014 | JonathC-snc | feat/b-l10n-base | #20 | in review |
