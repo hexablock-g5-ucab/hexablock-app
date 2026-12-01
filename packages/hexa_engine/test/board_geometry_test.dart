@@ -198,7 +198,7 @@ void main() {
     test('should_reject_outside_cell_during_construction', () {
       // Arrange
       final shape = HexagonShape(1);
-      const cells = {BoardGeometryMother.outsideUnitBoard: 2};
+      final cells = {BoardGeometryMother.outsideUnitBoard: 2};
 
       // Act
       HexBoard<int> construct() => HexBoard(shape, cells);
