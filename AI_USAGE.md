@@ -32,6 +32,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-010](docs/ai-log/AI-010.md) | 2026-11-27 | FR-001 | OpenAI Codex | Game selector and Lines navigation | [PR #18](https://github.com/hexablock-g5-ucab/hexablock-app/pull/18) | ~100% of changed product code |
 | [AI-011](docs/ai-log/AI-011.md) | 2026-11-28 | Testing guidelines | Claude Opus 5.5 | Port the API testing rules to the app as project rules and agent config | [PR #19](https://github.com/hexablock-g5-ucab/hexablock-app/pull/19) | N/A (documentation), reviewed by Daniel |
 | [AI-015](docs/ai-log/AI-015.md) | 2026-11-28 | Role B / FR-014 | Antigravity (Gemini 4 Neon, High) | Spanish/English l10n base and ARB tests | [PR #20](https://github.com/hexablock-g5-ucab/hexablock-app/pull/20) | ~100% of handwritten barrel (`l10n.dart`) |
+| [AI-016](docs/ai-log/AI-016.md) | 2026-11-30 | Role D / NFR-008 | Claude Opus 5.5 | Seeded generator and piece source, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, PR pending | ~100% of new product code (~110 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
