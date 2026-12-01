@@ -40,7 +40,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-015](docs/ai-log/AI-015.md) | 2026-11-28 | Role B / FR-014 | Antigravity (Gemini 4 Neon, High) | Spanish/English l10n base and ARB tests | [PR #20](https://github.com/hexablock-g5-ucab/hexablock-app/pull/20) | ~100% of handwritten barrel (`l10n.dart`) |
 | [AI-016](docs/ai-log/AI-016.md) | 2026-11-30 | Role D / NFR-008 | Claude Opus 5.5 | Seeded generator and piece source, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #26](https://github.com/hexablock-g5-ucab/hexablock-app/pull/26) | ~100% of new product code (~110 lines) |
 | [AI-017](docs/ai-log/AI-017.md) | 2026-11-28 | Role B / FR-008 | Antigravity (Gemini 4 Neon, High) | Game rules and boundary cases specification | [PR #22](https://github.com/hexablock-g5-ucab/hexablock-app/pull/22) | N/A (documentation) |
-| [AI-018](docs/ai-log/AI-018.md) | 2026-11-28 | Role B / FR-007, FR-018 | Antigravity (Gemini 4 Neon, High) | Sort level schema v6.3 and 10 JSON levels | schemas/, assets/levels/sort/, hexa_infrastructure/test/ | ~100% of fixtures and tests |
+| [AI-018](docs/ai-log/AI-018.md) | 2026-11-28 | Role B / FR-007, FR-018 | Antigravity (Gemini 4 Neon, High) | Sort level schema v6.3 and 10 JSON levels | [PR #27](https://github.com/hexablock-g5-ucab/hexablock-app/pull/27) | ~100% of fixtures and tests |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
