@@ -41,3 +41,10 @@ uses its own `MaterialLocalizations`). Access strings via `context.l10n`. Add ne
 ## Role B · rules specification · 2026-11-28
 
 Canonical game rules and boundary cases for Sort (no stars), Lines (with base/combo scoring pending `UC-002`), and Merge (including v6.3 `GoalReached` + `ongoing` and 1-move undo limits) live in [docs/RULES.md](RULES.md). Use Section 5's edge-case matrix when deriving unit tests for `hexa_engine/lib/src/variants/`.
+## Role B · Sort level schema & catalog · 2026-11-28
+
+`schemas/level.schema.json` matches `hexablock-api`'s v6.3 `SortLevelSpecValidator` (`score` and
+`colors` goals; no `hexa-fit`, `stars`, or `"goals"`). Ten bundled Sort levels live in
+`assets/levels/sort/sort-001.json`..`sort-010.json` and are checked in CI by
+`packages/hexa_infrastructure/test/levels/sort_levels_schema_test.dart`. Next for Sort after
+`feat/core` lands: `hexa_engine/variants/sort`, `SortLevelBuilder`, and `SortLevelParser`.
