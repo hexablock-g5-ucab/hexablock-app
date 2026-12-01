@@ -13,6 +13,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 | Claude Opus 5.5 (as reported in AI-001 and AI-002) | Initial analysis, repository scaffold review and tooling |
 | OpenAI Codex, GPT-6 | Class-model review, documentation and repository preparation |
 | Gemini (model not shown by the interface) | Review of the v6.1–v6.3 class model (AI-004) |
+| Antigravity (Gemini 4 Neon, High) | Role B localization configuration, ARB catalogs, tests and documentation (AI-015) |
 
 Record additional tools when they are actually used. If the interface does not identify the exact model, record that fact.
 
@@ -30,6 +31,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-009](docs/ai-log/AI-009.md) | 2026-11-27 | UC-002 / FR-004 | OpenAI Codex | Define Lines placement and acceptance scenarios | AI-009 | N/A (documentation) |
 | [AI-010](docs/ai-log/AI-010.md) | 2026-11-27 | FR-001 | OpenAI Codex | Game selector and Lines navigation | [PR #18](https://github.com/hexablock-g5-ucab/hexablock-app/pull/18) | ~100% of changed product code |
 | [AI-011](docs/ai-log/AI-011.md) | 2026-11-28 | Testing guidelines | Claude Opus 5.5 | Port the API testing rules to the app as project rules and agent config | [PR #19](https://github.com/hexablock-g5-ucab/hexablock-app/pull/19) | N/A (documentation), reviewed by Daniel |
+| [AI-015](docs/ai-log/AI-015.md) | 2026-11-28 | Role B / FR-014 | Antigravity (Gemini 4 Neon, High) | Spanish/English l10n base and ARB tests | [PR #20](https://github.com/hexablock-g5-ucab/hexablock-app/pull/20) | ~100% of handwritten barrel (`l10n.dart`) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
