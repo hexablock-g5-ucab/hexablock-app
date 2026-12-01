@@ -19,5 +19,21 @@ void main() {
         api.thenThePieceComesFromTheCatalog();
       },
     );
+
+    // FR-003, NFR-001: other layers reach the generic engine, its events,
+    // pieces and scoring through package:hexa_engine/hexa_engine.dart.
+    test(
+      'should_offer_the_engine_pieces_and_scoring_when_importing_the_package',
+      () {
+        // Arrange
+        final api = PublicApiTestApi();
+
+        // Act
+        api.whenATurnIsPlayedThroughThePackageEntryPoint();
+
+        // Assert
+        api.thenTheTurnIsScoredWithTheBonus().thenEveryEngineTypeIsReachable();
+      },
+    );
   });
 }
