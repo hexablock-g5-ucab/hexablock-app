@@ -7,9 +7,7 @@ import '../mothers/board_geometry_mother.dart';
 abstract final class BoardGeometryTestApi {
   static List<HexCoord> successiveRotations(HexCoord start, int count) {
     var current = start;
-    return [
-      for (var i = 0; i < count; i++) current = current.rotate60(1),
-    ];
+    return [for (var i = 0; i < count; i++) current = current.rotate60(1)];
   }
 
   static void expectCompleteLine(

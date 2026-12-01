@@ -59,13 +59,16 @@ void main() {
     });
 
     for (final axis in HexAxis.values) {
-      test('should_return_nine_center_cells_when_traversing_axis_${axis.name}', () {
-        final board = BoardGeometryMother.linesBoard();
+      test(
+        'should_return_nine_center_cells_when_traversing_axis_${axis.name}',
+        () {
+          final board = BoardGeometryMother.linesBoard();
 
-        final cells = board.line(axis, 0).toList();
+          final cells = board.line(axis, 0).toList();
 
-        BoardGeometryTestApi.expectCompleteLine(board, axis, cells);
-      });
+          BoardGeometryTestApi.expectCompleteLine(board, axis, cells);
+        },
+      );
     }
 
     test('should_clip_ring_when_center_is_on_board_edge', () {
@@ -73,7 +76,14 @@ void main() {
 
       final cells = board.ring(const HexCoord(2, 0), 1).toList();
 
-      expect(cells, unorderedEquals(const [HexCoord(2, -1), HexCoord(1, 0), HexCoord(1, 1)]));
+      expect(
+        cells,
+        unorderedEquals(const [
+          HexCoord(2, -1),
+          HexCoord(1, 0),
+          HexCoord(1, 1),
+        ]),
+      );
     });
 
     test('should_match_board_values_across_shapes_and_insertion_orders', () {
@@ -152,7 +162,8 @@ void main() {
     test('should_reject_outside_cell_when_putting_into_board', () {
       final board = BoardGeometryMother.unitBoard();
 
-      HexBoard<int> putOutside() => board.put(BoardGeometryMother.outsideUnitBoard, 2);
+      HexBoard<int> putOutside() =>
+          board.put(BoardGeometryMother.outsideUnitBoard, 2);
 
       expect(putOutside, throwsArgumentError);
       expect(board.cells, isEmpty);
