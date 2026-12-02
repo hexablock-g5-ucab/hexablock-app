@@ -45,7 +45,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-021](docs/ai-log/AI-021.md) | 2026-12-01 | Role D / FR-011 | Claude Opus 5.5 | Undo and generic progress, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #30](https://github.com/hexablock-g5-ucab/hexablock-app/pull/30), stacked on #29 | ~100% of new product code (~381 lines) |
 | [AI-022](docs/ai-log/AI-022.md) | 2026-12-01 | UC-002 | OpenAI Codex | Playable Lines screen and turn scoring | Flutter and hexa_engine | ~100% of changed product code |
 | [AI-023](docs/ai-log/AI-023.md) | 2026-12-02 | Role B / UC-001, FR-004, FR-005, FR-007 | Antigravity (Gemini 4 Neon, High) | `Mergeable`, `SlideMergeResolver`, `TileColor` and `ILevelBuilder`, test-first (based on `56668ca`, PR #13, AI-006) | hexa_engine, [PR #32](https://github.com/hexablock-g5-ucab/hexablock-app/pull/32) | ~100% of new product code (~107 lines) |
-| [AI-024](docs/ai-log/AI-024.md) | 2026-12-02 | UC-002 / FR-004, FR-012 | OpenAI Codex (GPT-6.2 Sol) | Android Lines record, use cases, SQLite adapter and acceptance checks | app and hexa_application | ~100% of new handwritten product code |
+| [AI-024](docs/ai-log/AI-024.md) | 2026-12-02 | UC-002 / FR-004, FR-012 | OpenAI Codex (GPT-6.2 Sol) | Android Lines record, use cases, SQLite adapter and acceptance checks | app and hexa_application, [PR #34](https://github.com/hexablock-g5-ucab/hexablock-app/pull/34) | ~100% of new handwritten product code |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
