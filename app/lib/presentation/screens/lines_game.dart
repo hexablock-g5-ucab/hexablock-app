@@ -11,7 +11,7 @@ class _LinesGameState extends State<_LinesGame> {
   late GameEngine<TileColor, PlacePiece, LinesState> _engine;
   int? _slot;
   int _rotation = 0;
-  String? _feedback;
+  String Function(AppLocalizations)? _feedback;
 
   @override
   void initState() {
@@ -42,7 +42,7 @@ class _LinesGameState extends State<_LinesGame> {
   void _play(HexCoord anchor) {
     final slot = _slot;
     if (slot == null) {
-      setState(() => _feedback = 'Primero elige una pieza.');
+      setState(() => _feedback = (text) => text.lines_choosePieceFirst);
       return;
     }
 
@@ -51,11 +51,13 @@ class _LinesGameState extends State<_LinesGame> {
     );
     setState(() {
       if (turn.events.any((event) => event is MoveRejected)) {
-        _feedback = 'La pieza no cabe aquí. Prueba otra casilla o gírala.';
+        _feedback = (text) => text.lines_invalidPlacement;
         return;
       }
       final cleared = turn.events.whereType<LinesCleared>().firstOrNull;
-      _feedback = cleared == null ? null : 'Líneas limpiadas: ${cleared.count}';
+      _feedback = cleared == null
+          ? null
+          : (text) => text.lines_cleared(cleared.count);
       _slot = null;
       _rotation = 0;
     });
@@ -74,17 +76,19 @@ class _LinesGameState extends State<_LinesGame> {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.l10n;
     final state = _engine.state;
     final ended = _engine.outcome == GameOutcome.defeat;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hexa Lines')),
+      appBar: AppBar(title: Text(text.lines_title)),
       body: _PageBody(
         children: [
           Text(
-            'Puntos: ${_engine.score.value}',
+            text.common_score(_engine.score.value),
+            key: const Key('lines-score'),
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          Text('Racha: ${state.streak}'),
+          Text(text.lines_streak(state.streak)),
           const SizedBox(height: 12),
           ColoredBox(
             color: _field,
@@ -101,11 +105,8 @@ class _LinesGameState extends State<_LinesGame> {
           ),
           const SizedBox(height: 12),
           if (ended) ...[
-            const Text('Fin de la partida'),
-            FilledButton(
-              onPressed: _restart,
-              child: const Text('Volver a jugar'),
-            ),
+            Text(text.common_defeatTitle),
+            FilledButton(onPressed: _restart, child: Text(text.common_retry)),
           ] else ...[
             Row(
               children: [
@@ -117,7 +118,7 @@ class _LinesGameState extends State<_LinesGame> {
                         key: piece == null
                             ? null
                             : ValueKey('lines-slot-$index'),
-                        label: 'Pieza ${index + 1}',
+                        label: text.lines_trayPiece(index + 1),
                         selected: _slot == index,
                         child: InkWell(
                           onTap: piece == null
@@ -157,11 +158,11 @@ class _LinesGameState extends State<_LinesGame> {
                       _rotation = (_rotation + 1) % 6;
                       _feedback = null;
                     }),
-              child: const Text('Girar 60°'),
+              child: Text(text.lines_rotate),
             ),
             Semantics(
               liveRegion: true,
-              child: Text(_feedback ?? 'Elige una pieza y toca una casilla.'),
+              child: Text(_feedback?.call(text) ?? text.lines_placeHint),
             ),
           ],
         ],
@@ -227,7 +228,10 @@ class _HexGrid extends StatelessWidget {
                             ),
                             onTap: () => onTap!(entry.key),
                             child: Semantics(
-                              label: 'Casilla ${entry.key.q}, ${entry.key.r}',
+                              label: context.l10n.lines_cell(
+                                entry.key.q,
+                                entry.key.r,
+                              ),
                             ),
                           ),
                   ),

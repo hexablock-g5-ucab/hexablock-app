@@ -47,6 +47,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_victoryTitle => 'Victory!';
 
   @override
+  String lines_cell(int q, int r) {
+    return 'Cell $q, $r';
+  }
+
+  @override
+  String get lines_choosePieceFirst => 'Choose a piece first.';
+
+  @override
+  String lines_cleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines cleared',
+      one: '1 line cleared',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lines_guideGoal => 'Complete lines in three directions';
 
   @override
@@ -60,7 +79,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lines_guideUnavailable => 'Gameplay coming soon.';
 
   @override
+  String get lines_invalidPlacement =>
+      'The piece does not fit here. Try another cell or rotate it.';
+
+  @override
+  String get lines_placeHint => 'Choose a piece, then tap a cell.';
+
+  @override
+  String get lines_play => 'Play';
+
+  @override
+  String get lines_rotate => 'Rotate 60°';
+
+  @override
+  String lines_streak(int count) {
+    return 'Streak: $count';
+  }
+
+  @override
   String get lines_title => 'Hexa Lines';
+
+  @override
+  String lines_trayPiece(int number) {
+    return 'Piece $number';
+  }
 
   @override
   String get merge_title => 'Hexa Merge';

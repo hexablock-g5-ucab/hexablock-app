@@ -12,3 +12,4 @@ type: context
 | P03-b sort levels json | 2026-11-28 | FR-007, FR-018 | JonathC-snc | feat/b-sort-levels-json | #27 | in review |
 | Lines placement | 2026-12-01 | UC-002 / FR-004 | Sebastián | feat/c-lines-placement | See AI-019 | implementation submitted for review |
 | P04-b core merge resolver | 2026-12-02 | UC-001, FR-004, FR-005, FR-007 | JonathC-snc | feat/b-core-merge-resolver | #32 | in review |
+| Playable Lines | 2026-12-02 | UC-002 / FR-004, FR-014 | Sebastián | feat/c-lines-playable | #31 | in review |
