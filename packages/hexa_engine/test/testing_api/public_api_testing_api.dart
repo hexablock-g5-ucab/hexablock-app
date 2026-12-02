@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 
 import '../fakes/counter_game.dart';
 import '../mothers/counter_game_mother.dart';
+import '../mothers/game_result_mother.dart';
 import '../mothers/piece_catalog_mother.dart';
 import '../mothers/piece_mother.dart';
 
@@ -15,6 +16,8 @@ class PublicApiTestApi {
   late TurnResult<CounterState> _turn;
   late Score _score;
   late List<Type> _reachable;
+  late bool _undone;
+  late ProgressDelta _delta;
 
   PublicApiTestApi whenAPieceIsDealtThroughThePackageEntryPoint() {
     final IRandom random = SeededRandom(PieceCatalogMother.seed());
@@ -60,6 +63,54 @@ class PublicApiTestApi {
       BonusMultiplierDecorator,
       GameEngine,
     ];
+    return this;
+  }
+
+  /// Plays a turn on an undoable engine, undoes it, records a finished game
+  /// in a high-score progress and lists every undo and progress type.
+  PublicApiTestApi whenATurnIsUndoneAndAGameRecordedThroughTheEntryPoint() {
+    final engine = UndoableGameEngine<int, PutValue, CounterState>(
+      rules: CounterRules(),
+      scoring: PlacedValueScoring(),
+      initialState: CounterGameMother.emptyBoard(),
+      initialScore: CounterGameMother.startingScore(),
+    );
+    final IUndoable undoable = engine;
+    engine.play(CounterGameMother.putFiveOnAFreeCell());
+    _undone = undoable.undo();
+    _score = engine.score;
+    final IProgressModel progress = HighScoreProgress();
+    _delta = progress.record(GameResultMother.lostLinesGame());
+    _reachable = [
+      IUndoable,
+      IRedoable,
+      GameMemento,
+      MoveCommand,
+      HistoryEntry,
+      MoveHistory,
+      UndoableGameEngine,
+      Optional,
+      Some,
+      None,
+      GameId,
+      LevelId,
+      GameResult,
+      ProgressDelta,
+      IProgressModel,
+      HighScoreProgress,
+    ];
+    return this;
+  }
+
+  PublicApiTestApi thenTheTurnIsUndoneAndTheGameRecorded() {
+    expect(_undone, isTrue);
+    expect(_score, CounterGameMother.startingScore());
+    expect(_delta.changed, isTrue);
+    return this;
+  }
+
+  PublicApiTestApi thenEveryUndoAndProgressTypeIsReachable() {
+    expect(_reachable.toSet(), hasLength(16));
     return this;
   }
 

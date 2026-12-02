@@ -46,6 +46,10 @@ class CounterGameMother {
 
   static PutValue putSevenOnTheCentre() => const PutValue(HexCoord(0, 0), 7);
 
+  /// More undos than Merge allows in one game: the generic engine must not
+  /// limit them (docs/RULES.md §4 keeps that limit outside the core).
+  static int undosBeyondTheMergeLimit() => 4;
+
   /// A turn number used to try numbering a published event a second time.
   static int renumberedTurn() => 99;
 

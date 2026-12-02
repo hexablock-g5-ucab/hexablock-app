@@ -35,5 +35,20 @@ void main() {
         api.thenTheTurnIsScoredWithTheBonus().thenEveryEngineTypeIsReachable();
       },
     );
+
+    // FR-011, FR-012: other layers reach undo and progress through
+    // package:hexa_engine/hexa_engine.dart.
+    test('should_offer_undo_and_progress_when_importing_the_package', () {
+      // Arrange
+      final api = PublicApiTestApi();
+
+      // Act
+      api.whenATurnIsUndoneAndAGameRecordedThroughTheEntryPoint();
+
+      // Assert
+      api
+          .thenTheTurnIsUndoneAndTheGameRecorded()
+          .thenEveryUndoAndProgressTypeIsReachable();
+    });
   });
 }

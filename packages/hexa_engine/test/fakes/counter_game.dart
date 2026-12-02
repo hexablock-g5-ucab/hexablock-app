@@ -178,3 +178,17 @@ class InspectableGameEngine extends GameEngine<int, PutValue, CounterState> {
   void restoreTo(CounterState state, Score score, int turn) =>
       restore(state, score, turn);
 }
+
+/// Exposes the protected turn count of the undoable engine, so a test can
+/// check that undo puts it back.
+class InspectableUndoableGameEngine
+    extends UndoableGameEngine<int, PutValue, CounterState> {
+  InspectableUndoableGameEngine({
+    required super.rules,
+    required super.scoring,
+    required super.initialState,
+    super.initialScore,
+  });
+
+  int get acceptedTurns => turn;
+}
