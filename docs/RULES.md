@@ -61,7 +61,7 @@ Model reference: [Class Model — Lines](diagrams/README.md#design-contracts) ·
   - All full lines produced by a placement are collected before removal; intersecting lines clear their union (each shared cell is removed **once**).
   - Clearing two or more intersecting lines in one turn counts as multiple lines for the combo multiplier, while advancing `LinesState.streak` **once per turn**.
 - **Scoring (`LinesComboScoring` + `LinesStreakBonus`):**
-  - **Base points, line bonus, combo base & rounding (Pending team agreement):** The class model defines `perCell = 10` and a `×1.5` multi-line combo, but whether `perCell` applies to placed cells (with a provisional line bonus) or unique cleared cells — plus the combo base and rounding order — is tracked in [UC-002 Open questions](specs/use-cases/UC-002-lines-placement.md#open-questions). Do not hardcode score assertions until `UC-002` is approved.
+  - **Scoring:** award 10 per placed cell and 10 per distinct cleared cell. Apply ×1.5 per extra line to the clearing bonus, apply the streak multiplier to the turn, and round once. See [UC-002](specs/use-cases/UC-002-lines-placement.md#scoring).
   - **Mandatory streak multiplier (`LinesStreakBonus`, BR-002-3):** consecutive turns that clear at least one line multiply the turn's score starting on the **4th consecutive clearing turn**:
     `turns 1–3 → ×1`, `turn 4 → ×2`, `turn 5 → ×4`, `turn 6+ → ×5`.
   - Any accepted placement that clears zero lines resets `streak` to `0` (the next clearing turn starts at `streak = 1`, `×1`).

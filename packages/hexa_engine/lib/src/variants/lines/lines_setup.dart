@@ -37,8 +37,11 @@ final class LinesScoring implements IScoringPolicy<LinesState> {
   int pointsFor(LinesState before, LinesState after, List<GameEvent> events) {
     final placed = events.whereType<PiecePlaced>().first.cells;
     final cleared = events.whereType<LinesCleared>().firstOrNull?.count ?? 0;
-    final removedCells = before.board.cells.length + placed - after.board.cells.length;
-    final lineBonus = cleared == 0 ? 0 : removedCells * 10 * _combo(cleared - 1);
+    final removedCells =
+        before.board.cells.length + placed - after.board.cells.length;
+    final lineBonus = cleared == 0
+        ? 0
+        : removedCells * 10 * _combo(cleared - 1);
     final streakBonus = switch (after.streak) {
       4 => 2,
       5 => 4,
