@@ -8,6 +8,7 @@ import '../mothers/counter_game_mother.dart';
 import '../mothers/game_result_mother.dart';
 import '../mothers/piece_catalog_mother.dart';
 import '../mothers/piece_mother.dart';
+import '../mothers/slide_merge_mother.dart';
 
 /// Scenarios that reach the engine contracts through the public entry point
 /// of `hexa_engine`.
@@ -18,6 +19,9 @@ class PublicApiTestApi {
   late List<Type> _reachable;
   late bool _undone;
   late ProgressDelta _delta;
+  late SlideResult<NumberTile> _slideResult;
+  late List<String> _colorNames;
+  late String _builtSetup;
 
   PublicApiTestApi whenAPieceIsDealtThroughThePackageEntryPoint() {
     final IRandom random = SeededRandom(PieceCatalogMother.seed());
@@ -125,8 +129,52 @@ class PublicApiTestApi {
     return this;
   }
 
+  PublicApiTestApi whenSlidingThroughThePackageEntryPoint() {
+    const resolver = SlideMergeResolver<NumberTile>(
+      valueOf: SlideMergeMother.tileValue,
+    );
+    _slideResult = resolver.slide(
+      SlideMergeMother.pairOfTwosOnCenterRow(),
+      HexDirection.east,
+    );
+    return this;
+  }
+
+  PublicApiTestApi whenReadingTileColorsThroughThePackageEntryPoint() {
+    _colorNames = [for (final color in TileColor.values) color.name];
+    return this;
+  }
+
+  PublicApiTestApi whenBuildingLevelThroughThePackageEntryPoint() {
+    final ILevelBuilder<String> builder = _FakeLevelBuilder();
+    _builtSetup = builder.build();
+    return this;
+  }
+
   PublicApiTestApi thenThePieceComesFromTheCatalog() {
     expect(PieceCatalogMother.threePieces(), contains(_dealt));
     return this;
   }
+
+  PublicApiTestApi thenTheSlideMergedOnce() {
+    expect(_slideResult.changed, isTrue);
+    expect(_slideResult.mergeCount, 1);
+    expect(_slideResult.mergedValue, 4);
+    return this;
+  }
+
+  PublicApiTestApi thenAllFiveTileColorsAreExposed() {
+    expect(_colorNames, SlideMergeMother.expectedTileColorNames());
+    return this;
+  }
+
+  PublicApiTestApi thenTheBuilderProducesTheSetup() {
+    expect(_builtSetup, 'sort-setup');
+    return this;
+  }
+}
+
+final class _FakeLevelBuilder implements ILevelBuilder<String> {
+  @override
+  String build() => 'sort-setup';
 }

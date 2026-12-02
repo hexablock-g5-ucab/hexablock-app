@@ -50,5 +50,40 @@ void main() {
           .thenTheTurnIsUndoneAndTheGameRecorded()
           .thenEveryUndoAndProgressTypeIsReachable();
     });
+    // FR-005 / UC-001: merge resolver and mergeable contract are exported.
+    test('should_offer_slide_merge_resolver_when_importing_the_package', () {
+      // Arrange
+      final api = PublicApiTestApi();
+
+      // Act
+      api.whenSlidingThroughThePackageEntryPoint();
+
+      // Assert
+      api.thenTheSlideMergedOnce();
+    });
+
+    // FR-004 / FR-007: shared TileColor palette is exported for Lines and Sort.
+    test('should_offer_five_tile_colors_when_importing_the_package', () {
+      // Arrange
+      final api = PublicApiTestApi();
+
+      // Act
+      api.whenReadingTileColorsThroughThePackageEntryPoint();
+
+      // Assert
+      api.thenAllFiveTileColorsAreExposed();
+    });
+
+    // FR-007 / FR-018: ILevelBuilder contract is exported from core.
+    test('should_offer_level_builder_contract_when_importing_the_package', () {
+      // Arrange
+      final api = PublicApiTestApi();
+
+      // Act
+      api.whenBuildingLevelThroughThePackageEntryPoint();
+
+      // Assert
+      api.thenTheBuilderProducesTheSetup();
+    });
   });
 }
