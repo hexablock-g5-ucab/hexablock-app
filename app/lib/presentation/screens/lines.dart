@@ -24,9 +24,14 @@ class _Lines extends StatelessWidget {
         ),
         FilledButton(
           key: const Key('lines-play'),
-          onPressed: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: (_) => const _LinesGame())),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const _LinesGame(
+                loadRecord: LoadHighScoreUseCase(_highScoreStore),
+                saveRecord: SaveHighScoreUseCase(_highScoreStore),
+              ),
+            ),
+          ),
           child: Text(context.l10n.lines_play),
         ),
         const SizedBox(height: 18),

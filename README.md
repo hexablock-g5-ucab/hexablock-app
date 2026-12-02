@@ -6,7 +6,7 @@
 
 HexaBlock is a Flutter puzzle suite designed around one hexagonal board and turn engine. **Lines** clears rows on three axes, **Sort** transfers coloured chips between stacks, and **Merge** slides number tiles in six directions.
 
-**Development status.** Lines is playable offline from the game selector. The selector, guide and match follow the device language (Spanish or English, with English as the fallback). Persistent high scores are pending. Sort and Merge are listed as upcoming. [Assessment scope](docs/specs/requirements.md) · [Backend](https://github.com/hexablock-g5-ucab/hexablock-api)
+**Development status.** Lines is playable offline from the game selector and keeps its best completed score on Android. The selector, guide and match follow the device language (Spanish or English, with English as the fallback). Sort and Merge are listed as upcoming. [Assessment scope](docs/specs/requirements.md) · [Backend](https://github.com/hexablock-g5-ucab/hexablock-api)
 
 ## Getting started
 
@@ -32,6 +32,8 @@ The engine owns geometry and game rules. Application use cases coordinate sessio
 ## Lines
 
 After a placement, `LineClearResolver.fullLines(board)` finds complete lines across the three axes. Pass those lines to `clear` to remove their union and preserve the previous board. See [UC-002](docs/specs/use-cases/UC-002-lines-placement.md).
+
+On Android, open **Hexa Lines → Play** to see the device's best score. At defeat, the app keeps the higher of the final score and the saved record. To verify the record, finish a match in airplane mode, fully close and reopen the app, then finish a lower-scoring match and confirm the record remains. If storage cannot be accessed, the match still works and the record action can be retried.
 
 ## Generic engine
 

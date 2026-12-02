@@ -117,6 +117,12 @@ abstract class AppLocalizations {
   /// **'HexaBlock Suite'**
   String get common_appTitle;
 
+  /// No description provided for @common_bestScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best score: {score}'**
+  String common_bestScore(int score);
+
   /// No description provided for @common_chooseGame.
   ///
   /// In en, this message translates to:
@@ -224,6 +230,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play'**
   String get lines_play;
+
+  /// No description provided for @lines_recordUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the local record.'**
+  String get lines_recordUnavailable;
+
+  /// No description provided for @lines_retryRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry record'**
+  String get lines_retryRecord;
 
   /// No description provided for @lines_rotate.
   ///

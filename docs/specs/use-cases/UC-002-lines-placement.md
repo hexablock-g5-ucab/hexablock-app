@@ -5,7 +5,7 @@
 | Primary actor | Player |
 | Goal | Use a tray piece to fill cells and clear complete lines in an endless game |
 | Status | Draft for team review |
-| Linked requirements | FR-004, FR-008, FR-009, NFR-007 |
+| Linked requirements | FR-004, FR-008, FR-009, FR-012, NFR-007 |
 | Entities | Piece, tray, hexagonal board, score, clearing streak |
 
 ## Preconditions
@@ -44,3 +44,10 @@ Use a parameterized rule check for the three axes and one intersection regressio
 ## Scoring
 
 Each placed cell earns 10 points. Each distinct cleared cell earns 10 more. Multiply the clearing bonus by 1.5 for each extra line, apply the streak multiplier to the whole turn, then round once. Completing two central lines with one placed cell clears 17 unique cells: (10 + 170 × 1.5) × 2 = 530 on the fourth clearing turn.
+
+## Local record (FR-004, FR-012)
+
+- On opening the match, read the device's Lines record. A new installation starts at zero.
+- On defeat, retain the higher of the final score and the saved record. A tied or lower score leaves the record intact. An unfinished game cannot set a record.
+- The record survives process restarts and works for guests offline. Game IDs isolate records for different variants.
+- If storage fails, keep the match and its final score visible. Provide a retry for the read or save.

@@ -61,4 +61,6 @@ UC-002 Lines uses the shared Piece, TileColor and GameEngine. Its state owns the
 
 The playable Lines route uses distinct-cell scoring from UC-002 and supports English and Spanish throughout the match. Merge #28 before retargeting #31 to `develop`.
 
-To complete FR-004 and FR-012, use the shared local progress store to load and display the Lines record and save it when a finished match raises it. Verify a new record survives an app restart, a lower score leaves it intact, and a guest can play and save a record offline. Cover record changes through the application use case.
+The Lines record is implemented through `LoadHighScoreUseCase` and `SaveHighScoreUseCase`. The app injects an Android adapter which atomically keeps the best score by game ID in the device's SQLite database. The dedicated record port allows a shared progress adapter to take over later. When changing adapters, migrate the existing device records and preserve the atomic compare-and-write guarantee.
+
+The Android build check attaches a debug APK to the PR. Use the README's airplane-mode and restart checks on an Android device before merging. Account synchronization and the global leaderboard are suite integration tasks.

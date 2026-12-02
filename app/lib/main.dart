@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'infrastructure/android_high_score_store.dart';
 import 'l10n/l10n.dart';
 
 part 'presentation/screens/home.dart';
@@ -14,6 +17,7 @@ const _ink = Color(0xff1e2928);
 const _mint = Color(0xffd9f599);
 const _field = Color(0xff123e3d);
 const _orange = Color(0xfff29369);
+const _highScoreStore = AndroidHighScoreStore();
 
 void main() => runApp(const MyApp());
 

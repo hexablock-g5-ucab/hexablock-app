@@ -3,6 +3,12 @@
   "auth_loginAction": "Sign in",
   "auth_registerAction": "Create account",
   "common_appTitle": "HexaBlock Suite",
+  "common_bestScore": "Best score: {score}",
+  "@common_bestScore": {
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
   "common_chooseGame": "Choose a game",
   "common_comingSoon": "Coming soon",
   "common_defeatTitle": "Game Over",
@@ -40,6 +46,8 @@
   "lines_invalidPlacement": "The piece does not fit here. Try another cell or rotate it.",
   "lines_placeHint": "Choose a piece, then tap a cell.",
   "lines_play": "Play",
+  "lines_recordUnavailable": "Could not access the local record.",
+  "lines_retryRecord": "Retry record",
   "lines_rotate": "Rotate 60°",
   "lines_streak": "Streak: {count}",
   "@lines_streak": {

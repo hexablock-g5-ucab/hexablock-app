@@ -21,6 +21,7 @@ Download the HTML from GitHub and open it locally to search classes, inspect mem
 - Pieces rotate, and defeat checks every rotation.
 - Combo: ×1.5 for each extra line.
 - Streak: `LinesStreakBonus`, a Decorator. It starts on the 4th consecutive clearing turn (×2, then ×4, then ×5).
+- Current Android record path: `LinesGame → LoadHighScoreUseCase / SaveHighScoreUseCase → IHighScoreStore`. `AndroidHighScoreStore` implements the port and uses native SQLite over a method channel. The complete model describes the target shared progress repository. A replacement adapter must preserve the record by game ID and save the maximum atomically.
 
 **Sort**
 - After a stack is placed, neighbours are checked clockwise, starting at the north-east.

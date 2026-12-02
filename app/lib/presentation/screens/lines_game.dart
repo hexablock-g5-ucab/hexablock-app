@@ -1,14 +1,24 @@
 part of '../../main.dart';
 
 class _LinesGame extends StatefulWidget {
-  const _LinesGame();
+  const _LinesGame({required this.loadRecord, required this.saveRecord});
+
+  final UseCase<GameId, Score> loadRecord;
+  final UseCase<GameResult, Score> saveRecord;
 
   @override
   State<_LinesGame> createState() => _LinesGameState();
 }
 
 class _LinesGameState extends State<_LinesGame> {
+  static const _gameId = GameId('hexa-lines');
   late GameEngine<TileColor, PlacePiece, LinesState> _engine;
+  final _elapsed = Stopwatch();
+  Score? _record;
+  GameResult? _finishedGame;
+  int _recordRequest = 0;
+  bool _recordBusy = false;
+  bool _recordFailed = false;
   int? _slot;
   int _rotation = 0;
   String Function(AppLocalizations)? _feedback;
@@ -17,6 +27,36 @@ class _LinesGameState extends State<_LinesGame> {
   void initState() {
     super.initState();
     _engine = _createEngine();
+    _elapsed.start();
+    _refreshRecord();
+  }
+
+  void _refreshRecord() {
+    final game = _finishedGame;
+    final request = game == null
+        ? widget.loadRecord.execute(_gameId)
+        : widget.saveRecord.execute(game);
+    unawaited(_updateRecord(request));
+  }
+
+  Future<void> _updateRecord(Future<Result<Score, AppFailure>> update) async {
+    final request = ++_recordRequest;
+    setState(() {
+      _recordBusy = true;
+      _recordFailed = false;
+    });
+    final result = await update;
+    // A defeat may start a save while the initial read is still pending.
+    if (!mounted || request != _recordRequest) return;
+    setState(() {
+      _recordBusy = false;
+      switch (result) {
+        case Success(:final value):
+          _record = value;
+        case Failure():
+          _recordFailed = true;
+      }
+    });
   }
 
   GameEngine<TileColor, PlacePiece, LinesState> _createEngine() {
@@ -35,6 +75,7 @@ class _LinesGameState extends State<_LinesGame> {
 
   @override
   void dispose() {
+    _elapsed.stop();
     _engine.close();
     super.dispose();
   }
@@ -61,6 +102,18 @@ class _LinesGameState extends State<_LinesGame> {
       _slot = null;
       _rotation = 0;
     });
+    final ended = turn.events.whereType<GameEnded>().firstOrNull;
+    if (ended != null) {
+      _elapsed.stop();
+      _finishedGame = GameResult(
+        gameId: _gameId,
+        score: _engine.score,
+        outcome: ended.outcome,
+        moves: ended.turn,
+        elapsed: _elapsed.elapsed,
+      );
+      _refreshRecord();
+    }
   }
 
   void _restart() {
@@ -70,8 +123,13 @@ class _LinesGameState extends State<_LinesGame> {
       _slot = null;
       _rotation = 0;
       _feedback = null;
+      _finishedGame = null;
     });
+    _elapsed
+      ..reset()
+      ..start();
     previous.close();
+    if (_recordFailed) _refreshRecord();
   }
 
   @override
@@ -79,6 +137,7 @@ class _LinesGameState extends State<_LinesGame> {
     final text = context.l10n;
     final state = _engine.state;
     final ended = _engine.outcome == GameOutcome.defeat;
+    final record = _record;
     return Scaffold(
       appBar: AppBar(title: Text(text.lines_title)),
       body: _PageBody(
@@ -89,6 +148,11 @@ class _LinesGameState extends State<_LinesGame> {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           Text(text.lines_streak(state.streak)),
+          if (record != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(text.common_bestScore(record.value)),
+            ),
           const SizedBox(height: 12),
           ColoredBox(
             color: _field,
@@ -104,9 +168,22 @@ class _LinesGameState extends State<_LinesGame> {
             ),
           ),
           const SizedBox(height: 12),
+          if (_recordFailed)
+            Row(
+              children: [
+                Expanded(child: Text(text.lines_recordUnavailable)),
+                TextButton(
+                  onPressed: _refreshRecord,
+                  child: Text(text.lines_retryRecord),
+                ),
+              ],
+            ),
           if (ended) ...[
             Text(text.common_defeatTitle),
-            FilledButton(onPressed: _restart, child: Text(text.common_retry)),
+            FilledButton(
+              onPressed: _recordBusy ? null : _restart,
+              child: Text(text.common_retry),
+            ),
           ] else ...[
             Row(
               children: [
