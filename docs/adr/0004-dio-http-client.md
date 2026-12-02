@@ -19,6 +19,7 @@ FR-015 (registration and sign-in with JWT) and FR-016 (progress synchronisation)
 2. The composition root (`app/`) creates the `Dio` instance, sets its timeouts and passes it, with the API base URL, to `DioApiGateway`. The gateway hardcodes neither.
 3. Tests replace the transport with a hand-written `HttpClientAdapter` fake that records each request and replies from a script. No mock library is added.
 4. `LocalSessionStore` saves the token through `ISecretStorage`, a small interface in `hexa_infrastructure`. A later `app/` change implements it with `flutter_secure_storage`. That package is not added by this ADR and needs its own approval when it is.
+   - Follow-up: [ADR-0005](0005-flutter-secure-storage.md) adds `flutter_secure_storage` to `app/` for that adapter.
 
 No other dependency is added.
 

@@ -38,6 +38,8 @@ dependencies:
     path: ../packages/hexa_application
   hexa_infrastructure:
     path: ../packages/hexa_infrastructure
+  dio: ^5.11.1 # ADR-0004, composition root builds the client
+  flutter_secure_storage: ^11.2.0 # ADR-0005
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
