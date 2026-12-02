@@ -1,6 +1,7 @@
 import '../../core/game_event.dart';
 import '../../geometry/hex_geometry.dart';
 import '../../pieces/piece.dart';
+import '../../pieces/tile_color.dart';
 import '../../scoring/scoring_policy.dart';
 import 'hexa_lines_rules.dart';
 
