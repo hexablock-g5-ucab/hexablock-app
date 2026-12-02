@@ -46,6 +46,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-022](docs/ai-log/AI-022.md) | 2026-12-01 | UC-002 | OpenAI Codex | Playable Lines screen and turn scoring | Flutter and hexa_engine | ~100% of changed product code |
 | [AI-023](docs/ai-log/AI-023.md) | 2026-12-02 | Role B / UC-001, FR-004, FR-005, FR-007 | Antigravity (Gemini 4 Neon, High) | `Mergeable`, `SlideMergeResolver`, `TileColor` and `ILevelBuilder`, test-first (based on `56668ca`, PR #13, AI-006) | hexa_engine, [PR #32](https://github.com/hexablock-g5-ucab/hexablock-app/pull/32) | ~100% of new product code (~107 lines) |
 | [AI-025](docs/ai-log/AI-025.md) | 2026-12-02 | Role D / UC-003, FR-015, FR-016 | Claude Opus 5.5 | Sign-in, session store and progress sync gateway, test-first | hexa_application, hexa_infrastructure, [PR #33](https://github.com/hexablock-g5-ucab/hexablock-app/pull/33) | ~100% of new product code (~416 lines) |
+| [AI-026](docs/ai-log/AI-026.md) | 2026-12-02 | Role D / UC-003, FR-015, FR-016 | Claude Opus 5.5 | Keystore session storage and network composition in the app, test-first | app, PR pending, stacked on [#33](https://github.com/hexablock-g5-ucab/hexablock-app/pull/33) | ~100% of new product code (~111 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
