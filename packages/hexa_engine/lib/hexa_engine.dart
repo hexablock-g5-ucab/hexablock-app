@@ -24,3 +24,4 @@ export 'src/progress/progress_model.dart';
 export 'src/scoring/score.dart';
 export 'src/scoring/scoring_policy.dart';
 export 'src/variants/lines/line_clear_resolver.dart';
+export 'src/variants/lines/hexa_lines_rules.dart';
