@@ -42,6 +42,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-017](docs/ai-log/AI-017.md) | 2026-11-28 | Role B / FR-008 | Antigravity (Gemini 4 Neon, High) | Game rules and boundary cases specification | [PR #22](https://github.com/hexablock-g5-ucab/hexablock-app/pull/22) | N/A (documentation) |
 | [AI-018](docs/ai-log/AI-018.md) | 2026-11-28 | Role B / FR-007, FR-018 | Antigravity (Gemini 4 Neon, High) | Sort level schema v6.3 and 10 JSON levels | [PR #27](https://github.com/hexablock-g5-ucab/hexablock-app/pull/27) | ~100% of fixtures and tests |
 | [AI-020](docs/ai-log/AI-020.md) | 2026-12-01 | Role D / FR-003 | Claude Opus 5.5 | Pieces, scoring and the generic game engine, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #29](https://github.com/hexablock-g5-ucab/hexablock-app/pull/29) | ~100% of new product code (~368 lines) |
+| [AI-021](docs/ai-log/AI-021.md) | 2026-12-01 | Role D / FR-011 | Claude Opus 5.5 | Undo and generic progress, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, stacked on [PR #29](https://github.com/hexablock-g5-ucab/hexablock-app/pull/29) | ~100% of new product code (~381 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
