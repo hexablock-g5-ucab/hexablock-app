@@ -9,6 +9,7 @@ dependencies:
     path: ../hexa_application
   hexa_engine:
     path: ../hexa_engine
-  # drift, dio, audioplayers: add with an ADR
+  dio: ^5.11.1 # ADR-0004
+  # drift, audioplayers: add with an ADR
 dev_dependencies:
   test: ^1.25.0
