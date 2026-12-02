@@ -14,8 +14,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 | OpenAI Codex, GPT-6 | Class-model review, documentation and repository preparation |
 | GitHub Copilot SDK (model undisclosed) | Original core prototype, AI-006 |
 | Gemini (model not shown by the interface) | Review of the v6.1–v6.3 class model (AI-004) |
-| Antigravity (Gemini 4 Neon, High) | Role B localization base (AI-015) and Sort level schema, JSON catalog and contract tests (AI-018) |
-| Antigravity (Gemini 4 Neon, High) | Role B localization base (AI-015) and rules specification (AI-017) |
+| Antigravity (Gemini 4 Neon, High) | Role B localization base (AI-015), rules specification (AI-017), Sort level catalog (AI-018) and core slide/merge, TileColor and level builder (AI-023) |
 
 Record additional tools when they are actually used. If the interface does not identify the exact model, record that fact.
 
@@ -43,6 +42,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-018](docs/ai-log/AI-018.md) | 2026-11-28 | Role B / FR-007, FR-018 | Antigravity (Gemini 4 Neon, High) | Sort level schema v6.3 and 10 JSON levels | [PR #27](https://github.com/hexablock-g5-ucab/hexablock-app/pull/27) | ~100% of fixtures and tests |
 | [AI-020](docs/ai-log/AI-020.md) | 2026-12-01 | Role D / FR-003 | Claude Opus 5.5 | Pieces, scoring and the generic game engine, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #29](https://github.com/hexablock-g5-ucab/hexablock-app/pull/29) | ~100% of new product code (~368 lines) |
 | [AI-021](docs/ai-log/AI-021.md) | 2026-12-01 | Role D / FR-011 | Claude Opus 5.5 | Undo and generic progress, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #30](https://github.com/hexablock-g5-ucab/hexablock-app/pull/30), stacked on #29 | ~100% of new product code (~381 lines) |
+| [AI-023](docs/ai-log/AI-023.md) | 2026-12-02 | Role B / UC-001, FR-004, FR-005, FR-007 | Antigravity (Gemini 4 Neon, High) | `Mergeable`, `SlideMergeResolver`, `TileColor` and `ILevelBuilder`, test-first (based on `56668ca`, PR #13, AI-006) | hexa_engine | ~100% of new product code (~107 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
