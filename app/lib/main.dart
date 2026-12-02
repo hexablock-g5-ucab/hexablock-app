@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/l10n.dart';
 
 part 'presentation/screens/home.dart';
 part 'presentation/screens/lines.dart';
+part 'presentation/screens/lines_game.dart';
 
 const _paper = Color(0xfff7f4e9);
 const _ink = Color(0xff1e2928);

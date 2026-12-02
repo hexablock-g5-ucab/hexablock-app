@@ -22,6 +22,10 @@ class _Lines extends StatelessWidget {
             letterSpacing: -1.8,
           ),
         ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _LinesGame())),
+          child: Text(Localizations.localeOf(context).languageCode == 'es' ? 'Jugar' : 'Play'),
+        ),
         const SizedBox(height: 18),
         const ColoredBox(color: _field, child: _BoardPrint()),
         const SizedBox(height: 20),
@@ -40,10 +44,6 @@ class _Lines extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         const Divider(color: Color(0xffcccfc3)),
-        Text(
-          context.l10n.lines_guideUnavailable,
-          style: const TextStyle(color: Color(0xff53605b)),
-        ),
       ],
     ),
   );

@@ -58,3 +58,5 @@ shared `TileColor` (`src/pieces/tile_color.dart` for both Lines and Sort), and
 `GameResult`, `LevelId`) lands on `develop`.
 
 UC-002 Lines uses the shared Piece, TileColor and GameEngine. Its state owns the tray and a turn-local random snapshot.
+
+The playable Lines route uses distinct-cell scoring from UC-002. Persistent high scores and gameplay translations remain open.

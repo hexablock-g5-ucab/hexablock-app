@@ -49,4 +49,35 @@ void main() {
       expect(find.text(guideTitle), findsNothing);
     });
   }
+  testWidgets('should_consume_selected_piece_when_placed_at_board_center', (
+    tester,
+  ) async {
+    // Arrange
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.byKey(const Key('open-lines')));
+    await tester.pumpAndSettle();
+    final start = find.text('Play');
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    final slot = find.byKey(const Key('lines-slot-0'));
+    await tester.ensureVisible(slot);
+    await tester.tap(slot);
+    await tester.pumpAndSettle();
+    final center = find.byKey(const Key('lines-cell-0-0'));
+    await tester.ensureVisible(center);
+
+    // Act
+    await tester.tap(center);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(slot, findsNothing);
+    expect(find.text('Puntos: 0'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

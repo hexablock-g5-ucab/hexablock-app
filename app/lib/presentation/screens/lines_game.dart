@@ -1,0 +1,258 @@
+part of '../../main.dart';
+
+class _LinesGame extends StatefulWidget {
+  const _LinesGame();
+
+  @override
+  State<_LinesGame> createState() => _LinesGameState();
+}
+
+class _LinesGameState extends State<_LinesGame> {
+  late GameEngine<TileColor, PlacePiece, LinesState> _engine;
+  int? _slot;
+  int _rotation = 0;
+  String? _feedback;
+
+  @override
+  void initState() {
+    super.initState();
+    _engine = _createEngine();
+  }
+
+  GameEngine<TileColor, PlacePiece, LinesState> _createEngine() {
+    final source = SeededRandomPieceSource(linesCatalog);
+    final random = SeededRandom(math.Random().nextInt(1 << 30));
+    return GameEngine(
+      rules: HexaLinesRules(source),
+      scoring: const LinesScoring(),
+      initialState: LinesState(
+        board: HexBoard(HexagonShape(4)),
+        random: random,
+        tray: List.generate(3, (_) => source.next(random)),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _engine.close();
+    super.dispose();
+  }
+
+  void _play(HexCoord anchor) {
+    final slot = _slot;
+    if (slot == null) {
+      setState(() => _feedback = 'Primero elige una pieza.');
+      return;
+    }
+
+    final turn = _engine.play(
+      PlacePiece(trayIndex: slot, anchor: anchor, rotation: _rotation),
+    );
+    setState(() {
+      if (turn.events.any((event) => event is MoveRejected)) {
+        _feedback = 'La pieza no cabe aquí. Prueba otra casilla o gírala.';
+        return;
+      }
+      final cleared = turn.events.whereType<LinesCleared>().firstOrNull;
+      _feedback = cleared == null ? null : 'Líneas limpiadas: ${cleared.count}';
+      _slot = null;
+      _rotation = 0;
+    });
+  }
+
+  void _restart() {
+    final previous = _engine;
+    setState(() {
+      _engine = _createEngine();
+      _slot = null;
+      _rotation = 0;
+      _feedback = null;
+    });
+    previous.close();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = _engine.state;
+    final ended = _engine.outcome == GameOutcome.defeat;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Hexa Lines')),
+      body: _PageBody(
+        children: [
+          Text(
+            'Puntos: ${_engine.score.value}',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          Text('Racha: ${state.streak}'),
+          const SizedBox(height: 12),
+          ColoredBox(
+            color: _field,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: _HexGrid(
+                cells: {
+                  for (final coord in state.board.shape.cells)
+                    coord: state.board[coord],
+                },
+                onTap: ended ? null : _play,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (ended) ...[
+            const Text('Fin de la partida'),
+            FilledButton(
+              onPressed: _restart,
+              child: const Text('Volver a jugar'),
+            ),
+          ] else ...[
+            Row(
+              children: [
+                for (final (index, piece) in state.tray.indexed)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: Semantics(
+                        key: piece == null
+                            ? null
+                            : ValueKey('lines-slot-$index'),
+                        label: 'Pieza ${index + 1}',
+                        selected: _slot == index,
+                        child: InkWell(
+                          onTap: piece == null
+                              ? null
+                              : () => setState(() {
+                                  _slot = index;
+                                  _rotation = 0;
+                                  _feedback = null;
+                                }),
+                          child: ColoredBox(
+                            color: _slot == index
+                                ? _mint
+                                : const Color(0xffdddacf),
+                            child: SizedBox(
+                              height: 68,
+                              child: piece == null
+                                  ? null
+                                  : _HexGrid(
+                                      cells: piece
+                                          .rotated(
+                                            _slot == index ? _rotation : 0,
+                                          )
+                                          .placedAt(const HexCoord(0, 0)),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            OutlinedButton(
+              onPressed: _slot == null
+                  ? null
+                  : () => setState(() {
+                      _rotation = (_rotation + 1) % 6;
+                      _feedback = null;
+                    }),
+              child: const Text('Girar 60°'),
+            ),
+            Semantics(
+              liveRegion: true,
+              child: Text(_feedback ?? 'Elige una pieza y toca una casilla.'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Lays out the same axial grid for the board and its tray previews.
+class _HexGrid extends StatelessWidget {
+  const _HexGrid({required this.cells, this.onTap});
+  final Map<HexCoord, TileColor?> cells;
+  final void Function(HexCoord)? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const root3 = 1.7320508075688772;
+    final points = {
+      for (final c in cells.keys) c: Offset(root3 * (c.q + c.r / 2), 1.5 * c.r),
+    };
+    final xs = points.values.map((p) => p.dx);
+    final ys = points.values.map((p) => p.dy);
+    final left = xs.reduce(math.min);
+    final top = ys.reduce(math.min);
+    final span = Offset(xs.reduce(math.max) - left, ys.reduce(math.max) - top);
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final radius = math.min(
+          bounds.maxWidth / (span.dx + root3 + .5),
+          bounds.maxHeight / (span.dy + 2.5),
+        );
+        final origin = Offset(
+          (bounds.maxWidth - span.dx * radius) / 2,
+          (bounds.maxHeight - span.dy * radius) / 2,
+        );
+        return Stack(
+          children: [
+            for (final entry in points.entries)
+              Positioned(
+                left:
+                    origin.dx +
+                    (entry.value.dx - left - root3 / 2) * radius +
+                    1,
+                top: origin.dy + (entry.value.dy - top - 1) * radius + 1,
+                width: math.max(0, root3 * radius - 2),
+                height: math.max(0, 2 * radius - 2),
+                child: ClipPath(
+                  clipper: const _HexTileClipper(),
+                  child: Material(
+                    color: switch (cells[entry.key]) {
+                      TileColor.red => const Color(0xffea826f),
+                      TileColor.blue => const Color(0xff8bd2ea),
+                      TileColor.green => _mint,
+                      TileColor.yellow => const Color(0xffffcf68),
+                      TileColor.purple => const Color(0xffcbb4ec),
+                      null => const Color(0xff336360),
+                    },
+                    child: onTap == null
+                        ? null
+                        : InkWell(
+                            key: ValueKey(
+                              'lines-cell-${entry.key.q}-${entry.key.r}',
+                            ),
+                            onTap: () => onTap!(entry.key),
+                            child: Semantics(
+                              label: 'Casilla ${entry.key.q}, ${entry.key.r}',
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _HexTileClipper extends CustomClipper<Path> {
+  const _HexTileClipper();
+
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(size.width / 2, 0)
+    ..lineTo(size.width, size.height / 4)
+    ..lineTo(size.width, size.height * 3 / 4)
+    ..lineTo(size.width / 2, size.height)
+    ..lineTo(0, size.height * 3 / 4)
+    ..lineTo(0, size.height / 4)
+    ..close();
+
+  @override
+  bool shouldReclip(_HexTileClipper oldClipper) => false;
+}

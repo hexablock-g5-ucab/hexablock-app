@@ -133,3 +133,5 @@ The [testing rules](harness/rules/testing.md) are the single source for humans a
 Record significant assistance in [AI_USAGE.md](AI_USAGE.md). Follow [CONTRIBUTING.md](CONTRIBUTING.md) for English Conventional Commits, branches, CI and review. [MIT license](LICENSE).
 
 [Variant extension diagram](docs/diagrams/extensibility.png)
+
+On the playable Lines branch, open the guide and tap Play to place and rotate tray pieces. UC-002 documents scoring by distinct cleared cells.

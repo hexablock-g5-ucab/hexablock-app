@@ -41,8 +41,6 @@ An accepted turn produces one updated board, score and tray; a rejected turn lea
 
 Use a parameterized rule check for the three axes and one intersection regression. Exercise rejection, refill and defeat through the placement flow; verify the visible interaction when the screen is wired. The shared engine architecture and backend suites retain their own coverage.
 
-## Open questions
+## Scoring
 
-The model specifies 10 points per placed cell, a ×1.5 combo per extra line and the BR-002-3 streak tiers. Confirm the line bonus, the multiplier base and rounding before implementing score assertions.
-
-Worked proposal for review: with 50 points per cleared line, apply combo to the line bonus and streak to the whole turn, rounding once at the end. A three-cell placement clearing two lines on the fourth consecutive clearing turn would earn (3 × 10 + 2 × 50 × 1.5) × 2 = 360 points. The 50-point value and this order are provisional.
+Each placed cell earns 10 points. Each distinct cleared cell earns 10 more. Multiply the clearing bonus by 1.5 for each extra line, apply the streak multiplier to the whole turn, then round once. Completing two central lines with one placed cell clears 17 unique cells: (10 + 170 × 1.5) × 2 = 530 on the fourth clearing turn.
