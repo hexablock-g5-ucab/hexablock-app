@@ -56,3 +56,5 @@ Canonical game rules and boundary cases for Sort (no stars), Lines (with base/co
 shared `TileColor` (`src/pieces/tile_color.dart` for both Lines and Sort), and
 `ILevelBuilder<TSetup>`. `LevelProgress` follows in a stacked PR once PR #30 (`IProgressModel`,
 `GameResult`, `LevelId`) lands on `develop`.
+
+UC-002 Lines uses the shared Piece, TileColor and GameEngine. Its state owns the tray and a turn-local random snapshot.
