@@ -13,4 +13,4 @@ type: context
 | Lines placement | 2026-12-01 | UC-002 / FR-004 | Sebastián | feat/c-lines-placement | See AI-019 | implementation submitted for review |
 | P04-b core merge resolver | 2026-12-02 | UC-001, FR-004, FR-005, FR-007 | JonathC-snc | feat/b-core-merge-resolver | #32 | in review |
 | Playable Lines | 2026-12-02 | UC-002 / FR-004, FR-014 | Sebastián | feat/c-lines-playable | #31 | in review |
-| P04-d network gateway | 2026-12-02 | UC-003, FR-015, FR-016 | danielsaco098 | feat/d-network-gateway | pending | in review |
+| P04-d network gateway | 2026-12-02 | UC-003, FR-015, FR-016 | danielsaco098 | feat/d-network-gateway | #33 | in review |
