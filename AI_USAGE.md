@@ -43,6 +43,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-019](docs/ai-log/AI-019.md) | 2026-12-01 | UC-002 | OpenAI Codex | Place a tray piece, resolve lines and check remaining moves | hexa_engine | ~100% of changed product code |
 | [AI-020](docs/ai-log/AI-020.md) | 2026-12-01 | Role D / FR-003 | Claude Opus 5.5 | Pieces, scoring and the generic game engine, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #29](https://github.com/hexablock-g5-ucab/hexablock-app/pull/29) | ~100% of new product code (~368 lines) |
 | [AI-021](docs/ai-log/AI-021.md) | 2026-12-01 | Role D / FR-011 | Claude Opus 5.5 | Undo and generic progress, test-first, based on Alejandro's first iteration (56668ca, PR #13, AI-006) | hexa_engine, [PR #30](https://github.com/hexablock-g5-ucab/hexablock-app/pull/30), stacked on #29 | ~100% of new product code (~381 lines) |
+| [AI-022](docs/ai-log/AI-022.md) | 2026-12-01 | UC-002 | OpenAI Codex | Playable Lines screen and turn scoring | Flutter and hexa_engine | ~100% of changed product code |
 | [AI-023](docs/ai-log/AI-023.md) | 2026-12-02 | Role B / UC-001, FR-004, FR-005, FR-007 | Antigravity (Gemini 4 Neon, High) | `Mergeable`, `SlideMergeResolver`, `TileColor` and `ILevelBuilder`, test-first (based on `56668ca`, PR #13, AI-006) | hexa_engine, [PR #32](https://github.com/hexablock-g5-ucab/hexablock-app/pull/32) | ~100% of new product code (~107 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
