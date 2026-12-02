@@ -23,14 +23,11 @@ class _Lines extends StatelessWidget {
           ),
         ),
         FilledButton(
+          key: const Key('lines-play'),
           onPressed: () => Navigator.of(
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => const _LinesGame())),
-          child: Text(
-            Localizations.localeOf(context).languageCode == 'es'
-                ? 'Jugar'
-                : 'Play',
-          ),
+          child: Text(context.l10n.lines_play),
         ),
         const SizedBox(height: 18),
         const ColoredBox(color: _field, child: _BoardPrint()),

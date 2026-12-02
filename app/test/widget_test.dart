@@ -60,7 +60,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.byKey(const Key('open-lines')));
     await tester.pumpAndSettle();
-    final start = find.text('Play');
+    final start = find.byKey(const Key('lines-play'));
     await tester.ensureVisible(start);
     await tester.tap(start);
     await tester.pumpAndSettle();
@@ -70,6 +70,8 @@ void main() {
     await tester.pumpAndSettle();
     final center = find.byKey(const Key('lines-cell-0-0'));
     await tester.ensureVisible(center);
+    final score = find.byKey(const Key('lines-score'));
+    final initialScore = tester.widget<Text>(score).data;
 
     // Act
     await tester.tap(center);
@@ -77,7 +79,7 @@ void main() {
 
     // Assert
     expect(slot, findsNothing);
-    expect(find.text('Puntos: 0'), findsNothing);
+    expect(tester.widget<Text>(score).data, isNot(initialScore));
     expect(tester.takeException(), isNull);
   });
 }

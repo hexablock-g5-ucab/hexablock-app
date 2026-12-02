@@ -6,7 +6,7 @@
 
 HexaBlock is a Flutter puzzle suite designed around one hexagonal board and turn engine. **Lines** clears rows on three axes, **Sort** transfers coloured chips between stacks, and **Merge** slides number tiles in six directions.
 
-**Development status.** The game selector opens the Lines guide. Both screens follow the device language (Spanish or English, with English as the fallback). Sort and Merge are listed as upcoming. Gameplay and settings are separate increments. [Assessment scope](docs/specs/requirements.md) · [Backend](https://github.com/hexablock-g5-ucab/hexablock-api)
+**Development status.** Lines is playable offline from the game selector. The selector, guide and match follow the device language (Spanish or English, with English as the fallback). Persistent high scores are pending. Sort and Merge are listed as upcoming. [Assessment scope](docs/specs/requirements.md) · [Backend](https://github.com/hexablock-g5-ucab/hexablock-api)
 
 ## Getting started
 
@@ -133,5 +133,3 @@ The [testing rules](harness/rules/testing.md) are the single source for humans a
 Record significant assistance in [AI_USAGE.md](AI_USAGE.md). Follow [CONTRIBUTING.md](CONTRIBUTING.md) for English Conventional Commits, branches, CI and review. [MIT license](LICENSE).
 
 [Variant extension diagram](docs/diagrams/extensibility.png)
-
-On the playable Lines branch, open the guide and tap Play to place and rotate tray pieces. UC-002 documents scoring by distinct cleared cells.

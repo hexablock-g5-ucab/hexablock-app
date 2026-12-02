@@ -59,4 +59,6 @@ shared `TileColor` (`src/pieces/tile_color.dart` for both Lines and Sort), and
 
 UC-002 Lines uses the shared Piece, TileColor and GameEngine. Its state owns the tray and a turn-local random snapshot.
 
-The playable Lines route uses distinct-cell scoring from UC-002. Persistent high scores and gameplay translations remain open.
+The playable Lines route uses distinct-cell scoring from UC-002 and supports English and Spanish throughout the match. Merge #28 before retargeting #31 to `develop`.
+
+To complete FR-004 and FR-012, use the shared local progress store to load and display the Lines record and save it when a finished match raises it. Verify a new record survives an app restart, a lower score leaves it intact, and a guest can play and save a record offline. Cover record changes through the application use case.

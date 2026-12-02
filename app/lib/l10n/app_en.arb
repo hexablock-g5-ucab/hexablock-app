@@ -19,11 +19,41 @@
   },
   "common_settingsTitle": "Settings",
   "common_victoryTitle": "Victory!",
+  "lines_cell": "Cell {q}, {r}",
+  "@lines_cell": {
+    "placeholders": {
+      "q": {"type": "int"},
+      "r": {"type": "int"}
+    }
+  },
+  "lines_choosePieceFirst": "Choose a piece first.",
+  "lines_cleared": "{count, plural, one{1 line cleared} other{{count} lines cleared}}",
+  "@lines_cleared": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "lines_guideGoal": "Complete lines in three directions",
   "lines_guideInstructions": "Rotate a piece from the tray and place it in an empty space. Fill a line from edge to edge to clear its tiles.",
   "lines_guideTitle": "How to play",
   "lines_guideUnavailable": "Gameplay coming soon.",
+  "lines_invalidPlacement": "The piece does not fit here. Try another cell or rotate it.",
+  "lines_placeHint": "Choose a piece, then tap a cell.",
+  "lines_play": "Play",
+  "lines_rotate": "Rotate 60°",
+  "lines_streak": "Streak: {count}",
+  "@lines_streak": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "lines_title": "Hexa Lines",
+  "lines_trayPiece": "Piece {number}",
+  "@lines_trayPiece": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
   "merge_title": "Hexa Merge",
   "merge_undoAction": "Undo",
   "sort_levelLabel": "Level {number}",

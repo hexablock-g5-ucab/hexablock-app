@@ -165,6 +165,24 @@ abstract class AppLocalizations {
   /// **'Victory!'**
   String get common_victoryTitle;
 
+  /// No description provided for @lines_cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell {q}, {r}'**
+  String lines_cell(int q, int r);
+
+  /// No description provided for @lines_choosePieceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a piece first.'**
+  String get lines_choosePieceFirst;
+
+  /// No description provided for @lines_cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 line cleared} other{{count} lines cleared}}'**
+  String lines_cleared(int count);
+
   /// No description provided for @lines_guideGoal.
   ///
   /// In en, this message translates to:
@@ -189,11 +207,47 @@ abstract class AppLocalizations {
   /// **'Gameplay coming soon.'**
   String get lines_guideUnavailable;
 
+  /// No description provided for @lines_invalidPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'The piece does not fit here. Try another cell or rotate it.'**
+  String get lines_invalidPlacement;
+
+  /// No description provided for @lines_placeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a piece, then tap a cell.'**
+  String get lines_placeHint;
+
+  /// No description provided for @lines_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get lines_play;
+
+  /// No description provided for @lines_rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate 60°'**
+  String get lines_rotate;
+
+  /// No description provided for @lines_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak: {count}'**
+  String lines_streak(int count);
+
   /// No description provided for @lines_title.
   ///
   /// In en, this message translates to:
   /// **'Hexa Lines'**
   String get lines_title;
+
+  /// No description provided for @lines_trayPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece {number}'**
+  String lines_trayPiece(int number);
 
   /// No description provided for @merge_title.
   ///
