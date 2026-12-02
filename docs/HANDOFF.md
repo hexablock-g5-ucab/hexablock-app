@@ -48,3 +48,11 @@ Canonical game rules and boundary cases for Sort (no stars), Lines (with base/co
 `assets/levels/sort/sort-001.json`..`sort-010.json` and are checked in CI by
 `packages/hexa_infrastructure/test/levels/sort_levels_schema_test.dart`. Next for Sort after
 `feat/core` lands: `hexa_engine/variants/sort`, `SortLevelBuilder`, and `SortLevelParser`.
+
+## Role B · core slide-merge, TileColor & ILevelBuilder · 2026-12-02
+
+`package:hexa_engine/hexa_engine.dart` now exports `Mergeable<T>`, `SlideResult<T>`,
+`SlideMergeResolver<T>` (summing all turn merges and returning `0` when `valueOf` is omitted),
+shared `TileColor` (`src/pieces/tile_color.dart` for both Lines and Sort), and
+`ILevelBuilder<TSetup>`. `LevelProgress` follows in a stacked PR once PR #30 (`IProgressModel`,
+`GameResult`, `LevelId`) lands on `develop`.
