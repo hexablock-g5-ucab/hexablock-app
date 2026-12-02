@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The release build reaches the HexaBlock API (UC-003). Only the debug
+         and profile manifests declared it before. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="hexablock"
         android:name="${applicationName}"
