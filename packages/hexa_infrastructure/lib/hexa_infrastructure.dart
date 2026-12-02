@@ -1,2 +1,7 @@
 /// Layers 3-4 — adapters for persistence, network and audio.
 library;
+
+export 'src/network/dio_api_gateway.dart';
+export 'src/network/problem_json_mapper.dart';
+export 'src/persistence/local_session_store.dart';
+export 'src/persistence/secret_storage.dart';
