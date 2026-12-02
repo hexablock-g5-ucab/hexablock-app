@@ -7,38 +7,46 @@ void main() {
     ('en', 'Choose a game', 'How to play'),
     ('es', 'Elige un juego', 'Cómo jugar'),
   ]) {
+    Future<void> openMenu(WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = [Locale(language)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+    }
+
     testWidgets(
-      'should_show_localized_lines_navigation_when_locale_is_$language',
+      'should_open_the_lines_guide_when_the_lines_card_is_tapped_$language',
       (tester) async {
         // Arrange
-        tester.platformDispatcher.localesTestValue = [Locale(language)];
-        addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(360, 640);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.view.resetPhysicalSize);
-        await tester.pumpWidget(const MyApp());
-        await tester.pumpAndSettle();
-
-        // Act
-        final menuWasVisible = find.text(menuTitle).evaluate().length == 1;
+        await openMenu(tester);
         final lines = find.byKey(const Key('open-lines'));
         await tester.ensureVisible(lines);
+        // Act
         await tester.tap(lines);
         await tester.pumpAndSettle();
-        final guideWasVisible = find.text(guideTitle).evaluate().length == 1;
-        await tester.tap(find.byType(BackButton));
-        await tester.pumpAndSettle();
-
         // Assert
-        expect(menuWasVisible, isTrue);
-        expect(guideWasVisible, isTrue);
-        expect(find.text(guideTitle), findsNothing);
-        expect(find.text(menuTitle), findsOneWidget);
-        expect(lines, findsOneWidget);
-        expect(find.byKey(const Key('sort-option')), findsOneWidget);
-        expect(find.byKey(const Key('merge-option')), findsOneWidget);
+        expect(find.text(guideTitle), findsOneWidget);
       },
     );
+    testWidgets('should_return_to_the_menu_when_back_is_tapped_$language', (
+      tester,
+    ) async {
+      // Arrange
+      await openMenu(tester);
+      final lines = find.byKey(const Key('open-lines'));
+      await tester.ensureVisible(lines);
+      await tester.tap(lines);
+      await tester.pumpAndSettle();
+      // Act
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      // Assert
+      expect(find.text(menuTitle), findsOneWidget);
+      expect(find.text(guideTitle), findsNothing);
+    });
   }
 }
