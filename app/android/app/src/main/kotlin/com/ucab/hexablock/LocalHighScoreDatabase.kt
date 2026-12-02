@@ -27,11 +27,11 @@ internal class LocalHighScoreDatabase(context: Context) :
         try {
             db.execSQL(
                 "INSERT OR IGNORE INTO high_scores (game_id, score) VALUES (?, ?)",
-                arrayOf(gameId, candidate),
+                arrayOf<Any>(gameId, candidate),
             )
             db.execSQL(
                 "UPDATE high_scores SET score = ? WHERE game_id = ? AND score < ?",
-                arrayOf(candidate, gameId, candidate),
+                arrayOf<Any>(candidate, gameId, candidate),
             )
             val best = read(db, gameId)
             db.setTransactionSuccessful()
