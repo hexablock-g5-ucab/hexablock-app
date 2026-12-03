@@ -11,10 +11,11 @@ type: context
 | P02-b rules doc | 2026-11-28 | FR-008 | JonathC-snc | docs/b-rules | #22 | in review |
 | P03-b sort levels json | 2026-11-28 | FR-007, FR-018 | JonathC-snc | feat/b-sort-levels-json | #27 | in review |
 | Lines placement | 2026-12-01 | UC-002 / FR-004 | Sebastián | feat/c-lines-placement | See AI-019 | implementation submitted for review |
-| P04-b core merge resolver | 2026-12-02 | UC-001, FR-004, FR-005, FR-007 | JonathC-snc | feat/b-core-merge-resolver | #32 | in review |
+| P04-b core merge resolver | 2026-12-02 | UC-001, FR-004, FR-005, FR-007 | JonathC-snc | feat/b-core-merge-resolver | #32 | done |
 | Playable Lines | 2026-12-02 | UC-002 / FR-004, FR-014 | Sebastián | feat/c-lines-playable | #31 | done |
 | P04-d network gateway | 2026-12-02 | UC-003, FR-015, FR-016 | danielsaco098 | feat/d-network-gateway | #33 | in review |
 | P05-d network wiring | 2026-12-02 | UC-003, FR-015, FR-016 | danielsaco098 | feat/d-network-wiring | #35 | in review |
 | Layered Lines & game factory | 2026-12-02 | UC-002 / FR-003, FR-004, NFR-004–006 | Sebastián | feat/c-lines-layered-architecture | #36 | in review |
 | Progress & levels ports + UCs | 2026-12-02 | UC-004 / FR-002, FR-012, FR-017, FR-018 | Sebastián | feat/c-progress-levels-ports-uc | #37 | in review |
 | Account, sync & leaderboard UCs | 2026-12-03 | UC-003, UC-005 / FR-015–017 | Sebastián | feat/c-account-sync-leaderboard-uc | #38 | in review following sync failure fixes |
+| P05-b core level progress | 2026-12-02 | FR-002, FR-012 | JonathC-snc | feat/b-core-level-progress | pending | implementation verified |
