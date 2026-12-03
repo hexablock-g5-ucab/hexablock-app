@@ -27,10 +27,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_comingSoon => 'Próximamente';
 
   @override
+  String get common_continue => 'Seguir jugando';
+
+  @override
   String get common_defeatTitle => 'Fin de la partida';
 
   @override
   String get common_languageLabel => 'Idioma';
+
+  @override
+  String get common_nextLevel => 'Siguiente nivel';
 
   @override
   String get common_retry => 'Reintentar';
@@ -42,6 +48,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get common_settingsTitle => 'Ajustes';
+
+  @override
+  String get common_undo => 'Deshacer';
 
   @override
   String get common_victoryTitle => '¡Victoria!';

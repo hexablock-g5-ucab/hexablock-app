@@ -15,6 +15,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 | GitHub Copilot SDK (model undisclosed) | Original core prototype, AI-006 |
 | Gemini (model not shown by the interface) | Review of the v6.1–v6.3 class model (AI-004) |
 | Antigravity (Gemini 4 Neon, High) | Role B localization base (AI-015), rules specification (AI-017), Sort level catalog (AI-018) and core slide/merge, TileColor and level builder (AI-023) |
+| Antigravity (Gemini 4 Carbon, Low) | Role C variant factory, session State machine, gameplay use cases and layered Lines presentation (AI-027) |
 
 Record additional tools when they are actually used. If the interface does not identify the exact model, record that fact.
 
@@ -47,6 +48,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-023](docs/ai-log/AI-023.md) | 2026-12-02 | Role B / UC-001, FR-004, FR-005, FR-007 | Antigravity (Gemini 4 Neon, High) | `Mergeable`, `SlideMergeResolver`, `TileColor` and `ILevelBuilder`, test-first (based on `56668ca`, PR #13, AI-006) | hexa_engine, [PR #32](https://github.com/hexablock-g5-ucab/hexablock-app/pull/32) | ~100% of new product code (~107 lines) |
 | [AI-025](docs/ai-log/AI-025.md) | 2026-12-02 | Role D / UC-003, FR-015, FR-016 | Claude Opus 5.5 | Sign-in, session store and progress sync gateway, test-first | hexa_application, hexa_infrastructure, [PR #33](https://github.com/hexablock-g5-ucab/hexablock-app/pull/33) | ~100% of new product code (~416 lines) |
 | [AI-026](docs/ai-log/AI-026.md) | 2026-12-02 | Role D / UC-003, FR-015, FR-016 | Claude Opus 5.5 | Keystore session storage and network composition in the app, test-first | app, [PR #35](https://github.com/hexablock-g5-ucab/hexablock-app/pull/35), stacked on #33 | ~100% of new product code (~111 lines) |
+| [AI-027](docs/ai-log/AI-027.md) | 2026-12-02 | Role C / UC-002, FR-003, FR-004, NFR-004–006 | Antigravity (Gemini 4 Carbon, Low) | `GameSetup`, `GameVariantFactory`, `HexaLinesFactory`, `LinesComboScoring` + `LinesStreakBonus`, `GameSession` (State), `StartGameUseCase` / `ApplyMoveUseCase` / `UndoMoveUseCase` with `LoggingUseCase`, and layered `GameScreen` / `GameViewModel` / `HexaLinesModule` (based on `56668ca`, AI-006) | hexa_engine, hexa_application, hexa_infrastructure, app | ~100% of new product code (~740 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 

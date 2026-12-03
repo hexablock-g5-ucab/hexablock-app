@@ -85,5 +85,20 @@ void main() {
       // Assert
       api.thenTheBuilderProducesTheSetup();
     });
+
+    // NFR-004: GameSetup and GameVariantFactory are exported from the package.
+    test(
+      'should_offer_setup_and_variant_factory_when_importing_the_package',
+      () {
+        // Arrange
+        final api = PublicApiTestApi();
+
+        // Act
+        api.whenAssemblingLinesThroughThePackageEntryPoint();
+
+        // Assert
+        api.thenTheFactoryProducesInitialLinesState();
+      },
+    );
   });
 }

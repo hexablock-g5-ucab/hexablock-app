@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'composition/app_providers.dart';
 import 'l10n/l10n.dart';
+import 'presentation/game/hexa_lines_module.dart';
+import 'presentation/screens/game_screen.dart';
 
 part 'presentation/screens/home.dart';
 part 'presentation/screens/lines.dart';
-part 'presentation/screens/lines_game.dart';
 
 const _paper = Color(0xfff7f4e9);
 const _ink = Color(0xff1e2928);
@@ -15,23 +17,28 @@ const _mint = Color(0xffd9f599);
 const _field = Color(0xff123e3d);
 const _orange = Color(0xfff29369);
 
-void main() => runApp(const MyApp());
+void main() => runApp(MyApp(providers: AppProviders()));
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.providers});
+
+  final AppProviders? providers;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    onGenerateTitle: (context) => context.l10n.common_appTitle,
-    supportedLocales: appSupportedLocales,
-    localizationsDelegates: appLocalizationsDelegates,
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: _field),
-      scaffoldBackgroundColor: _paper,
-    ),
-    home: const _Home(),
-  );
+  Widget build(BuildContext context) {
+    final resolvedProviders = providers ?? AppProviders();
+    return MaterialApp(
+      onGenerateTitle: (context) => context.l10n.common_appTitle,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: _field),
+        scaffoldBackgroundColor: _paper,
+      ),
+      home: _Home(providers: resolvedProviders),
+    );
+  }
 }
 
 class _PageBody extends StatelessWidget {

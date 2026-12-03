@@ -1,7 +1,9 @@
 part of '../../main.dart';
 
 class _Home extends StatelessWidget {
-  const _Home();
+  const _Home({required this.providers});
+
+  final AppProviders providers;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -29,8 +31,11 @@ class _Home extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const Key("open-lines"),
-            onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => const _Lines())),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => _Lines(providers: providers),
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

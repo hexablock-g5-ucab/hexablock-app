@@ -5,8 +5,10 @@
   "common_appTitle": "HexaBlock Suite",
   "common_chooseGame": "Choose a game",
   "common_comingSoon": "Coming soon",
+  "common_continue": "Continue playing",
   "common_defeatTitle": "Game Over",
   "common_languageLabel": "Language",
+  "common_nextLevel": "Next level",
   "common_retry": "Retry",
   "common_score": "Score: {score}",
   "@common_score": {
@@ -18,6 +20,7 @@
     }
   },
   "common_settingsTitle": "Settings",
+  "common_undo": "Undo",
   "common_victoryTitle": "Victory!",
   "lines_cell": "Cell {q}, {r}",
   "@lines_cell": {

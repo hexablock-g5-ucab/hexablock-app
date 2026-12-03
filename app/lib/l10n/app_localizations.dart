@@ -129,6 +129,12 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get common_comingSoon;
 
+  /// No description provided for @common_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue playing'**
+  String get common_continue;
+
   /// No description provided for @common_defeatTitle.
   ///
   /// In en, this message translates to:
@@ -140,6 +146,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get common_languageLabel;
+
+  /// No description provided for @common_nextLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next level'**
+  String get common_nextLevel;
 
   /// No description provided for @common_retry.
   ///
@@ -158,6 +170,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get common_settingsTitle;
+
+  /// No description provided for @common_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get common_undo;
 
   /// No description provided for @common_victoryTitle.
   ///

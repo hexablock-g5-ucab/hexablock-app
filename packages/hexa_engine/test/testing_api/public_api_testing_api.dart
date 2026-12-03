@@ -22,6 +22,8 @@ class PublicApiTestApi {
   late SlideResult<NumberTile> _slideResult;
   late List<String> _colorNames;
   late String _builtSetup;
+  late LinesState _linesState;
+  late GameId _factoryId;
 
   PublicApiTestApi whenAPieceIsDealtThroughThePackageEntryPoint() {
     final IRandom random = SeededRandom(PieceCatalogMother.seed());
@@ -170,6 +172,27 @@ class PublicApiTestApi {
 
   PublicApiTestApi thenTheBuilderProducesTheSetup() {
     expect(_builtSetup, 'sort-setup');
+    return this;
+  }
+
+  PublicApiTestApi whenAssemblingLinesThroughThePackageEntryPoint() {
+    final GameVariantFactory<
+      TileColor,
+      PlacePiece,
+      LinesState,
+      Piece<TileColor>
+    >
+    factory = const HexaLinesFactory();
+    final setup = GameSetup(seed: 42, boardRadius: 4);
+    _factoryId = factory.id;
+    _linesState = factory.createInitialState(setup);
+    return this;
+  }
+
+  PublicApiTestApi thenTheFactoryProducesInitialLinesState() {
+    expect(_factoryId, const GameId('hexa-lines'));
+    expect(_linesState.board.shape.cells, hasLength(61));
+    expect(_linesState.tray.whereType<Piece<TileColor>>(), hasLength(3));
     return this;
   }
 }
