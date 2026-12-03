@@ -8,6 +8,7 @@ import '../fakes/fake_http_adapter.dart';
 import '../fakes/in_memory_session_store.dart';
 import '../mothers/auth_request_mother.dart';
 import '../mothers/http_reply_mother.dart';
+import '../mothers/progress_mother.dart';
 import '../mothers/server_address_mother.dart';
 import '../mothers/session_mother.dart';
 
@@ -18,9 +19,18 @@ class ApiGatewayTestApi {
   final FakeHttpAdapter _transport = FakeHttpAdapter();
   final InMemorySessionStore _sessions = InMemorySessionStore();
   Uri _address = ServerAddressMother.production();
+  int? _leaderboardLimit;
+  DateTime Function() _now = ProgressMother.syncInstant;
   Result<Object, AppFailure>? _result;
+  ArgumentError? _refusal;
 
-  // Server address and session
+  // Clock, server address and session
+
+  /// The device clock reads local time, as `DateTime.now()` does.
+  ApiGatewayTestApi givenTheClockReadsLocalTime() {
+    _now = ProgressMother.localSyncInstant;
+    return this;
+  }
 
   ApiGatewayTestApi givenTheServerAddressHasAPathPrefix() {
     _address = ServerAddressMother.withPathPrefix();
@@ -57,8 +67,63 @@ class ApiGatewayTestApi {
   ApiGatewayTestApi givenTheServerMergesTheLinesProgress() =>
       _json(200, HttpReplyMother.mergedLinesProgress());
 
-  ApiGatewayTestApi givenTheServerMergesTheSortProgress() =>
-      _json(200, HttpReplyMother.mergedSortProgress());
+  ApiGatewayTestApi givenTheServerMergesTheEndlessProgressWithLevels() =>
+      _json(200, HttpReplyMother.mergedProgressWithLevelsOfAnEndlessGame());
+
+  ApiGatewayTestApi givenAnotherDeviceCompletedASecondSortLevel() =>
+      _json(200, HttpReplyMother.mergedSortProgressFromTwoDevices());
+
+  ApiGatewayTestApi givenTheServerKeepsASortLevelThatIsNotCompleted() =>
+      _json(200, HttpReplyMother.mergedSortProgressWithAnUncompletedLevel());
+
+  ApiGatewayTestApi givenTheServerHasNoSortLevels() =>
+      _json(200, HttpReplyMother.mergedSortProgressWithoutLevels());
+
+  ApiGatewayTestApi givenTheServerKeepsCompletedLevelsInTheGameData() =>
+      _json(200, HttpReplyMother.mergedSortProgressWithCompletedInData());
+
+  ApiGatewayTestApi givenTheServerAnswersWithALevelWithoutId() =>
+      _json(200, HttpReplyMother.mergedSortProgressWithALevelWithoutId());
+
+  ApiGatewayTestApi givenTheServerAnswersWithABlankCompletedLevel() =>
+      _json(200, HttpReplyMother.mergedSortProgressWithABlankCompletedLevel());
+
+  ApiGatewayTestApi givenAPlayerIsRankedWithZeroPoints() =>
+      _json(200, HttpReplyMother.leaderboardWithAZeroScore());
+
+  ApiGatewayTestApi givenTheServerAnswersWithATextCompletionDate() =>
+      _json(200, HttpReplyMother.mergedSortProgressWithATextCompletionDate());
+
+  ApiGatewayTestApi givenTheServerRecordsTheLinesScore() =>
+      _json(201, HttpReplyMother.recordedLinesScore());
+
+  ApiGatewayTestApi givenTheServerRecordsTheSortLevelScore() =>
+      _json(201, HttpReplyMother.recordedSortLevelScore());
+
+  ApiGatewayTestApi givenTheServerAnswersWithAScoreOfAnotherGame() =>
+      _json(201, HttpReplyMother.recordedScoreOfAnotherGame());
+
+  ApiGatewayTestApi givenTwoPlayersAreRanked() =>
+      _json(200, HttpReplyMother.rankedLinesPlayers());
+
+  ApiGatewayTestApi givenNobodyHasScored() =>
+      _json(200, HttpReplyMother.emptyLeaderboard());
+
+  ApiGatewayTestApi givenTheServerAnswersWithALeaderboardThatIsNotAList() =>
+      _json(200, HttpReplyMother.leaderboardThatIsNotAList());
+
+  ApiGatewayTestApi givenTheServerAnswersWithARowWithoutADisplayName() =>
+      _json(200, HttpReplyMother.leaderboardWithARowWithoutDisplayName());
+
+  ApiGatewayTestApi givenTheServerAnswersWithANegativeRankedScore() =>
+      _json(200, HttpReplyMother.leaderboardWithANegativeScore());
+
+  // Gateway configuration
+
+  ApiGatewayTestApi givenTheLeaderboardLimitIs(int limit) {
+    _leaderboardLimit = limit;
+    return this;
+  }
 
   ApiGatewayTestApi givenTheServerAnswersWithProgressOfAnotherGame() =>
       _json(200, HttpReplyMother.mergedProgressOfAnotherGame());
@@ -115,6 +180,28 @@ class ApiGatewayTestApi {
     return this;
   }
 
+  Future<ApiGatewayTestApi> whenTheScoreIsSubmitted(ScoreEntry score) async {
+    _result = await _gateway().submit(score);
+    return this;
+  }
+
+  Future<ApiGatewayTestApi> whenTheLeaderboardIsRead(
+    LeaderboardQuery query,
+  ) async {
+    _result = await _gateway().top(query);
+    return this;
+  }
+
+  /// Keeps the [ArgumentError] of a refused limit for the `then*` methods.
+  ApiGatewayTestApi whenTheGatewayIsBuilt() {
+    try {
+      _gateway();
+    } on ArgumentError catch (refusal) {
+      _refusal = refusal;
+    }
+    return this;
+  }
+
   // Outcomes
 
   ApiGatewayTestApi thenTheSessionHoldsTheIssuedToken() {
@@ -134,6 +221,38 @@ class ApiGatewayTestApi {
     final progress = _success<Progress>();
     expect(progress.gameId, gameId);
     expect(progress.data, equals(data));
+    return this;
+  }
+
+  /// The merged data is handed to a fresh `LevelProgress`, as
+  /// `SaveProgressUseCase` does after a sync, and it must read it.
+  ApiGatewayTestApi thenTheLevelProgressRestores(Set<LevelId> completed) {
+    final model = LevelProgress()..restore(_success<Progress>().data);
+    expect(model.completed, equals(completed));
+    return this;
+  }
+
+  ApiGatewayTestApi thenTheScoreIsAccepted() {
+    expect(_success<Unit>(), same(Unit.value));
+    return this;
+  }
+
+  /// Display names and scores, in the order the gateway handed them back.
+  ApiGatewayTestApi thenTheLeaderboardIs(List<(String, int)> entries) {
+    expect([
+      for (final entry in _success<Leaderboard>().entries)
+        (entry.displayName, entry.score.value),
+    ], equals(entries));
+    return this;
+  }
+
+  ApiGatewayTestApi thenTheLeaderboardIsEmpty() {
+    expect(_success<Leaderboard>().entries, isEmpty);
+    return this;
+  }
+
+  ApiGatewayTestApi thenTheGatewayIsRefused() {
+    expect(_refusal, isA<ArgumentError>());
     return this;
   }
 
@@ -158,6 +277,18 @@ class ApiGatewayTestApi {
     return this;
   }
 
+  /// The completion date of the only level sent is UTC text (ending in `Z`)
+  /// for the same moment as [instant], whatever the machine's time zone.
+  ApiGatewayTestApi thenTheCompletionWasSentInUtcAt(DateTime instant) {
+    final body = _transport.requests.single.body! as Map<String, Object?>;
+    final level =
+        (body['levels']! as List<Object?>).single! as Map<String, Object?>;
+    final completedAt = level['completedAt']! as String;
+    expect(completedAt, endsWith('Z'));
+    expect(DateTime.parse(completedAt).isAtSameMomentAs(instant), isTrue);
+    return this;
+  }
+
   ApiGatewayTestApi thenTheStoredTokenWasSent() {
     expect(
       _transport.requests.single.headers['authorization'],
@@ -179,11 +310,23 @@ class ApiGatewayTestApi {
     return this;
   }
 
-  DioApiGateway _gateway() => DioApiGateway(
-    dio: Dio()..httpClientAdapter = _transport,
-    baseUrl: _address,
-    session: _sessions,
-  );
+  /// Passes a limit only when the scenario configured one, so the default
+  /// under test is the gateway's own. The level games are the default too.
+  DioApiGateway _gateway() => switch (_leaderboardLimit) {
+    null => DioApiGateway(
+      dio: Dio()..httpClientAdapter = _transport,
+      baseUrl: _address,
+      session: _sessions,
+      now: _now,
+    ),
+    final int limit => DioApiGateway(
+      dio: Dio()..httpClientAdapter = _transport,
+      baseUrl: _address,
+      session: _sessions,
+      now: _now,
+      leaderboardLimit: limit,
+    ),
+  };
 
   T _success<T extends Object>() {
     final result = _result;

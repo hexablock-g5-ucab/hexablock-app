@@ -3,6 +3,7 @@ library;
 
 export 'src/network/dio_api_gateway.dart';
 export 'src/network/problem_json_mapper.dart';
+export 'src/network/remote_level_source.dart';
 export 'src/persistence/app_database.dart' show AppDatabase;
 export 'src/persistence/drift_progress_repository.dart';
 export 'src/persistence/drift_score_queue.dart';
