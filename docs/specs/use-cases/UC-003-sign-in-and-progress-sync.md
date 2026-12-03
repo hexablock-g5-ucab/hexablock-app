@@ -99,9 +99,9 @@ The diagram is not edited in this increment.
 2. `LocalSessionStore` stores the token through `ISecretStorage`, an infrastructure interface not in the model. `hexa_infrastructure` stays pure Dart, and `app/` will implement it with platform secure storage.
 3. `LoginRequest` and `RegisterRequest` hide the password in their text form, and `EmailAddress` validates its value (BR-003-6, BR-003-7).
 
-## Open questions
+## Resolved design decisions (application layer)
 
-- Should a `401` on synchronisation clear the stored session, or only report `unauthorized`? This increment only reports it; the use case decides.
-- When does synchronisation run: after every finished game, on app start, or both? This belongs to `SyncProgressUseCase`.
-- What exact shape does `LevelProgress` give to `levels`? Until it exists, `levels` is sent as it is and the server validates it (BR-003-5, `400`).
-- Should registering sign the player in directly? The API returns a profile, not a token, so this increment does not.
+- **401 on synchronisation (`A5`/`A6`):** Neither the gateway nor `SyncProgressUseCase` clears the stored session automatically; `SyncProgressUseCase` propagates `Failure(FailureKind.unauthorized)` so the presentation layer decides when to prompt re-authentication.
+- **When synchronisation runs:** Triggered after a finished match (following `SaveProgressUseCase`) and when the player signs in; local progress stays intact offline and merges monotonically when connectivity returns.
+- **`LevelProgress` wire shape:** Passed through `Progress.data` untouched by `SyncProgressUseCase` and validated by `ProgressWire` / server schema.
+- **Registration (`A1`):** `RegisterUseCase` delegates to `IAuthGateway.register` and returns `Result<Unit, AppFailure>` without storing a session.

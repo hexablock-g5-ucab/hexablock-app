@@ -16,6 +16,7 @@ export 'src/ports/session.dart';
 export 'src/ports/session_store.dart';
 export 'src/session/game_catalog.dart';
 export 'src/session/game_session.dart';
+export 'src/use_cases/account_sync_and_leaderboard_use_cases.dart';
 export 'src/use_cases/auth_requests.dart';
 export 'src/use_cases/gameplay_use_cases.dart';
 export 'src/use_cases/progress_and_levels_use_cases.dart';

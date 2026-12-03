@@ -78,3 +78,7 @@ To complete FR-004 and FR-012, wire `SaveProgressUseCase` with `HighScoreProgres
 ## Role C · progress, level & leaderboard contracts + SaveProgress / LoadLevels · 2026-12-02
 
 `package:hexa_application/hexa_application.dart` now exports `IProgressRepository`, `ILevelSource`, `IScoreQueue` (`QueueId`, `ScoreEntry`, `QueuedScore`), `ILeaderboardGateway` (`LeaderboardQuery`, `LeaderboardEntry`, `Leaderboard`), `SaveProgressUseCase` and `LoadLevelsUseCase` ([UC-004](specs/use-cases/UC-004-progress-and-levels.md)). `DriftProgressRepository`, `DriftScoreQueue`, `DioApiGateway` leaderboard methods, and `AssetLevelSource` / `RemoteLevelSource` / `FallbackLevelSource` can now implement these exact v6.3 contracts.
+
+## Role C · account, progress sync & leaderboard use cases · 2026-12-03
+
+`package:hexa_application/hexa_application.dart` now exports `LoginUseCase`, `RegisterUseCase`, `SyncProgressUseCase`, `SyncLeaderboardUseCase` and `GetLeaderboardUseCase` ([UC-005](specs/use-cases/UC-005-account-sync-and-leaderboard.md)), closing all 13 `UseCase` classes of Layer 2 in the v6.3 class model and resolving the four open questions in [UC-003](specs/use-cases/UC-003-sign-in-and-progress-sync.md). Auth and Leaderboard screens in `app/` can now wire directly through `AppProviders` with `LoggingUseCase`.
