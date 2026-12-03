@@ -112,5 +112,17 @@ void main() {
       // Assert
       api.thenSortTwoWasUnlockedThroughEntryPoint();
     });
+
+    // UC-001 / FR-005: Hexa Merge domain rules and types are exported.
+    test('should_offer_hexa_merge_variant_when_importing_the_package', () {
+      // Arrange
+      final api = PublicApiTestApi();
+
+      // Act
+      api.whenPlayingMergeTurnThroughThePackageEntryPoint();
+
+      // Assert
+      api.thenMergeTurnScoredAndStayedOngoing();
+    });
   });
 }
