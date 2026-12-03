@@ -25,6 +25,8 @@ class PublicApiTestApi {
   late LinesState _linesState;
   late GameId _factoryId;
   late bool _sortTwoUnlocked;
+  late GameOutcome _mergeOutcome;
+  late int _mergeScore;
 
   PublicApiTestApi whenAPieceIsDealtThroughThePackageEntryPoint() {
     final IRandom random = SeededRandom(PieceCatalogMother.seed());
@@ -217,6 +219,34 @@ class PublicApiTestApi {
   PublicApiTestApi thenSortTwoWasUnlockedThroughEntryPoint() {
     expect(_delta.changed, isTrue);
     expect(_sortTwoUnlocked, isTrue);
+    return this;
+  }
+
+  PublicApiTestApi whenPlayingMergeTurnThroughThePackageEntryPoint() {
+    final rules = HexaMergeRules(spawner: TileSpawner());
+    final initial = MergeState(
+      board: HexBoard<MergeTile>(HexagonShape(2), {
+        const HexCoord(0, 0): MergeTile(2),
+        const HexCoord(1, 0): MergeTile(2),
+      }),
+      random: SeededRandom(7),
+    );
+    final engine = UndoableGameEngine<MergeTile, Slide, MergeState>(
+      rules: rules,
+      scoring: const MergeSumScoring(),
+      initialState: initial,
+    );
+    final turn = engine.play(const Slide(HexDirection.east));
+    expect(turn.events.whereType<TilesMerged>().single.value, 4);
+    expect(TargetReached(2048), isA<GoalReached>());
+    _mergeOutcome = engine.outcome;
+    _mergeScore = engine.score.value;
+    return this;
+  }
+
+  PublicApiTestApi thenMergeTurnScoredAndStayedOngoing() {
+    expect(_mergeScore, 4);
+    expect(_mergeOutcome, GameOutcome.ongoing);
     return this;
   }
 }
