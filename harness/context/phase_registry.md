@@ -20,3 +20,4 @@ type: context
 | Account, sync & leaderboard UCs | 2026-12-03 | UC-003, UC-005 / FR-015–017 | Sebastián | feat/c-account-sync-leaderboard-uc | #38 | in review following sync failure fixes |
 | P05-b core level progress | 2026-12-02 | FR-002, FR-012 | JonathC-snc | feat/b-core-level-progress | #39 | in review |
 | P06-d local persistence | 2026-12-03 | UC-004, UC-005 / FR-012, FR-017 | danielsaco098 | feat/d-local-persistence | #41 | in review; on-device test pending |
+| P07-d leaderboard & levels gateway | 2026-12-03 | UC-003 / FR-016, FR-017, FR-018 | danielsaco098 | feat/d-leaderboard-levels-gateway | pending | in review |
