@@ -116,3 +116,9 @@ The diagram is not edited in this increment.
 - **Planned sync triggers for app integration:** After saving a finished match and after sign-in. The application use case is callable independently of those UI flows.
 - **`LevelProgress` wire shape:** Passed through `Progress.data` untouched by `SyncProgressUseCase`; `ProgressWire` moves `completed` to and from the API's `levels` (BR-003-12) and the server schema validates it.
 - **Registration (`A1`):** `RegisterUseCase` delegates to `IAuthGateway.register` and returns `Result<Unit, AppFailure>` without storing a session.
+
+## Resolved design decisions (presentation)
+
+- **Sync after sign-in:** `SignInViewModel` runs `SyncProgressUseCase` once per game after `LoginUseCase` succeeds. A sync failure keeps the local progress (A7) and does not undo the sign-in. After a `401` on a later synchronisation (A6), the caller opens `SignInScreen` with `AuthNotice.sessionExpired`.
+- **Field and form errors:** input is checked before sending: the email against BR-003-7, a password of at most 72 UTF-8 bytes (and at least 8 characters on register), a trimmed display name of 1 to 50 characters, and a matching confirmation on register. These errors and `conflict` (A1) show under their field; `unauthorized` (A2), `invalidInput` (A3), `unavailable` (A7) and `unsupported` (A9) show in one form banner. The email is trimmed; the password never is.
+- **Register returns to sign-in (A1):** `SignInScreen` is the single entry point and opens `RegisterScreen`. A created account returns to sign-in with the email filled in and an account-created notice; registering stores no session.

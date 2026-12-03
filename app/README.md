@@ -39,3 +39,7 @@ flutter test integration_test/persistence_restart_test.dart -d <device-id> --dar
 ```
 
 Without `PERSISTENCE_PHASE` its tests are skipped.
+
+## Sign-in and registration
+
+`AuthComposition` (`lib/composition/auth_composition.dart`, UC-003, FR-015) builds the view models of `SignInScreen` and `RegisterScreen` (`lib/presentation/screens/`), which reach the API only through `LoginUseCase`, `RegisterUseCase` and `SyncProgressUseCase`. Create it once with `AuthComposition.from(network, persistence, games:, logger:)`, passing the same `NetworkComposition` and `PersistenceComposition` instances the rest of the app uses, so the sync after sign-in and the match saves share one progress store. Open `SignInScreen` with `createSignInViewModel` and `createRegisterViewModel`; it opens registration itself and calls `onSignedIn` once the session is stored and every game in `games` has been synced. Pass `notice: AuthNotice.sessionExpired` when the API answers `401`. Tests build it from the ports with the `AuthComposition` constructor.
