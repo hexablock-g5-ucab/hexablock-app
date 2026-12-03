@@ -10,6 +10,7 @@ import '../ports/session.dart';
 import '../ports/session_store.dart';
 import 'auth_requests.dart';
 import 'result.dart';
+import 'serialize_game_operation.dart';
 import 'unit.dart';
 import 'use_case.dart';
 
@@ -73,6 +74,10 @@ final class SyncProgressUseCase implements UseCase<GameId, Progress> {
       return const Failure(AppFailure(FailureKind.invalidInput));
     }
 
+    return serializeGameOperation(_repo, game, () => _sync(game));
+  }
+
+  Future<Result<Progress, AppFailure>> _sync(GameId game) async {
     final Progress local;
     switch (await _repo.load(game)) {
       case Failure(:final error):
@@ -111,6 +116,10 @@ final class SyncLeaderboardUseCase implements UseCase<GameId, Unit> {
       return const Failure(AppFailure(FailureKind.invalidInput));
     }
 
+    return serializeGameOperation(_queue, game, () => _sync(game));
+  }
+
+  Future<Result<Unit, AppFailure>> _sync(GameId game) async {
     final List<QueuedScore> pending;
     switch (await _queue.pending(game)) {
       case Failure(:final error):
@@ -119,24 +128,14 @@ final class SyncLeaderboardUseCase implements UseCase<GameId, Unit> {
         pending = queued;
     }
 
-    if (pending.isEmpty) {
-      return const Success(Unit.value);
-    }
-
-    final sentIds = <QueueId>[];
     for (final item in pending) {
-      switch (await _gateway.submit(item.entry)) {
-        case Success():
-          sentIds.add(item.id);
-        case Failure(:final error):
-          if (sentIds.isNotEmpty) {
-            await _queue.markSent(sentIds);
-          }
-          return Failure(error);
-      }
-    }
+      final submitted = await _gateway.submit(item.entry);
+      if (submitted case Failure()) return submitted;
 
-    return _queue.markSent(sentIds);
+      final acknowledged = await _queue.markSent([item.id]);
+      if (acknowledged case Failure()) return acknowledged;
+    }
+    return const Success(Unit.value);
   }
 }
 

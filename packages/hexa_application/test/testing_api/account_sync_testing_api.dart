@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../mothers/account_sync_mother.dart';
+import '../mothers/progress_levels_mother.dart';
 
 /// Testing API shielding UC-005 use-case tests from constructor details and
 /// wiring in-memory port fakes.
@@ -70,6 +73,40 @@ final class AccountSyncTestApi {
     _leaderboardGateway.failOnSubmitCall = failingCallNumber;
     _leaderboardGateway.failure = AppFailure(kind);
     return this;
+  }
+
+  AccountSyncTestApi givenQueueAcknowledgementFailsWith(FailureKind kind) {
+    _scoreQueue.markSentFailure = AppFailure(kind);
+    return this;
+  }
+
+  Future<void> whenSavingMatchDuringProgressSync(GameResult result) async {
+    final started = Completer<void>();
+    final response = Completer<void>();
+    _progressGateway.onSync = () {
+      started.complete();
+      return response.future;
+    };
+    final sync = whenSyncingProgress(result.gameId);
+    await started.future;
+
+    final save = SaveProgressUseCase(
+      repo: _progressRepo,
+      catalog: GameCatalog()..register(const LinesProgressModule()),
+      scores: _scoreQueue,
+    ).execute(result);
+    // Let a write without serialization reach the repository first.
+    await Future<void>.delayed(Duration.zero);
+    response.complete();
+    await sync;
+    expect(await save, isA<Success<Unit, AppFailure>>());
+  }
+
+  void thenStoredLinesBestIs(int expected) {
+    expect(
+      _progressRepo.storedFor(AccountSyncMother.linesId)?.data['bestScore'],
+      expected,
+    );
   }
 
   AccountSyncTestApi givenLeaderboardTopReturnsSample() {
@@ -374,10 +411,12 @@ final class _FakeProgressRepository implements IProgressRepository {
 
 final class _FakeProgressGateway implements IProgressGateway {
   Progress? mergedResponse;
+  Future<void> Function()? onSync;
   AppFailure? failure;
 
   @override
   Future<Result<Progress, AppFailure>> sync(Progress p) async {
+    await onSync?.call();
     final err = failure;
     if (err != null) return Failure(err);
     return Success(mergedResponse ?? p);
@@ -385,6 +424,7 @@ final class _FakeProgressGateway implements IProgressGateway {
 }
 
 final class _FakeScoreQueue implements IScoreQueue {
+  AppFailure? markSentFailure;
   final List<QueuedScore> items = <QueuedScore>[];
   int _nextId = 1;
 
@@ -408,6 +448,7 @@ final class _FakeScoreQueue implements IScoreQueue {
 
   @override
   Future<Result<Unit, AppFailure>> markSent(List<QueueId> ids) async {
+    if (markSentFailure case final failure?) return Failure(failure);
     final sent = ids.toSet();
     items.removeWhere((q) => sent.contains(q.id));
     return const Success(Unit.value);

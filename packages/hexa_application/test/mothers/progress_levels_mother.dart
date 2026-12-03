@@ -62,3 +62,38 @@ final class ProgressLevelsMother {
     LeaderboardEntry(displayName: 'Luis', score: Score(640)),
   ];
 }
+
+final class LinesProgressModule implements GameModule {
+  const LinesProgressModule();
+
+  static const HexaLinesFactory _factory = HexaLinesFactory();
+
+  @override
+  GameId get id => _factory.id;
+
+  @override
+  String get name => 'Hexa Lines';
+
+  @override
+  ProgressKind get progressKind => ProgressKind.highScore;
+
+  @override
+  int get defaultBoardRadius => 4;
+
+  @override
+  Optional<ILevelParser> get levelParser => const None();
+
+  @override
+  IProgressModel createProgressModel() => _factory.createProgressModel();
+
+  @override
+  GameSession<TileColor, PlacePiece, LinesState> createSession(
+    GameSetup setup,
+  ) => GameSession<TileColor, PlacePiece, LinesState>(
+    GameEngine<TileColor, PlacePiece, LinesState>(
+      rules: _factory.createRules(setup),
+      scoring: _factory.createScoring(setup),
+      initialState: _factory.createInitialState(setup),
+    ),
+  );
+}

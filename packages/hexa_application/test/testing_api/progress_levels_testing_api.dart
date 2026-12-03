@@ -20,7 +20,7 @@ final class ProgressLevelsTestApi {
   ArgumentError? _entryValidationError;
 
   ProgressLevelsTestApi givenRegisteredLinesVariant() {
-    _catalog.register(const _LinesProgressModule());
+    _catalog.register(const LinesProgressModule());
     return this;
   }
 
@@ -283,39 +283,4 @@ final class _RecordingLogger implements ILogger {
   @override
   void error(String message, Type errorType, StackTrace stackTrace) =>
       entries.add('$message:$errorType');
-}
-
-final class _LinesProgressModule implements GameModule {
-  const _LinesProgressModule();
-
-  static const HexaLinesFactory _factory = HexaLinesFactory();
-
-  @override
-  GameId get id => _factory.id;
-
-  @override
-  String get name => 'Hexa Lines';
-
-  @override
-  ProgressKind get progressKind => ProgressKind.highScore;
-
-  @override
-  int get defaultBoardRadius => 4;
-
-  @override
-  Optional<ILevelParser> get levelParser => const None();
-
-  @override
-  IProgressModel createProgressModel() => _factory.createProgressModel();
-
-  @override
-  GameSession<TileColor, PlacePiece, LinesState> createSession(
-    GameSetup setup,
-  ) => GameSession<TileColor, PlacePiece, LinesState>(
-    GameEngine<TileColor, PlacePiece, LinesState>(
-      rules: _factory.createRules(setup),
-      scoring: _factory.createScoring(setup),
-      initialState: _factory.createInitialState(setup),
-    ),
-  );
 }

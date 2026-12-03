@@ -2,6 +2,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:test/test.dart';
 
 import 'mothers/account_sync_mother.dart';
+import 'mothers/progress_levels_mother.dart';
 import 'testing_api/account_sync_testing_api.dart';
 
 void main() {
@@ -151,6 +152,26 @@ void main() {
       },
     );
 
+    test(
+      'should_keep_the_new_record_when_a_match_finishes_during_sync',
+      () async {
+        // Arrange
+        final api = AccountSyncTestApi()
+            .givenLocalProgress(AccountSyncMother.localLinesProgress(400))
+            .givenServerReturnsMergedProgress(
+              AccountSyncMother.serverMergedLinesProgress(950),
+            );
+
+        // Act
+        await api.whenSavingMatchDuringProgressSync(
+          ProgressLevelsMother.finishedLinesWithScore(1200),
+        );
+
+        // Assert
+        api.thenStoredLinesBestIs(1200);
+      },
+    );
+
     // UC-003 A6 + resolved open question: 401 reports unauthorized without clearing session or losing local progress
     test('should_report_unauthorized_and_preserve_local_progress_and_session_on_401', () async {
       // Arrange
@@ -245,6 +266,25 @@ void main() {
           .thenSyncLeaderboardFailedWith(FailureKind.unavailable)
           .thenLeaderboardSubmitCallsCountIs(2)
           .thenPendingScoresForLinesCountIs(1);
+    });
+
+    test('should_stop_submitting_when_local_acknowledgement_fails', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenQueuedScores([
+            AccountSyncMother.linesScoreOf(300),
+            AccountSyncMother.linesScoreOf(700),
+          ])
+          .givenQueueAcknowledgementFailsWith(FailureKind.unavailable);
+
+      // Act
+      await api.whenSyncingLeaderboard(AccountSyncMother.linesId);
+
+      // Assert
+      api
+          .thenSyncLeaderboardFailedWith(FailureKind.unavailable)
+          .thenLeaderboardSubmitCallsCountIs(1)
+          .thenPendingScoresForLinesCountIs(2);
     });
 
     // Main flow 5: query top scores

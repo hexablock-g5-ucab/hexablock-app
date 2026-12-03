@@ -6,6 +6,7 @@ import '../ports/progress_repository.dart';
 import '../ports/score_queue.dart';
 import '../session/game_catalog.dart';
 import 'result.dart';
+import 'serialize_game_operation.dart';
 import 'unit.dart';
 import 'use_case.dart';
 
@@ -37,6 +38,13 @@ final class SaveProgressUseCase implements UseCase<GameResult, Unit> {
         module = found;
     }
 
+    return serializeGameOperation(_repo, r.gameId, () => _save(r, module));
+  }
+
+  Future<Result<Unit, AppFailure>> _save(
+    GameResult r,
+    GameModule module,
+  ) async {
     final Progress stored;
     switch (await _repo.load(r.gameId)) {
       case Failure(:final error):

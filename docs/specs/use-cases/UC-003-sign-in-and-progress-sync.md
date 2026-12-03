@@ -102,6 +102,6 @@ The diagram is not edited in this increment.
 ## Resolved design decisions (application layer)
 
 - **401 on synchronisation (`A5`/`A6`):** Neither the gateway nor `SyncProgressUseCase` clears the stored session automatically; `SyncProgressUseCase` propagates `Failure(FailureKind.unauthorized)` so the presentation layer decides when to prompt re-authentication.
-- **When synchronisation runs:** Triggered after a finished match (following `SaveProgressUseCase`) and when the player signs in; local progress stays intact offline and merges monotonically when connectivity returns.
+- **Planned sync triggers for app integration:** After saving a finished match and after sign-in. The application use case is callable independently of those UI flows.
 - **`LevelProgress` wire shape:** Passed through `Progress.data` untouched by `SyncProgressUseCase` and validated by `ProgressWire` / server schema.
 - **Registration (`A1`):** `RegisterUseCase` delegates to `IAuthGateway.register` and returns `Result<Unit, AppFailure>` without storing a session.
