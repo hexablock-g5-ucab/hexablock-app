@@ -12,10 +12,85 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get auth_confirmPasswordLabel => 'Repeat password';
+
+  @override
+  String get auth_displayNameLabel => 'Player name';
+
+  @override
+  String get auth_emailLabel => 'Email';
+
+  @override
+  String get auth_errorCheckDetails =>
+      'The server did not accept these details. Check them and try again.';
+
+  @override
+  String get auth_errorDisplayNameRequired => 'Enter a player name.';
+
+  @override
+  String get auth_errorDisplayNameTooLong => 'Use 50 characters or fewer.';
+
+  @override
+  String get auth_errorEmailAlreadyRegistered =>
+      'This email already has an account. Sign in instead.';
+
+  @override
+  String get auth_errorInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get auth_errorNoConnection =>
+      'Can\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get auth_errorNotSupported => 'This server does not offer accounts.';
+
+  @override
+  String get auth_errorPasswordRequired => 'Enter your password.';
+
+  @override
+  String get auth_errorPasswordTooLong =>
+      'The password is too long. Use fewer characters, accents or emoji.';
+
+  @override
+  String get auth_errorPasswordTooShort => 'Use at least 8 characters.';
+
+  @override
+  String get auth_errorPasswordsDoNotMatch => 'The passwords do not match.';
+
+  @override
+  String get auth_errorUnexpected => 'Something went wrong. Try again.';
+
+  @override
+  String get auth_errorWrongCredentials => 'Wrong email or password.';
+
+  @override
   String get auth_loginAction => 'Sign in';
 
   @override
+  String get auth_noAccountPrompt => 'No account yet?';
+
+  @override
+  String get auth_noticeAccountCreated =>
+      'Account created. Sign in to continue.';
+
+  @override
+  String get auth_noticeSessionExpired =>
+      'Your session expired. Sign in again; your progress is safe on this device.';
+
+  @override
+  String get auth_passwordLabel => 'Password';
+
+  @override
   String get auth_registerAction => 'Create account';
+
+  @override
+  String get auth_registerTitle => 'Create your account';
+
+  @override
+  String get auth_signInSubtitle => 'Keep your best scores on every device.';
+
+  @override
+  String get auth_signInTitle => 'Your account';
 
   @override
   String get common_appTitle => 'HexaBlock Suite';

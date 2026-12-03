@@ -12,10 +12,86 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get auth_confirmPasswordLabel => 'Repite la contraseña';
+
+  @override
+  String get auth_displayNameLabel => 'Nombre de jugador';
+
+  @override
+  String get auth_emailLabel => 'Correo electrónico';
+
+  @override
+  String get auth_errorCheckDetails =>
+      'El servidor no aceptó estos datos. Revísalos e inténtalo de nuevo.';
+
+  @override
+  String get auth_errorDisplayNameRequired => 'Escribe un nombre de jugador.';
+
+  @override
+  String get auth_errorDisplayNameTooLong => 'Usa 50 caracteres o menos.';
+
+  @override
+  String get auth_errorEmailAlreadyRegistered =>
+      'Este correo ya tiene una cuenta. Inicia sesión.';
+
+  @override
+  String get auth_errorInvalidEmail => 'Escribe un correo electrónico válido.';
+
+  @override
+  String get auth_errorNoConnection =>
+      'No se puede conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get auth_errorNotSupported => 'Este servidor no ofrece cuentas.';
+
+  @override
+  String get auth_errorPasswordRequired => 'Escribe tu contraseña.';
+
+  @override
+  String get auth_errorPasswordTooLong =>
+      'La contraseña es demasiado larga. Usa menos caracteres, tildes o emojis.';
+
+  @override
+  String get auth_errorPasswordTooShort => 'Usa al menos 8 caracteres.';
+
+  @override
+  String get auth_errorPasswordsDoNotMatch => 'Las contraseñas no coinciden.';
+
+  @override
+  String get auth_errorUnexpected => 'Algo salió mal. Inténtalo de nuevo.';
+
+  @override
+  String get auth_errorWrongCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
   String get auth_loginAction => 'Iniciar sesión';
 
   @override
+  String get auth_noAccountPrompt => '¿Aún no tienes cuenta?';
+
+  @override
+  String get auth_noticeAccountCreated =>
+      'Cuenta creada. Inicia sesión para continuar.';
+
+  @override
+  String get auth_noticeSessionExpired =>
+      'Tu sesión expiró. Vuelve a iniciar sesión; tu progreso está a salvo en este dispositivo.';
+
+  @override
+  String get auth_passwordLabel => 'Contraseña';
+
+  @override
   String get auth_registerAction => 'Crear cuenta';
+
+  @override
+  String get auth_registerTitle => 'Crea tu cuenta';
+
+  @override
+  String get auth_signInSubtitle =>
+      'Guarda tus mejores puntajes en todos tus dispositivos.';
+
+  @override
+  String get auth_signInTitle => 'Tu cuenta';
 
   @override
   String get common_appTitle => 'HexaBlock Suite';

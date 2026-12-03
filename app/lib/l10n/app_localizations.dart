@@ -99,17 +99,155 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @auth_confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get auth_confirmPasswordLabel;
+
+  /// No description provided for @auth_displayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Player name'**
+  String get auth_displayNameLabel;
+
+  /// No description provided for @auth_emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get auth_emailLabel;
+
+  /// No description provided for @auth_errorCheckDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept these details. Check them and try again.'**
+  String get auth_errorCheckDetails;
+
+  /// No description provided for @auth_errorDisplayNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a player name.'**
+  String get auth_errorDisplayNameRequired;
+
+  /// No description provided for @auth_errorDisplayNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 50 characters or fewer.'**
+  String get auth_errorDisplayNameTooLong;
+
+  /// No description provided for @auth_errorEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get auth_errorEmailAlreadyRegistered;
+
+  /// No description provided for @auth_errorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get auth_errorInvalidEmail;
+
+  /// No description provided for @auth_errorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get auth_errorNoConnection;
+
+  /// No description provided for @auth_errorNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not offer accounts.'**
+  String get auth_errorNotSupported;
+
+  /// No description provided for @auth_errorPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get auth_errorPasswordRequired;
+
+  /// No description provided for @auth_errorPasswordTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is too long. Use fewer characters, accents or emoji.'**
+  String get auth_errorPasswordTooLong;
+
+  /// No description provided for @auth_errorPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get auth_errorPasswordTooShort;
+
+  /// No description provided for @auth_errorPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get auth_errorPasswordsDoNotMatch;
+
+  /// No description provided for @auth_errorUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get auth_errorUnexpected;
+
+  /// No description provided for @auth_errorWrongCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get auth_errorWrongCredentials;
+
   /// No description provided for @auth_loginAction.
   ///
   /// In en, this message translates to:
   /// **'Sign in'**
   String get auth_loginAction;
 
+  /// No description provided for @auth_noAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet?'**
+  String get auth_noAccountPrompt;
+
+  /// No description provided for @auth_noticeAccountCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Sign in to continue.'**
+  String get auth_noticeAccountCreated;
+
+  /// No description provided for @auth_noticeSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign in again; your progress is safe on this device.'**
+  String get auth_noticeSessionExpired;
+
+  /// No description provided for @auth_passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get auth_passwordLabel;
+
   /// No description provided for @auth_registerAction.
   ///
   /// In en, this message translates to:
   /// **'Create account'**
   String get auth_registerAction;
+
+  /// No description provided for @auth_registerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get auth_registerTitle;
+
+  /// No description provided for @auth_signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your best scores on every device.'**
+  String get auth_signInSubtitle;
+
+  /// No description provided for @auth_signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get auth_signInTitle;
 
   /// No description provided for @common_appTitle.
   ///

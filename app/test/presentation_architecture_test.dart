@@ -64,5 +64,39 @@ void main() {
         );
       },
     );
+
+    // UC-003 / FR-015: the auth screens reach the API only through use cases
+    test(
+      'should_keep_auth_view_models_and_screens_free_of_gateways_and_http',
+      () {
+        // Arrange
+        final forbidden = RegExp(
+          r'''(package:hexa_infrastructure/|package:dio/|\bIAuthGateway\b|\bISessionStore\b|\bIProgressGateway\b|\bIProgressRepository\b)''',
+        );
+        final authFiles = [
+          ...Directory('lib/presentation/auth')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.dart')),
+          File('lib/presentation/screens/sign_in_screen.dart'),
+          File('lib/presentation/screens/register_screen.dart'),
+        ];
+
+        // Act
+        final offenders = [
+          for (final file in authFiles)
+            if (forbidden.hasMatch(file.readAsStringSync())) file.path,
+        ];
+
+        // Assert
+        expect(
+          offenders,
+          isEmpty,
+          reason:
+              'Auth presentation must go through LoginUseCase, '
+              'RegisterUseCase and SyncProgressUseCase',
+        );
+      },
+    );
   });
 }
