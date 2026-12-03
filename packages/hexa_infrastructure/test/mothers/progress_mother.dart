@@ -1,12 +1,45 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
-/// Progress sent to the server, the bodies the API expects for it, and the
-/// progress the gateway must hand back. Each is a separate literal.
+/// Progress sent to the server, the bodies the API expects for it, the
+/// progress the gateway must hand back, and the progress kept on the device.
+/// Each is a separate literal.
 class ProgressMother {
   static GameId linesGame() => const GameId('hexa-lines');
 
   static GameId sortGame() => const GameId('hexa-sort');
+
+  /// What `HighScoreProgress.toJson()` gives after the best rose to 500.
+  static Progress linesRaised() =>
+      Progress(gameId: const GameId('hexa-lines'), data: {'bestScore': 500});
+
+  /// The data kept for [lines].
+  static Map<String, Object> linesData() => {'bestScore': 300};
+
+  /// The data kept for [linesRaised].
+  static Map<String, Object> linesRaisedData() => {'bestScore': 500};
+
+  /// What `LevelProgress.toJson()` gives after two completed levels.
+  static Progress sortCompletedLevels() => Progress(
+    gameId: const GameId('hexa-sort'),
+    data: {
+      'completed': ['sort-001', 'sort-002'],
+    },
+  );
+
+  static Set<LevelId> sortCompletedLevelIds() => {
+    const LevelId('sort-001'),
+    const LevelId('sort-002'),
+  };
+
+  /// A stored row whose text is not JSON at all.
+  static String textThatIsNotJson() => 'best score: 300';
+
+  /// A stored row that is JSON, but a list instead of an object.
+  static String jsonListInsteadOfObject() => '["bestScore", 300]';
+
+  /// A JSON object with a missing value, which `Progress.data` cannot hold.
+  static String jsonObjectWithANull() => '{"bestScore": null}';
 
   /// What `HighScoreProgress.toJson()` gives for a best of 300.
   static Progress lines() =>
