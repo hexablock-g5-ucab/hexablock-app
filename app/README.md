@@ -25,3 +25,17 @@ flutter build apk --release --dart-define=API_BASE_URL=https://api.example.test/
 A path prefix such as `/v1` is kept in every request. An address that is not an absolute `http` or `https` URL, an empty one included, causes `NetworkComposition` to throw an `ArgumentError` when constructed. Plain `http` is accepted for a local API on desktop or web runs; Android blocks cleartext traffic by default, so use `https` on a device.
 
 Create `NetworkComposition` once in the composition root and hand its `sessionStore`, `auth` and `progress` ports to the use cases. Tests pass `transport:` (a fake `HttpClientAdapter`) so no request leaves the machine, and `storage:` (an in-memory `ISecretStorage`) or `FlutterSecureStorage.setMockInitialValues` instead of the keystore.
+
+## Local database
+
+`PersistenceComposition` (`lib/composition/persistence_composition.dart`, UC-004, UC-005) builds one SQLite `AppDatabase` with the progress store (`progress`, FR-012) and the pending score queue (`scores`, FR-017) on it ([ADR-0006](../docs/adr/0006-drift-local-database.md)). The file is `hexablock.sqlite` in the app's documents directory, opened by `openAppDatabaseFile()` (`lib/platform/app_database_executor.dart`) on the first query. Create it once in the composition root and give the same `progress` to `SaveProgressUseCase` and `SyncProgressUseCase`. Tests pass `executor: NativeDatabase.memory()`.
+
+`integration_test/persistence_restart_test.dart` checks on a phone that the record and a pending score survive a restart. With airplane mode on, from `app/`:
+
+```bash
+flutter test integration_test/persistence_restart_test.dart -d <device-id> --dart-define=PERSISTENCE_PHASE=write
+adb shell am force-stop com.ucab.hexablock
+flutter test integration_test/persistence_restart_test.dart -d <device-id> --dart-define=PERSISTENCE_PHASE=read
+```
+
+Without `PERSISTENCE_PHASE` its tests are skipped.
