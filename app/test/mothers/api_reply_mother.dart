@@ -8,4 +8,15 @@ class ApiReplyMother {
     'data': <String, Object>{},
     'levels': <Object>[],
   };
+
+  static List<Object> rankedLinesPlayers() => [
+    {
+      'rank': 1,
+      'displayName': 'Ana',
+      'score': 4500,
+      'moves': 80,
+      'elapsedMs': 300000,
+      'createdAt': '2026-12-02T18:00:00.000Z',
+    },
+  ];
 }

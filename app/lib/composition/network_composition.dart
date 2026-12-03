@@ -46,10 +46,15 @@ final class NetworkComposition {
       baseUrl: address,
       session: sessionStore,
     );
-    return NetworkComposition._(sessionStore, gateway, gateway);
+    return NetworkComposition._(sessionStore, gateway, gateway, gateway);
   }
 
-  const NetworkComposition._(this.sessionStore, this.auth, this.progress);
+  const NetworkComposition._(
+    this.sessionStore,
+    this.auth,
+    this.progress,
+    this.leaderboard,
+  );
 
   /// Time allowed to open the connection.
   static const Duration connectTimeout = Duration(seconds: 10);
@@ -65,6 +70,8 @@ final class NetworkComposition {
   final IAuthGateway auth;
 
   final IProgressGateway progress;
+
+  final ILeaderboardGateway leaderboard;
 
   static Uri _apiAddress(String configured) {
     final address = Uri.tryParse(configured);

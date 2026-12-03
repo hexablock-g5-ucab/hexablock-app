@@ -11,4 +11,7 @@ class PlayerRequestMother {
   /// What `HighScoreProgress.toJson()` gives for a best of 300.
   static Progress linesProgress() =>
       Progress(gameId: const GameId('hexa-lines'), data: {'bestScore': 300});
+
+  static LeaderboardQuery linesLeaderboard() =>
+      const LeaderboardQuery(gameId: GameId('hexa-lines'));
 }

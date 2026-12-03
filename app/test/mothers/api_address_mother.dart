@@ -9,6 +9,12 @@ class ApiAddressMother {
     'https://hexablock-api-production.up.railway.app/progress/hexa-lines',
   );
 
+  /// The game-wide Lines leaderboard with the gateway's default limit.
+  static Uri deployedLinesLeaderboardEndpoint() => Uri.parse(
+    'https://hexablock-api-production.up.railway.app'
+    '/games/hexa-lines/leaderboard?limit=50',
+  );
+
   /// A configured address with a path prefix and no trailing slash.
   static String withPathPrefix() => 'https://api.hexablock.test/v1';
 
