@@ -84,7 +84,8 @@ and elapsed milliseconds through an injected [ILogger](packages/hexa_application
 port. Each call returns a `Future<Result<O, AppFailure>>`. A returned `Failure` is logged as a
 failed outcome and forwarded unchanged. Unexpected exceptions are logged by type and rethrown
 with their original stack trace. Request values, results and exception messages
-stay out of the log. The first gameplay use case can reuse this wrapper when wired into the app.
+stay out of the log. [AppProviders](app/lib/composition/app_providers.dart) wraps the gameplay
+use cases used by Lines with this decorator.
 [Application tests](packages/hexa_application/test/logging_use_case_test.dart) exercise the public package API.
 
 ## Running tests

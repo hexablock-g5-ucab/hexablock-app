@@ -34,12 +34,13 @@ Delivers the five application use cases of PR C-4 in `packages/hexa_application`
 2. Loads local `Progress` from `IProgressRepository.load(game)`.
 3. Sends it to `IProgressGateway.sync(local)` (`PUT /progress/{gameId}`).
 4. Writes the server's merged `Progress` back to `IProgressRepository.save(merged)` and returns `Success(merged)`.
+5. For each game, the app shares a repository instance across match saves and sync. The use cases serialize operations on that instance so a match finishing during sync records its result against the merged progress.
 
 ### 4. Synchronise leaderboard outbox (`SyncLeaderboardUseCase`)
 1. Validates non-blank `GameId` and reads `IScoreQueue.pending(game)`.
 2. If the queue has no pending entries for `game`, returns `Success(Unit.value)` immediately without calling `ILeaderboardGateway`.
-3. Submits each `QueuedScore.entry` in order through `ILeaderboardGateway.submit`.
-4. Marks every successfully submitted `QueueId` via `IScoreQueue.markSent(sentIds)` before returning `Success(Unit.value)` (or before propagating a mid-batch gateway failure so already-accepted entries are never duplicated).
+3. Submits each `QueuedScore.entry` in order and marks its ID through `IScoreQueue.markSent` before attempting the next entry.
+4. Returns `Success(Unit.value)` after every submission and acknowledgement succeeds.
 
 ### 5. Query leaderboard (`GetLeaderboardUseCase`)
 1. Validates non-blank `LeaderboardQuery.gameId` (and non-blank `levelId` when `Some`).
@@ -50,4 +51,4 @@ Delivers the five application use cases of PR C-4 in `packages/hexa_application`
 - **BR-005-1 — Failed sign-in or storage write:** If `IAuthGateway.login` fails (e.g. `401` → `unauthorized`), `ISessionStore.save` is never called. If `ISessionStore.save` fails (`unavailable`), `LoginUseCase` returns that `Failure`.
 - **BR-005-2 — Input guards:** Empty passwords (`LoginRequest`, `RegisterRequest`) or blank `displayName` (`RegisterRequest`) return `Failure(FailureKind.invalidInput)` before any network call. Blank `GameId` (or blank `LevelId` inside `Some`) in `SyncProgressUseCase`, `SyncLeaderboardUseCase` or `GetLeaderboardUseCase` returns `Failure(FailureKind.invalidInput)` before calling ports.
 - **BR-005-3 — Local progress safety on sync failure:** If `IProgressGateway.sync` fails (`unauthorized`, `unavailable`, etc.), `IProgressRepository.save` is not called and local progress remains intact.
-- **BR-005-4 — Partial batch acknowledgment (`SyncLeaderboardUseCase`):** If entry 1 succeeds and entry 2 fails with `unavailable`, `IScoreQueue.markSent([id1])` is called before returning `Failure(unavailable)`, leaving only `[id2, ...]` pending for the next retry.
+- **BR-005-4 - Partial batch acknowledgement:** A gateway failure leaves that entry and subsequent entries pending. A local acknowledgement failure stops the batch and is returned to the caller. The server may already have accepted that entry. Safe automatic retries after ambiguous delivery or acknowledgement failures require server-side idempotency, which is pending.
