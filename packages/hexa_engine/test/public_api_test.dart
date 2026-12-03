@@ -100,5 +100,17 @@ void main() {
         api.thenTheFactoryProducesInitialLinesState();
       },
     );
+
+    // FR-002 / FR-012: LevelProgress is exported from hexa_engine.
+    test('should_offer_level_progress_when_importing_the_package', () {
+      // Arrange
+      final api = PublicApiTestApi();
+
+      // Act
+      api.whenRecordingSortVictoryThroughThePackageEntryPoint();
+
+      // Assert
+      api.thenSortTwoWasUnlockedThroughEntryPoint();
+    });
   });
 }

@@ -24,6 +24,7 @@ class PublicApiTestApi {
   late String _builtSetup;
   late LinesState _linesState;
   late GameId _factoryId;
+  late bool _sortTwoUnlocked;
 
   PublicApiTestApi whenAPieceIsDealtThroughThePackageEntryPoint() {
     final IRandom random = SeededRandom(PieceCatalogMother.seed());
@@ -193,6 +194,29 @@ class PublicApiTestApi {
     expect(_factoryId, const GameId('hexa-lines'));
     expect(_linesState.board.shape.cells, hasLength(61));
     expect(_linesState.tray.whereType<Piece<TileColor>>(), hasLength(3));
+    return this;
+  }
+
+  PublicApiTestApi whenRecordingSortVictoryThroughThePackageEntryPoint() {
+    final progress = LevelProgress();
+    final IProgressModel model = progress;
+    _delta = model.record(
+      GameResult(
+        gameId: const GameId('hexa-sort'),
+        score: const Score(250),
+        outcome: GameOutcome.victory,
+        levelId: const Some(LevelId('sort-001')),
+        moves: 10,
+        elapsed: const Duration(seconds: 45),
+      ),
+    );
+    _sortTwoUnlocked = progress.isUnlocked(const LevelId('sort-002'));
+    return this;
+  }
+
+  PublicApiTestApi thenSortTwoWasUnlockedThroughEntryPoint() {
+    expect(_delta.changed, isTrue);
+    expect(_sortTwoUnlocked, isTrue);
     return this;
   }
 }
