@@ -116,3 +116,7 @@ AI usage: [AI-036](ai-log/AI-036.md).
 The app entry point supplies both local ports from one Drift database ([PR #41](https://github.com/hexablock-g5-ucab/hexablock-app/pull/41)). Completed levels live in the game progress JSON. Record and queue writes remain separate; transactional rollback when enqueue fails is a follow-up. Pending device check: finish Lines in airplane mode, force-stop, reopen, confirm the Home record, and inspect the corresponding queued score.
 
 Auth routes will use AuthComposition after #45, sharing the startup NetworkComposition and persistence.
+
+## Role B · Hexa Merge rules · 2026-12-03
+
+`package:hexa_engine/hexa_engine.dart` now exports the Hexa Merge domain module (`src/variants/merge/`): `MergeTile`, `Slide`, `IMergeTileSource`, `TileSpawner` (`pFour` 0.10 → 0.40), `MergeState`, `TilesMerged`, `TargetReached`, `MergeSumScoring` and `HexaMergeRules` with full `UndoableGameEngine` RNG-replay compatibility (`BR-001-2`). Next for Merge (building on `GameVariantFactory`, `GameSetup`, `GameSession` from #36): `HexaMergeFactory` and `HexaMergeModule` (enforcing the 3-undo / 5-move UI rule) wired into `AppProviders` and `Home`.
