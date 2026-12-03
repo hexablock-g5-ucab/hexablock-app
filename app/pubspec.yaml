@@ -40,6 +40,8 @@ dependencies:
     path: ../packages/hexa_infrastructure
   dio: ^5.11.1 # ADR-0004, composition root builds the client
   flutter_secure_storage: ^11.2.0 # ADR-0005
+  drift: ^2.35.4 # ADR-0006, the composition takes a QueryExecutor
+  path_provider: ^2.1.6 # ADR-0006, documents directory for the database file
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
@@ -50,6 +52,8 @@ dependencies:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test: # ADR-0006, two-phase restart check on a device
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
