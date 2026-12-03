@@ -18,4 +18,4 @@ type: context
 | Layered Lines & game factory | 2026-12-02 | UC-002 / FR-003, FR-004, NFR-004–006 | Sebastián | feat/c-lines-layered-architecture | #36 | in review |
 | Progress & levels ports + UCs | 2026-12-02 | UC-004 / FR-002, FR-012, FR-017, FR-018 | Sebastián | feat/c-progress-levels-ports-uc | #37 | in review |
 | Account, sync & leaderboard UCs | 2026-12-03 | UC-003, UC-005 / FR-015–017 | Sebastián | feat/c-account-sync-leaderboard-uc | #38 | in review following sync failure fixes |
-| P05-b core level progress | 2026-12-02 | FR-002, FR-012 | JonathC-snc | feat/b-core-level-progress | pending | implementation verified |
+| P05-b core level progress | 2026-12-02 | FR-002, FR-012 | JonathC-snc | feat/b-core-level-progress | #39 | in review |
