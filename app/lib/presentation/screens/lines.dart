@@ -1,7 +1,9 @@
 part of '../../main.dart';
 
 class _Lines extends StatelessWidget {
-  const _Lines();
+  const _Lines({required this.providers});
+
+  final AppProviders providers;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -24,9 +26,19 @@ class _Lines extends StatelessWidget {
         ),
         FilledButton(
           key: const Key('lines-play'),
-          onPressed: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: (_) => const _LinesGame())),
+          onPressed: () {
+            final uiModule =
+                providers.uiModules[HexaLinesFactory.gameId]
+                    as IGameUiModule<PlacePiece>;
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => GameScreen<PlacePiece>(
+                  uiModule: uiModule,
+                  createViewModel: () => providers.createViewModel(uiModule),
+                ),
+              ),
+            );
+          },
           child: Text(context.l10n.lines_play),
         ),
         const SizedBox(height: 18),
