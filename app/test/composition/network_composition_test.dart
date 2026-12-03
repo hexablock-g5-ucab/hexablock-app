@@ -113,6 +113,22 @@ void main() {
       },
     );
 
+    // FR-017, BR-003-10: the composed app reads the public leaderboard
+    test('should_read_the_leaderboard_from_the_deployed_api_when_no_address_is_configured', () async {
+      // Arrange
+      final app = NetworkCompositionTestApi()
+          .givenNoAddressIsConfigured()
+          .givenTheServerRanksTheLinesPlayers();
+
+      // Act
+      await app.whenTheLinesLeaderboardIsRead();
+
+      // Assert
+      app.thenItSucceeds().thenTheRequestWentTo(
+        ApiAddressMother.deployedLinesLeaderboardEndpoint(),
+      );
+    });
+
     // A7: a silent server ends in unavailable after these timeouts
     test(
       'should_stop_waiting_for_a_silent_server_after_the_agreed_timeouts',

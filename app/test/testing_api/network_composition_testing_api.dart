@@ -77,6 +77,11 @@ class NetworkCompositionTestApi {
     return this;
   }
 
+  NetworkCompositionTestApi givenTheServerRanksTheLinesPlayers() {
+    _transport.replyWithJson(200, ApiReplyMother.rankedLinesPlayers());
+    return this;
+  }
+
   // Actions
 
   Future<NetworkCompositionTestApi> whenThePlayerSignsIn() async {
@@ -87,6 +92,13 @@ class NetworkCompositionTestApi {
   Future<NetworkCompositionTestApi> whenTheLinesProgressIsSynced() async {
     _result = await _compose().progress.sync(
       PlayerRequestMother.linesProgress(),
+    );
+    return this;
+  }
+
+  Future<NetworkCompositionTestApi> whenTheLinesLeaderboardIsRead() async {
+    _result = await _compose().leaderboard.top(
+      PlayerRequestMother.linesLeaderboard(),
     );
     return this;
   }
