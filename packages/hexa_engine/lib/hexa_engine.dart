@@ -22,6 +22,7 @@ export 'src/pieces/piece_source.dart';
 export 'src/pieces/tile_color.dart';
 export 'src/progress/game_result.dart';
 export 'src/progress/high_score_progress.dart';
+export 'src/progress/level_progress.dart';
 export 'src/progress/progress_model.dart';
 export 'src/scoring/score.dart';
 export 'src/scoring/scoring_policy.dart';
