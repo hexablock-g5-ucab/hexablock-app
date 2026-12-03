@@ -16,7 +16,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 | GitHub Copilot SDK (model undisclosed) | Original core prototype, AI-006 |
 | Gemini (model not shown by the interface) | Review of the v6.1–v6.3 class model (AI-004) |
 | Antigravity (Gemini 4 Neon, High) | Role B localization base (AI-015), rules specification (AI-017), Sort level catalog (AI-018) and core slide/merge, TileColor and level builder (AI-023) |
-| Antigravity (Gemini 4 Carbon, Low) | Role C variant factory, session State machine, gameplay use cases, layered Lines presentation (AI-027) and progress/levels/leaderboard ports & use cases (AI-028) |
+| Antigravity (Gemini 4 Carbon, Low) | Role C variant factory, session State machine, gameplay use cases, layered Lines presentation (AI-027), progress/levels/leaderboard ports & use cases (AI-028), and account/sync/leaderboard use cases (AI-029) |
 
 Record additional tools when they are actually used. If the interface does not identify the exact model, record that fact.
 
@@ -51,6 +51,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-026](docs/ai-log/AI-026.md) | 2026-12-02 | Role D / UC-003, FR-015, FR-016 | Claude Opus 5.5 | Keystore session storage and network composition in the app, test-first | app, [PR #35](https://github.com/hexablock-g5-ucab/hexablock-app/pull/35), stacked on #33 | ~100% of new product code (~111 lines) |
 | [AI-027](docs/ai-log/AI-027.md) | 2026-12-02 | Role C / UC-002, FR-003, FR-004, NFR-004–006 | Antigravity (Gemini 4 Carbon, Low), OpenAI Codex (model not recorded) | `GameSetup`, `GameVariantFactory`, `HexaLinesFactory`, `LinesComboScoring` + `LinesStreakBonus`, `GameSession` (State), `StartGameUseCase` / `ApplyMoveUseCase` / `UndoMoveUseCase` with `LoggingUseCase`, and layered `GameScreen` / `GameViewModel` / `HexaLinesModule` (based on `56668ca`, AI-006) | hexa_engine, hexa_application, hexa_infrastructure, app, [PR #36](https://github.com/hexablock-g5-ucab/hexablock-app/pull/36) | ~100% of new product code (~740 lines) |
 | [AI-028](docs/ai-log/AI-028.md) | 2026-12-02 | Role C / UC-004, FR-002, FR-012, FR-017, FR-018 | Antigravity (Gemini 4 Carbon, Low) | `IProgressRepository`, `ILevelSource`, `IScoreQueue` (`QueueId`, `ScoreEntry`, `QueuedScore`), `ILeaderboardGateway` (`LeaderboardQuery`, `Leaderboard`, `LeaderboardEntry`), `SaveProgressUseCase` and `LoadLevelsUseCase`, test-first | hexa_application, [PR #37](https://github.com/hexablock-g5-ucab/hexablock-app/pull/37) | ~100% of new product code (~215 lines) |
+| [AI-029](docs/ai-log/AI-029.md) | 2026-12-03 | Role C / UC-003, UC-005, FR-015–017 | Antigravity (Gemini 4 Carbon, Low) | `LoginUseCase`, `RegisterUseCase`, `SyncProgressUseCase`, `SyncLeaderboardUseCase` and `GetLeaderboardUseCase`, test-first | hexa_application, [PR #38](https://github.com/hexablock-g5-ucab/hexablock-app/pull/38) | ~100% of new product code (~165 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
