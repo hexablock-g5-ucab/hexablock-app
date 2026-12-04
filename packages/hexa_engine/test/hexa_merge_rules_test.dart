@@ -21,23 +21,29 @@ void main() {
       });
     }
 
-    // Merging equal tiles doubles the value; mismatched tiles are rejected.
-    test(
-      'should_double_value_when_merging_equal_tiles_and_reject_mismatched',
-      () {
-        // Arrange
-        final equalApi = MergeTestApi();
-        final mismatchApi = MergeTestApi();
+    // Merging equal tiles doubles the value.
+    test('should_double_value_when_merging_equal_tiles', () {
+      // Arrange
+      final api = MergeTestApi();
 
-        // Act
-        equalApi.whenMergingTiles(4, 4);
-        mismatchApi.whenMergingTiles(2, 4);
+      // Act
+      api.whenMergingTiles(4, 4);
 
-        // Assert
-        equalApi.thenMergedTileValueIs(8);
-        mismatchApi.thenArgumentWasRejected();
-      },
-    );
+      // Assert
+      api.thenMergedTileValueIs(8);
+    });
+
+    // Merging tiles with different values is rejected.
+    test('should_reject_merge_when_tiles_have_different_values', () {
+      // Arrange
+      final api = MergeTestApi();
+
+      // Act
+      api.whenMergingTiles(2, 4);
+
+      // Assert
+      api.thenArgumentWasRejected();
+    });
 
     // TileSpawner validates pFour bounds [0, 1].
     for (final invalid in MergeMother.invalidSpawnerProbabilities().entries) {
@@ -73,33 +79,33 @@ void main() {
     // Seeded TileSpawner only yields 2 or 4 and reproduces identical sequences.
     test('should_spawn_only_two_or_four_reproducibly_when_seeded', () {
       // Arrange
-      final firstApi = MergeTestApi();
-      final secondApi = MergeTestApi();
+      final api = MergeTestApi();
 
       // Act
-      firstApi.whenDrawingTilesFromSpawner(pFour: 0.40, count: 16);
-      secondApi.whenDrawingTilesFromSpawner(pFour: 0.40, count: 16);
+      api.whenDrawingTilesFromSpawner(pFour: 0.40, count: 16);
 
       // Assert
-      firstApi.thenAllDrawnTilesAreTwosOrFours();
-      secondApi.thenDrawnTilesMatch(const [
-        2,
-        4,
-        4,
-        4,
-        2,
-        4,
-        4,
-        4,
-        2,
-        4,
-        2,
-        2,
-        2,
-        4,
-        4,
-        2,
-      ]);
+      api
+          .thenAllDrawnTilesAreTwosOrFours()
+          .thenDrawnTilesMatch(const [
+            2,
+            4,
+            4,
+            4,
+            2,
+            4,
+            4,
+            4,
+            2,
+            4,
+            2,
+            2,
+            2,
+            4,
+            4,
+            2,
+          ])
+          .thenMatchesDrawFromSameSeed(pFour: 0.40, count: 16);
     });
   });
 
@@ -118,47 +124,65 @@ void main() {
       },
     );
 
-    // Invalid board radius or target is rejected during initialization.
-    test('should_reject_initial_state_when_radius_or_target_is_invalid', () {
+    // Invalid board radius is rejected during initialization.
+    test('should_reject_initial_state_when_board_radius_is_invalid', () {
       // Arrange
-      final badRadiusApi = MergeTestApi();
-      final badTargetApi = MergeTestApi();
+      final api = MergeTestApi();
 
       // Act
-      badRadiusApi.whenConstructingInvalidInitialState(boardRadius: 0);
-      badTargetApi.whenConstructingInvalidInitialState(target: 6);
+      api.whenConstructingInvalidInitialState(boardRadius: 0);
 
       // Assert
-      badRadiusApi.thenArgumentWasRejected();
-      badTargetApi.thenArgumentWasRejected();
+      api.thenArgumentWasRejected();
     });
 
-    // UC-001 main flow + BR-001-1: slide merges edge pair once, scores sum, spawns 1.
+    // Invalid target tile is rejected during initialization.
+    test('should_reject_initial_state_when_target_is_invalid', () {
+      // Arrange
+      final api = MergeTestApi();
+
+      // Act
+      api.whenConstructingInvalidInitialState(target: 6);
+
+      // Assert
+      api.thenArgumentWasRejected();
+    });
+
+    // UC-001 main flow + BR-001-1: 4-2-2 slide merges pair once, scores 4, spawns 1.
+    test('should_merge_once_score_sum_and_spawn_one_tile_when_sliding_four_two_two', () {
+      // Arrange
+      final api = MergeTestApi().givenEngineWithState(
+        MergeMother.rowOfFourTwoTwo(),
+      );
+
+      // Act
+      api.whenSliding(MergeDirectionFixture.east);
+
+      // Assert
+      api
+          .thenTilesMergedEmitted(4)
+          .thenScoreEquals(4)
+          .thenCellsContain({
+            MergeCoordFixture.eastTwo: 4,
+            MergeCoordFixture.eastOne: 4,
+          })
+          .thenTurnAddedOneSpawnedTile(expectedBeforeSpawn: 2);
+    });
+
+    // UC-001 main flow + BR-001-1: two parallel pairs merge and sum to 8, spawns 1.
     test(
-      'should_merge_once_score_sum_and_spawn_one_tile_when_sliding_validly',
+      'should_sum_all_merges_and_spawn_one_tile_when_two_parallel_pairs_merge',
       () {
         // Arrange
-        final fourTwoTwoApi = MergeTestApi().givenEngineWithState(
-          MergeMother.rowOfFourTwoTwo(),
-        );
-        final parallelApi = MergeTestApi().givenEngineWithState(
+        final api = MergeTestApi().givenEngineWithState(
           MergeMother.twoParallelPairsOfTwos(),
         );
 
         // Act
-        fourTwoTwoApi.whenSliding(MergeDirectionFixture.east);
-        parallelApi.whenSliding(MergeDirectionFixture.east);
+        api.whenSliding(MergeDirectionFixture.east);
 
         // Assert
-        fourTwoTwoApi
-            .thenTilesMergedEmitted(4)
-            .thenScoreEquals(4)
-            .thenCellsContain({
-              MergeCoordFixture.eastTwo: 4,
-              MergeCoordFixture.eastOne: 4,
-            })
-            .thenTurnAddedOneSpawnedTile(expectedBeforeSpawn: 2);
-        parallelApi
+        api
             .thenTilesMergedEmitted(8)
             .thenScoreEquals(8)
             .thenTurnAddedOneSpawnedTile(expectedBeforeSpawn: 2);
@@ -203,9 +227,9 @@ void main() {
       },
     );
 
-    // UC-001 A2: TargetReached emitted once; game stays ongoing and subsequent turns omit it.
+    // UC-001 A2: TargetReached emitted when target is first formed; game stays ongoing.
     test(
-      'should_emit_target_reached_once_and_keep_ongoing_when_target_is_formed',
+      'should_emit_target_reached_and_keep_ongoing_when_target_is_first_formed',
       () {
         // Arrange
         final api = MergeTestApi().givenEngineWithState(
@@ -219,36 +243,73 @@ void main() {
         api.thenTargetReachedEmittedOnceAndGameRemainsOngoing().thenScoreEquals(
           48,
         );
+      },
+    );
 
-        // Act again: reaching >= target on a later turn does not re-emit TargetReached.
+    // UC-001 A2: subsequent turns above target do not re-emit TargetReached.
+    test(
+      'should_not_reemit_target_reached_when_target_was_already_reached',
+      () {
+        // Arrange
+        final api = MergeTestApi()
+            .givenEngineWithState(MergeMother.aboutToReachTargetTwice())
+            .givenSlidePlayed(MergeDirectionFixture.east);
+
+        // Act
         api.whenSliding(MergeDirectionFixture.west);
+
+        // Assert
         api.thenTargetReachedWasNotReEmitted();
       },
     );
 
-    // UC-001 A3: full board with no valid moves evaluates to defeat; adjacent pair stays ongoing.
-    test('should_evaluate_defeat_only_when_full_board_has_no_valid_slide', () {
+    // UC-001 A3: full board with no valid moves evaluates to defeat.
+    test('should_evaluate_defeat_when_full_board_has_no_valid_slide', () {
       // Arrange
-      final defeatApi = MergeTestApi().givenEngineWithState(
+      final api = MergeTestApi().givenEngineWithState(
         MergeMother.fullBoardWithNoMerges(),
-      );
-      final ongoingApi = MergeTestApi().givenEngineWithState(
-        MergeMother.fullBoardWithOneMergeablePair(),
       );
 
       // Act & Assert
-      defeatApi.thenOutcomeIsDefeat();
-      ongoingApi.thenOutcomeIsOngoing();
+      api.thenOutcomeIsDefeat();
     });
 
-    // UC-001 BR-001-2: undo restores exact RNG cursor so replaying the slide gives identical spawn.
-    test('should_spawn_identical_tile_at_identical_coord_when_slide_is_undone_and_replayed', () {
+    // UC-001 A3: full board with an adjacent mergeable pair stays ongoing.
+    test(
+      'should_stay_ongoing_when_full_board_still_has_adjacent_mergeable_pair',
+      () {
+        // Arrange
+        final api = MergeTestApi().givenEngineWithState(
+          MergeMother.fullBoardWithOneMergeablePair(),
+        );
+
+        // Act & Assert
+        api.thenOutcomeIsOngoing();
+      },
+    );
+
+    // UC-001 BR-001-2: undo restores exact pre-turn RNG cursor.
+    test('should_restore_random_cursor_when_sliding_and_undoing', () {
       // Arrange
-      final api = MergeTestApi().givenInitialState();
+      final api = MergeTestApi().givenInitialState().givenSlidePlayed(
+        MergeDirectionFixture.east,
+      );
 
       // Act
-      api.whenSlidingAndUndoing(MergeDirectionFixture.east);
+      api.whenUndoing();
+
+      // Assert
       api.thenRestoredPreTurnRandomCursor();
+    });
+
+    // UC-001 BR-001-2: replaying an undone slide produces the exact same spawn and score.
+    test('should_spawn_identical_tile_at_identical_coord_when_slide_is_undone_and_replayed', () {
+      // Arrange
+      final api = MergeTestApi().givenInitialState().givenSlidePlayedAndUndone(
+        MergeDirectionFixture.east,
+      );
+
+      // Act
       api.whenReplayingSlide(MergeDirectionFixture.east);
 
       // Assert
