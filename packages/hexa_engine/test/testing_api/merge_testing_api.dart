@@ -46,6 +46,17 @@ class MergeTestApi {
     return this;
   }
 
+  MergeTestApi givenSlidePlayed(HexDirection direction) {
+    whenSliding(direction);
+    return this;
+  }
+
+  MergeTestApi givenSlidePlayedAndUndone(HexDirection direction) {
+    whenSliding(direction);
+    expect(_engine!.undo(), isTrue);
+    return this;
+  }
+
   MergeTestApi whenConstructingTile(int value) {
     try {
       MergeTile(value);
@@ -120,8 +131,7 @@ class MergeTestApi {
     return this;
   }
 
-  MergeTestApi whenSlidingAndUndoing(HexDirection direction) {
-    whenSliding(direction);
+  MergeTestApi whenUndoing() {
     expect(_engine!.undo(), isTrue);
     return this;
   }
@@ -155,6 +165,18 @@ class MergeTestApi {
 
   MergeTestApi thenDrawnTilesMatch(List<int> expectedValues) {
     expect(_drawnTiles.map((t) => t.value).toList(), expectedValues);
+    return this;
+  }
+
+  MergeTestApi thenMatchesDrawFromSameSeed({
+    required double pFour,
+    required int count,
+    int seed = MergeMother.fixedSeed,
+  }) {
+    final spawner = TileSpawner(pFour: pFour);
+    final rng = SeededRandom(seed);
+    final other = [for (var i = 0; i < count; i++) spawner.next(rng)];
+    expect(_drawnTiles, other);
     return this;
   }
 
