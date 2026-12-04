@@ -117,6 +117,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_languageLabel => 'Idioma';
 
   @override
+  String get common_leaderboardEmpty =>
+      'Aún no hay puntuaciones. Termina una partida para ser el primero.';
+
+  @override
+  String get common_leaderboardErrorNoConnection =>
+      'No se puede cargar la clasificación. Revisa tu conexión.';
+
+  @override
+  String get common_leaderboardErrorUnexpected =>
+      'No se pudo cargar la clasificación.';
+
+  @override
+  String common_leaderboardLevelLabel(int number) {
+    return 'Nivel $number';
+  }
+
+  @override
+  String common_leaderboardRowSemantics(int rank, String name, int score) {
+    return 'Puesto $rank, $name, $score puntos';
+  }
+
+  @override
   String get common_leaderboardTitle => 'Clasificación';
 
   @override

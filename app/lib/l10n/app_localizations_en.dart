@@ -116,6 +116,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_languageLabel => 'Language';
 
   @override
+  String get common_leaderboardEmpty =>
+      'No scores yet. Finish a game to be the first.';
+
+  @override
+  String get common_leaderboardErrorNoConnection =>
+      'Can\'t reach the leaderboard. Check your connection.';
+
+  @override
+  String get common_leaderboardErrorUnexpected =>
+      'The leaderboard couldn\'t be loaded.';
+
+  @override
+  String common_leaderboardLevelLabel(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String common_leaderboardRowSemantics(int rank, String name, int score) {
+    return 'Rank $rank, $name, $score points';
+  }
+
+  @override
   String get common_leaderboardTitle => 'Leaderboard';
 
   @override
