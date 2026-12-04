@@ -123,3 +123,7 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Hexa Sort rules · 2026-12-03
 
 `package:hexa_engine/hexa_engine.dart` now exports the pure Hexa Sort domain module (`src/variants/sort/`): `ColorStack`, `PlaceStack`, `Transfer`, `ITransferDirectionPolicy`, `ExistingToPlacedPolicy`, `CascadeResult`, `CascadeTransferResolver`, `ILevelGoal`, `ScoreGoal`, `ColorsClearedGoal`, `TimeTiers`, `SortGoalScoring`, `StackTransferred`, `StackCompleted`, `SortState`, `SortStackSource`, `HexaSortRules`, `SortLevelBuilder`, and `HexaSortFactory` (`GameId('hexa-sort')`). Next for Role B: `SortLevelParser`, `AssetLevelSource`, and `FallbackLevelSource` under `packages/hexa_infrastructure/lib/src/levels/` (connecting into `RemoteLevelSource` and `GameCatalog`), followed by `HexaSortModule` + level selector UI.
+
+## Role B · Sort level parser & loaders · 2026-12-03
+
+`package:hexa_infrastructure/hexa_infrastructure.dart` now exports `SortLevelParser` (`ILevelParser`, compatible with both local JSONs and `RemoteLevelSource` from `#42`), `ILevelAssetLoader`, `AssetLevelSource` (sorted `(order, levelId)`), and `FallbackLevelSource` (keeping `unsupported` intact without falling back). Next for Role B: register `HexaSortModule` (`levelParser: Some(const SortLevelParser())`) + `FlutterAssetLevelLoader` + `HexaMergeModule` in `AppProviders`.
