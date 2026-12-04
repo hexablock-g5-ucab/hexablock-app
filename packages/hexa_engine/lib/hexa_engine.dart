@@ -32,3 +32,8 @@ export 'src/variants/lines/lines_setup.dart';
 export 'src/variants/merge/hexa_merge_rules.dart';
 export 'src/variants/merge/merge_spawner.dart';
 export 'src/variants/merge/merge_tile.dart';
+export 'src/variants/sort/cascade_transfer_resolver.dart';
+export 'src/variants/sort/color_stack.dart';
+export 'src/variants/sort/hexa_sort_rules.dart';
+export 'src/variants/sort/sort_goals.dart';
+export 'src/variants/sort/sort_setup.dart';

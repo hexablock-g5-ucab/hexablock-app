@@ -27,6 +27,7 @@ class PublicApiTestApi {
   late bool _sortTwoUnlocked;
   late GameOutcome _mergeOutcome;
   late int _mergeScore;
+  late SortState _sortState;
 
   PublicApiTestApi whenAPieceIsDealtThroughThePackageEntryPoint() {
     final IRandom random = SeededRandom(PieceCatalogMother.seed());
@@ -247,6 +248,46 @@ class PublicApiTestApi {
   PublicApiTestApi thenMergeTurnScoredAndStayedOngoing() {
     expect(_mergeScore, 4);
     expect(_mergeOutcome, GameOutcome.ongoing);
+    return this;
+  }
+
+  PublicApiTestApi whenAssemblingSortThroughThePackageEntryPoint() {
+    final GameSetup setup = SortLevelBuilder()
+        .withLevelId(const LevelId('sort-001'))
+        .withBoardRadius(2)
+        .withGoal(ScoreGoal(200))
+        .withColors(const [TileColor.red, TileColor.blue])
+        .withSeed(1001)
+        .build();
+    const GameVariantFactory<ColorStack, PlaceStack, SortState, ColorStack>
+    factory = HexaSortFactory();
+    _factoryId = factory.id;
+    _sortState = factory.createInitialState(setup);
+    _reachable = [
+      ColorStack,
+      PlaceStack,
+      SortState,
+      ScoreGoal,
+      ColorsClearedGoal,
+      TimeTiers,
+      SortGoalScoring,
+      CascadeTransferResolver,
+      ExistingToPlacedPolicy,
+      HexaSortRules,
+      StackTransferred,
+      StackCompleted,
+      SortStackSource,
+      SortLevelBuilder,
+      HexaSortFactory,
+    ];
+    return this;
+  }
+
+  PublicApiTestApi thenEverySortDomainTypeIsReachable() {
+    expect(_factoryId, const GameId('hexa-sort'));
+    expect(_sortState.board.shape.cells, hasLength(19));
+    expect(_sortState.tray.whereType<ColorStack>(), hasLength(3));
+    expect(_reachable.toSet(), hasLength(15));
     return this;
   }
 }
