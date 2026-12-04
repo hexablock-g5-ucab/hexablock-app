@@ -267,9 +267,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esa casilla ya está ocupada. Elige una casilla vacía.';
 
   @override
+  String get sort_levelCompleted => 'Completado';
+
+  @override
   String sort_levelLabel(int number) {
     return 'Nivel $number';
   }
+
+  @override
+  String get sort_levelLocked => 'Bloqueado';
+
+  @override
+  String get sort_levelsLoadError => 'No se pudieron cargar los niveles.';
+
+  @override
+  String sort_levelsProgress(int completed, int total) {
+    return '$completed de $total completados';
+  }
+
+  @override
+  String get sort_levelsTitle => 'Niveles de Hexa Sort';
 
   @override
   String get sort_nextLevel => 'Siguiente nivel';

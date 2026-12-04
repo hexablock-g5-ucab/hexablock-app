@@ -525,11 +525,41 @@ abstract class AppLocalizations {
   /// **'That cell is already occupied. Choose an empty cell.'**
   String get sort_invalidPlacement;
 
+  /// No description provided for @sort_levelCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get sort_levelCompleted;
+
   /// Label identifying a Hexa Sort level by its order number.
   ///
   /// In en, this message translates to:
   /// **'Level {number}'**
   String sort_levelLabel(int number);
+
+  /// No description provided for @sort_levelLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get sort_levelLocked;
+
+  /// No description provided for @sort_levelsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load levels.'**
+  String get sort_levelsLoadError;
+
+  /// No description provided for @sort_levelsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} completed'**
+  String sort_levelsProgress(int completed, int total);
+
+  /// No description provided for @sort_levelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hexa Sort Levels'**
+  String get sort_levelsTitle;
 
   /// No description provided for @sort_nextLevel.
   ///

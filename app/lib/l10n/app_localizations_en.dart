@@ -265,9 +265,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'That cell is already occupied. Choose an empty cell.';
 
   @override
+  String get sort_levelCompleted => 'Completed';
+
+  @override
   String sort_levelLabel(int number) {
     return 'Level $number';
   }
+
+  @override
+  String get sort_levelLocked => 'Locked';
+
+  @override
+  String get sort_levelsLoadError => 'Could not load levels.';
+
+  @override
+  String sort_levelsProgress(int completed, int total) {
+    return '$completed of $total completed';
+  }
+
+  @override
+  String get sort_levelsTitle => 'Hexa Sort Levels';
 
   @override
   String get sort_nextLevel => 'Next level';
