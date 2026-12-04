@@ -1,0 +1,227 @@
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_infrastructure/hexa_infrastructure.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/l10n.dart';
+import '../../presentation/game/game_ui_models.dart';
+import '../../presentation/game/game_ui_module.dart';
+import '../../presentation/game/game_view_model.dart';
+import '../../presentation/game/hex_board_view.dart';
+import 'sort_cell_renderer.dart';
+import 'sort_move_input.dart';
+import 'sort_palette.dart';
+
+/// Adapter connecting `hexa-sort` to both [GameModule] (application catalog)
+/// and [IGameUiModule] (presentation widgets and input mapping).
+final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
+  const HexaSortModule({
+    this._factory = const HexaSortFactory(),
+    this._clockFactory,
+  });
+
+  final HexaSortFactory _factory;
+  final IClock Function()? _clockFactory;
+
+  static const Color _mint = Color(0xffd9f599);
+
+  @override
+  GameId get id => _factory.id;
+
+  @override
+  String get name => 'Hexa Sort';
+
+  @override
+  ProgressKind get progressKind => ProgressKind.levels;
+
+  @override
+  int get defaultBoardRadius => 2;
+
+  @override
+  Optional<ILevelParser> get levelParser =>
+      const Some<ILevelParser>(SortLevelParser());
+
+  @override
+  Key get scoreKey => const Key('sort-score');
+
+  @override
+  String title(BuildContext context) => context.l10n.sort_title;
+
+  @override
+  IProgressModel createProgressModel() => _factory.createProgressModel();
+
+  @override
+  GameSession<ColorStack, PlaceStack, SortState> createSession(
+    GameSetup setup,
+  ) {
+    final engine = GameEngine<ColorStack, PlaceStack, SortState>(
+      rules: _factory.createRules(setup),
+      scoring: _factory.createScoring(setup),
+      initialState: _factory.createInitialState(setup),
+    );
+    return GameSession<ColorStack, PlaceStack, SortState>(engine);
+  }
+
+  @override
+  IMoveInput<PlaceStack> createMoveInput() =>
+      SortMoveInput(clockFactory: _clockFactory);
+
+  @override
+  Map<Type, String> get sounds => const <Type, String>{
+    StackTransferred: 'audio/sort_transfer.wav',
+    StackCompleted: 'audio/sort_complete.wav',
+    GameEnded: 'audio/sort_end.wav',
+  };
+
+  @override
+  Widget? buildHeader(BuildContext context, GameViewModel<PlaceStack> vm) {
+    final gameState = vm.gameState;
+    if (gameState is! SortState) return null;
+    final text = context.l10n;
+    final goal = gameState.goal;
+    final progress = goal.progress(gameState);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          switch (goal) {
+            ScoreGoal(:final target) => Text(
+              text.sort_scoreGoal(gameState.points, target),
+              key: const Key('sort-goal'),
+            ),
+            ColorsClearedGoal(:final required) => Wrap(
+              key: const Key('sort-goal'),
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final entry in required.entries)
+                  Chip(
+                    key: ValueKey('sort-goal-${entry.key.name}'),
+                    avatar: CircleAvatar(
+                      backgroundColor: SortPalette.colorOf(entry.key),
+                    ),
+                    label: Text(
+                      text.sort_colorProgress(
+                        SortPalette.labelOf(entry.key, text),
+                        gameState.cleared[entry.key] ?? 0,
+                        entry.value,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            _ => const SizedBox.shrink(key: Key('sort-goal')),
+          },
+          const SizedBox(height: 6),
+          LinearProgressIndicator(value: progress),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget buildBoard(GameViewModel<PlaceStack> vm) {
+    final ended = vm.state.outcome == GameOutcome.defeat || vm.state.isVictory;
+    final typedCells = [
+      for (final cell in vm.board)
+        CellVM<ColorStack>(
+          coord: cell.coord,
+          content: switch (cell.content) {
+            Some(value: final ColorStack stack) => Some<ColorStack>(stack),
+            _ => const None<ColorStack>(),
+          },
+        ),
+    ];
+    return HexBoardView<ColorStack>(
+      cells: typedCells,
+      renderer: const SortCellRenderer(),
+      cellKeyPrefix: 'sort-cell',
+      cellLabel: (context, c) => context.l10n.sort_cell(c.q, c.r),
+      onGesture: ended ? null : vm.onGesture,
+    );
+  }
+
+  @override
+  Widget? buildControls(BuildContext context, GameViewModel<PlaceStack> vm) {
+    final gameState = vm.gameState;
+    final moveInput = vm.input;
+    if (gameState is! SortState || moveInput is! SortMoveInput) return null;
+    final text = context.l10n;
+    final ui = vm.state;
+    final selectedSlot = moveInput.selectedTrayIndex;
+    final isFreshMatch =
+        gameState.elapsed == Duration.zero && gameState.lastPlacedAt == null;
+    final feedback = _feedbackFor(text, ui);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            for (final (index, stack) in gameState.tray.indexed)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Semantics(
+                    key: stack == null ? null : ValueKey('sort-slot-$index'),
+                    label: text.sort_trayStack(index + 1, stack?.length ?? 0),
+                    selected: selectedSlot == index,
+                    child: InkWell(
+                      onTap: stack == null
+                          ? null
+                          : () {
+                              moveInput.selectSlot(
+                                index,
+                                isFreshMatch: isFreshMatch,
+                              );
+                              vm.notifyControlsChanged();
+                            },
+                      child: ColoredBox(
+                        color: selectedSlot == index
+                            ? _mint
+                            : const Color(0xffdddacf),
+                        child: SizedBox(
+                          height: 80,
+                          child: stack == null
+                              ? null
+                              : _buildTrayPreview(stack),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            feedback ?? text.sort_placeHint,
+            key: const Key('sort-feedback'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static String? _feedbackFor(AppLocalizations text, UiState ui) {
+    if (ui.gestureIgnored) return text.sort_chooseStackFirst;
+    if (ui.moveRejected) return text.sort_invalidPlacement;
+    final completed = ui.lastEvents.whereType<StackCompleted>().length;
+    if (completed > 0) return text.sort_stacksCleared(completed);
+    return null;
+  }
+
+  static Widget _buildTrayPreview(ColorStack stack) => HexBoardView<ColorStack>(
+    cells: [
+      CellVM<ColorStack>(
+        coord: const HexCoord(0, 0),
+        content: Some<ColorStack>(stack),
+      ),
+    ],
+    renderer: const SortCellRenderer(),
+  );
+}
