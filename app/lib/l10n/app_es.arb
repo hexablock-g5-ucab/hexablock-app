@@ -57,7 +57,20 @@
   "lines_trayPiece": "Pieza {number}",
   "merge_title": "Hexa Merge",
   "merge_undoAction": "Deshacer",
+  "sort_cell": "Casilla {q}, {r}",
+  "sort_chooseStackFirst": "Primero elige una pila.",
+  "sort_colorBlue": "Azul",
+  "sort_colorGreen": "Verde",
+  "sort_colorProgress": "{color}: {current}/{target}",
+  "sort_colorPurple": "Morado",
+  "sort_colorRed": "Rojo",
+  "sort_colorYellow": "Amarillo",
+  "sort_invalidPlacement": "Esa casilla ya está ocupada. Elige una casilla vacía.",
   "sort_levelLabel": "Nivel {number}",
   "sort_nextLevel": "Siguiente nivel",
-  "sort_title": "Hexa Sort"
+  "sort_placeHint": "Elige una pila y toca una casilla vacía.",
+  "sort_scoreGoal": "Meta: {current}/{target} pts",
+  "sort_stacksCleared": "{count, plural, one{1 pila completada} other{{count} pilas completadas}}",
+  "sort_title": "Hexa Sort",
+  "sort_trayStack": "Pila {number} ({count} fichas)"
 }

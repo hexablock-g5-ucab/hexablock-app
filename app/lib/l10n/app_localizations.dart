@@ -441,6 +441,60 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get merge_undoAction;
 
+  /// No description provided for @sort_cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell {q}, {r}'**
+  String sort_cell(int q, int r);
+
+  /// No description provided for @sort_chooseStackFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stack first.'**
+  String get sort_chooseStackFirst;
+
+  /// No description provided for @sort_colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get sort_colorBlue;
+
+  /// No description provided for @sort_colorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get sort_colorGreen;
+
+  /// No description provided for @sort_colorProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{color}: {current}/{target}'**
+  String sort_colorProgress(String color, int current, int target);
+
+  /// No description provided for @sort_colorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get sort_colorPurple;
+
+  /// No description provided for @sort_colorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get sort_colorRed;
+
+  /// No description provided for @sort_colorYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get sort_colorYellow;
+
+  /// No description provided for @sort_invalidPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'That cell is already occupied. Choose an empty cell.'**
+  String get sort_invalidPlacement;
+
   /// Label identifying a Hexa Sort level by its order number.
   ///
   /// In en, this message translates to:
@@ -453,11 +507,35 @@ abstract class AppLocalizations {
   /// **'Next level'**
   String get sort_nextLevel;
 
+  /// No description provided for @sort_placeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stack, then tap an empty cell.'**
+  String get sort_placeHint;
+
+  /// No description provided for @sort_scoreGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {current}/{target} pts'**
+  String sort_scoreGoal(int current, int target);
+
+  /// No description provided for @sort_stacksCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 stack cleared} other{{count} stacks cleared}}'**
+  String sort_stacksCleared(int count);
+
   /// No description provided for @sort_title.
   ///
   /// In en, this message translates to:
   /// **'Hexa Sort'**
   String get sort_title;
+
+  /// No description provided for @sort_trayStack.
+  ///
+  /// In en, this message translates to:
+  /// **'Stack {number} ({count} chips)'**
+  String sort_trayStack(int number, int count);
 }
 
 class _AppLocalizationsDelegate

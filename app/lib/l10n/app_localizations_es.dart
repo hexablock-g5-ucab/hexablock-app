@@ -213,6 +213,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get merge_undoAction => 'Deshacer';
 
   @override
+  String sort_cell(int q, int r) {
+    return 'Casilla $q, $r';
+  }
+
+  @override
+  String get sort_chooseStackFirst => 'Primero elige una pila.';
+
+  @override
+  String get sort_colorBlue => 'Azul';
+
+  @override
+  String get sort_colorGreen => 'Verde';
+
+  @override
+  String sort_colorProgress(String color, int current, int target) {
+    return '$color: $current/$target';
+  }
+
+  @override
+  String get sort_colorPurple => 'Morado';
+
+  @override
+  String get sort_colorRed => 'Rojo';
+
+  @override
+  String get sort_colorYellow => 'Amarillo';
+
+  @override
+  String get sort_invalidPlacement =>
+      'Esa casilla ya está ocupada. Elige una casilla vacía.';
+
+  @override
   String sort_levelLabel(int number) {
     return 'Nivel $number';
   }
@@ -221,5 +253,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sort_nextLevel => 'Siguiente nivel';
 
   @override
+  String get sort_placeHint => 'Elige una pila y toca una casilla vacía.';
+
+  @override
+  String sort_scoreGoal(int current, int target) {
+    return 'Meta: $current/$target pts';
+  }
+
+  @override
+  String sort_stacksCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pilas completadas',
+      one: '1 pila completada',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sort_title => 'Hexa Sort';
+
+  @override
+  String sort_trayStack(int number, int count) {
+    return 'Pila $number ($count fichas)';
+  }
 }
