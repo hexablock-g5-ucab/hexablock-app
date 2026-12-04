@@ -25,4 +25,4 @@ type: context
 | Lines finish & local best score (C5.1) | 2026-12-03 | UC-002, UC-004 / FR-004, FR-009, FR-012, FR-017 | Sebastián | feat/c-lines-finish-and-local-progress | #43 · AI-035 | in review |
 | Suite catalog, outcomes & composition (C5.2) | 2026-12-03 | UC-001ÔÇô005 / FR-001ÔÇô003, FR-009, FR-013ÔÇô017 | Sebasti├ín | feat/c-suite-navigation-and-outcomes | #44 · AI-036 | in review against develop |
 | P06-b merge rules | 2026-12-03 | UC-001, FR-005, FR-008, FR-011 | JonathC-snc | feat/b-merge-rules | #40 | in review |
-| P07-b sort rules | 2026-12-03 | FR-007, FR-008, FR-012 | JonathC-snc | feat/b-sort-rules | pending | implementation verified |
+| P07-b sort rules | 2026-12-03 | FR-007, FR-008, FR-012 | JonathC-snc | feat/b-sort-rules | #46 | in review |
