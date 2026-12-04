@@ -211,6 +211,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get merge_undoAction => 'Undo';
 
   @override
+  String sort_cell(int q, int r) {
+    return 'Cell $q, $r';
+  }
+
+  @override
+  String get sort_chooseStackFirst => 'Choose a stack first.';
+
+  @override
+  String get sort_colorBlue => 'Blue';
+
+  @override
+  String get sort_colorGreen => 'Green';
+
+  @override
+  String sort_colorProgress(String color, int current, int target) {
+    return '$color: $current/$target';
+  }
+
+  @override
+  String get sort_colorPurple => 'Purple';
+
+  @override
+  String get sort_colorRed => 'Red';
+
+  @override
+  String get sort_colorYellow => 'Yellow';
+
+  @override
+  String get sort_invalidPlacement =>
+      'That cell is already occupied. Choose an empty cell.';
+
+  @override
   String sort_levelLabel(int number) {
     return 'Level $number';
   }
@@ -219,5 +251,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sort_nextLevel => 'Next level';
 
   @override
+  String get sort_placeHint => 'Choose a stack, then tap an empty cell.';
+
+  @override
+  String sort_scoreGoal(int current, int target) {
+    return 'Goal: $current/$target pts';
+  }
+
+  @override
+  String sort_stacksCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stacks cleared',
+      one: '1 stack cleared',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sort_title => 'Hexa Sort';
+
+  @override
+  String sort_trayStack(int number, int count) {
+    return 'Stack $number ($count chips)';
+  }
 }

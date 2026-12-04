@@ -102,6 +102,28 @@
   },
   "merge_title": "Hexa Merge",
   "merge_undoAction": "Undo",
+  "sort_cell": "Cell {q}, {r}",
+  "@sort_cell": {
+    "placeholders": {
+      "q": {"type": "int"},
+      "r": {"type": "int"}
+    }
+  },
+  "sort_chooseStackFirst": "Choose a stack first.",
+  "sort_colorBlue": "Blue",
+  "sort_colorGreen": "Green",
+  "sort_colorProgress": "{color}: {current}/{target}",
+  "@sort_colorProgress": {
+    "placeholders": {
+      "color": {"type": "String"},
+      "current": {"type": "int"},
+      "target": {"type": "int"}
+    }
+  },
+  "sort_colorPurple": "Purple",
+  "sort_colorRed": "Red",
+  "sort_colorYellow": "Yellow",
+  "sort_invalidPlacement": "That cell is already occupied. Choose an empty cell.",
   "sort_levelLabel": "Level {number}",
   "@sort_levelLabel": {
     "description": "Label identifying a Hexa Sort level by its order number.",
@@ -112,5 +134,26 @@
     }
   },
   "sort_nextLevel": "Next level",
-  "sort_title": "Hexa Sort"
+  "sort_placeHint": "Choose a stack, then tap an empty cell.",
+  "sort_scoreGoal": "Goal: {current}/{target} pts",
+  "@sort_scoreGoal": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "target": {"type": "int"}
+    }
+  },
+  "sort_stacksCleared": "{count, plural, one{1 stack cleared} other{{count} stacks cleared}}",
+  "@sort_stacksCleared": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "sort_title": "Hexa Sort",
+  "sort_trayStack": "Stack {number} ({count} chips)",
+  "@sort_trayStack": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  }
 }
