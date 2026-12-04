@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "gameId": "hexa-sort",
+  "levelId": "sort-001",
+  "order": 1,
+  "difficulty": "easy",
+  "board": {
+    "shape": "hexagon",
+    "radius": 2
+  },
+  "spec": {
+    "goal": {
+      "type": "score",
+      "target": 200
+    },
+    "colors": ["red", "blue"],
+    "seed": 1001
+  }
+}
