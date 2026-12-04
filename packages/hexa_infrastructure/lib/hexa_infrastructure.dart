@@ -1,6 +1,9 @@
 /// Layers 3-4 — adapters for persistence, network and audio.
 library;
 
+export 'src/levels/asset_level_source.dart';
+export 'src/levels/fallback_level_source.dart';
+export 'src/levels/sort_level_parser.dart';
 export 'src/network/dio_api_gateway.dart';
 export 'src/network/problem_json_mapper.dart';
 export 'src/network/remote_level_source.dart';
