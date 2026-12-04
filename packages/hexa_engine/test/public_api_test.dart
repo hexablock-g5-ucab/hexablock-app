@@ -124,5 +124,20 @@ void main() {
       // Assert
       api.thenMergeTurnScoredAndStayedOngoing();
     });
+
+    // RULES.md §2 / NFR-008: Hexa Sort domain types, builder and factory are exported.
+    test(
+      'should_offer_sort_domain_builder_and_factory_when_importing_the_package',
+      () {
+        // Arrange
+        final api = PublicApiTestApi();
+
+        // Act
+        api.whenAssemblingSortThroughThePackageEntryPoint();
+
+        // Assert
+        api.thenEverySortDomainTypeIsReachable();
+      },
+    );
   });
 }
