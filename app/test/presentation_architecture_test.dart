@@ -161,5 +161,38 @@ void main() {
             'to use cases and modules',
       );
     });
+
+    // UC-005 / FR-017: the leaderboard reaches the API only through
+    // GetLeaderboardUseCase, and never sends pending scores (D8)
+    test(
+      'should_keep_leaderboard_view_model_and_screen_free_of_gateways_and_http',
+      () {
+        // Arrange
+        final forbidden = RegExp(
+          r'''(package:hexa_infrastructure/|package:dio/|\bILeaderboardGateway\b|\bIScoreQueue\b|\bSyncLeaderboardUseCase\b)''',
+        );
+        final leaderboardFiles = [
+          ...Directory('lib/presentation/leaderboard')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.dart')),
+          File('lib/presentation/screens/leaderboard_screen.dart'),
+        ];
+
+        // Act
+        final offenders = [
+          for (final file in leaderboardFiles)
+            if (forbidden.hasMatch(file.readAsStringSync())) file.path,
+        ];
+
+        // Assert
+        expect(
+          offenders,
+          isEmpty,
+          reason:
+              'Leaderboard presentation must go through GetLeaderboardUseCase',
+        );
+      },
+    );
   });
 }

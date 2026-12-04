@@ -40,6 +40,25 @@
   "common_continue": "Continue playing",
   "common_defeatTitle": "Game Over",
   "common_languageLabel": "Language",
+  "common_leaderboardEmpty": "No scores yet. Finish a game to be the first.",
+  "common_leaderboardErrorNoConnection": "Can't reach the leaderboard. Check your connection.",
+  "common_leaderboardErrorUnexpected": "The leaderboard couldn't be loaded.",
+  "common_leaderboardLevelLabel": "Level {number}",
+  "@common_leaderboardLevelLabel": {
+    "description": "Level picker chip on the leaderboard, by the level's position.",
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "common_leaderboardRowSemantics": "Rank {rank}, {name}, {score} points",
+  "@common_leaderboardRowSemantics": {
+    "description": "Screen reader description of one leaderboard row.",
+    "placeholders": {
+      "rank": {"type": "int"},
+      "name": {"type": "String"},
+      "score": {"type": "int"}
+    }
+  },
   "common_leaderboardTitle": "Leaderboard",
   "common_levelsProgress": "{count} completed",
   "@common_levelsProgress": {

@@ -291,6 +291,36 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get common_languageLabel;
 
+  /// No description provided for @common_leaderboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No scores yet. Finish a game to be the first.'**
+  String get common_leaderboardEmpty;
+
+  /// No description provided for @common_leaderboardErrorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the leaderboard. Check your connection.'**
+  String get common_leaderboardErrorNoConnection;
+
+  /// No description provided for @common_leaderboardErrorUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard couldn\'t be loaded.'**
+  String get common_leaderboardErrorUnexpected;
+
+  /// Level picker chip on the leaderboard, by the level's position.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String common_leaderboardLevelLabel(int number);
+
+  /// Screen reader description of one leaderboard row.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}, {name}, {score} points'**
+  String common_leaderboardRowSemantics(int rank, String name, int score);
+
   /// No description provided for @common_leaderboardTitle.
   ///
   /// In en, this message translates to:
