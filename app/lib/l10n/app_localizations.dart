@@ -585,12 +585,6 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get merge_undoAction;
 
-  /// No description provided for @merge_undoReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo ready'**
-  String get merge_undoReady;
-
   /// No description provided for @sort_cell.
   ///
   /// In en, this message translates to:

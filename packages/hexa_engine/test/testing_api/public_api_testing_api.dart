@@ -234,10 +234,11 @@ class PublicApiTestApi {
       }),
       random: SeededRandom(7),
     );
-    final engine = MergeUndoEngine(
+    final engine = UndoableGameEngine<MergeTile, Slide, MergeState>(
       rules: rules,
       scoring: factory.createScoring(setup),
       initialState: initial,
+      historyCapacity: 1,
     );
     final turn = engine.play(const Slide(HexDirection.east));
     expect(factory.id, const GameId('hexa-merge'));

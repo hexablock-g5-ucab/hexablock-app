@@ -84,77 +84,20 @@ void main() {
     );
   });
 
-  group('MergeUndoEngine · RULES.md §4 (3 undos after 5 accepted moves)', () {
+  group('UndoableGameEngine · RULES.md §4 (1-move undo without limits)', () {
     test(
-      'should_keep_undo_locked_when_fewer_than_five_moves_have_been_accepted',
+      'should_restore_previous_board_and_score_when_undoing_an_accepted_move',
       () {
         // Arrange
         final api = MergeSetupTestApi()
             .givenEngineWith()
-            .givenAcceptedMovesPlayed(4);
+            .givenAcceptedMovePlayed();
 
         // Act
         api.whenAttemptingUndo();
 
         // Assert
-        api.thenUndoIsLocked(expectedUsed: 0, expectedTurn: 4);
-      },
-    );
-
-    test('should_unlock_undo_when_fifth_move_is_accepted', () {
-      // Arrange
-      final api = MergeSetupTestApi()
-          .givenEngineWith()
-          .givenAcceptedMovesPlayed(4);
-
-      // Act
-      api.whenPlayingOneAcceptedMove();
-
-      // Assert
-      api.thenUndoIsUnlocked(expectedRemaining: 3);
-    });
-
-    test('should_restore_previous_board_and_score_and_consume_one_undo_when_undoing_fifth_move', () {
-      // Arrange
-      final api = MergeSetupTestApi()
-          .givenEngineWith()
-          .givenAcceptedMovesPlayed(5);
-
-      // Act
-      api.whenAttemptingUndo();
-
-      // Assert
-      api.thenFifthMoveWasRestored();
-    });
-
-    test('should_require_another_accepted_move_when_undoing_fifth_move_drops_turn_to_four', () {
-      // Arrange
-      final api = MergeSetupTestApi()
-          .givenEngineWith()
-          .givenAcceptedMovesPlayed(5)
-          .givenUndoneAfterFiveMoves();
-
-      // Act
-      api.whenAttemptingUndo();
-
-      // Assert
-      api.thenUndoRemainsLockedAtTurnFour();
-    });
-
-    test(
-      'should_refuse_consecutive_undo_even_when_turn_remains_above_minimum',
-      () {
-        // Arrange
-        final api = MergeSetupTestApi()
-            .givenEngineWith(minMovesForUndo: 0)
-            .givenAcceptedMovesPlayed(2)
-            .givenUndoneOnceAfterAcceptedMove();
-
-        // Act
-        api.whenAttemptingUndo();
-
-        // Assert
-        api.thenUndoIsLocked(expectedUsed: 1);
+        api.thenMoveWasRestoredAndSecondUndoLocked();
       },
     );
 
@@ -162,82 +105,27 @@ void main() {
       // Arrange
       final api = MergeSetupTestApi()
           .givenEngineWith()
-          .givenAcceptedMovesPlayed(5)
-          .givenUndoneAfterFiveMoves();
+          .givenAcceptedMovePlayed()
+          .givenUndoneLastMove();
 
       // Act
-      api.whenReplayingSameFifthMoveAfterUndo();
+      api.whenReplayingUndoneSlide();
 
       // Assert
       api.thenReplayedMoveMatchesOriginalOutcome();
     });
 
-    test('should_not_count_rejected_slides_toward_five_move_unlock_when_slide_is_noop', () {
+    test('should_disable_undo_when_game_reaches_defeat', () {
       // Arrange
-      final api = MergeSetupTestApi()
-          .givenEngineWith(initialState: MergeMother.blockedAtEastEdge())
-          .givenNoOpEastSlideAttempted();
+      final api = MergeSetupTestApi().givenEngineWith(
+        initialState: MergeMother.fullBoardWithNoMerges(),
+      );
 
       // Act
       api.whenAttemptingUndo();
 
       // Assert
-      api.thenUndoIsLocked(expectedUsed: 0, expectedTurn: 0);
-    });
-
-    test(
-      'should_permanently_disable_undo_when_three_undos_have_been_consumed',
-      () {
-        // Arrange
-        final api = MergeSetupTestApi()
-            .givenEngineWith()
-            .givenThreeUndosConsumedAndMovePlayed();
-
-        // Act
-        api.whenAttemptingUndo();
-
-        // Assert
-        api.thenUndoExhausted(expectedUsed: 3);
-      },
-    );
-
-    test(
-      'should_disable_undo_when_game_reaches_defeat_even_with_undos_remaining',
-      () {
-        // Arrange
-        final api = MergeSetupTestApi().givenEngineWith(
-          initialState: MergeMother.fullBoardWithNoMerges(),
-          minMovesForUndo: 0,
-        );
-
-        // Act
-        api.whenAttemptingUndo();
-
-        // Assert
-        api.thenUndoDisabledOnDefeat();
-      },
-    );
-
-    test('should_reject_negative_max_undos_when_constructing_engine', () {
-      // Arrange
-      final api = MergeSetupTestApi();
-
-      // Act
-      api.whenAttemptingEngineConstruction(maxUndos: -1);
-
-      // Assert
-      api.thenArgumentErrorWasThrown();
-    });
-
-    test('should_reject_negative_min_moves_when_constructing_engine', () {
-      // Arrange
-      final api = MergeSetupTestApi();
-
-      // Act
-      api.whenAttemptingEngineConstruction(minMovesForUndo: -1);
-
-      // Assert
-      api.thenArgumentErrorWasThrown();
+      api.thenUndoDisabledOnDefeat();
     });
   });
 }

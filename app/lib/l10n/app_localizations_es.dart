@@ -306,9 +306,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get merge_undoAction => 'Deshacer';
 
   @override
-  String get merge_undoReady => 'Deshacer disponible';
-
-  @override
   String sort_cell(int q, int r) {
     return 'Casilla $q, $r';
   }

@@ -81,7 +81,6 @@
   "merge_targetReached": "¡Meta {value} alcanzada!",
   "merge_title": "Hexa Merge",
   "merge_undoAction": "Deshacer",
-  "merge_undoReady": "Deshacer disponible",
   "sort_cell": "Casilla {q}, {r}",
   "sort_chooseStackFirst": "Primero elige una pila.",
   "sort_colorBlue": "Azul",

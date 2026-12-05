@@ -78,7 +78,7 @@ final class HexaMergeModuleTestingApi {
     ];
     for (var step = 0; step < count; step++) {
       final beforeBoard = _snapshotCells();
-      if (step == 4) {
+      if (step == count - 1) {
         _scoreBefore = _vm.state.score.value;
         _boardBeforeUndo = beforeBoard;
       }
@@ -110,16 +110,6 @@ final class HexaMergeModuleTestingApi {
       }
     }
     fail('Expected a no-op slide direction.');
-  }
-
-  Future<HexaMergeModuleTestingApi> givenThreeUndosConsumedInUi() async {
-    await givenAcceptedDirectionTapsPlayed(5);
-    await _tapUndo();
-    await givenAcceptedDirectionTapsPlayed(1);
-    await _tapUndo();
-    await givenAcceptedDirectionTapsPlayed(1);
-    await _tapUndo();
-    return this;
   }
 
   Future<HexaMergeModuleTestingApi> whenPlayingOneMoreAcceptedSlide() async {
@@ -245,7 +235,6 @@ final class HexaMergeModuleTestingApi {
       isTrue,
     );
     expect(find.byKey(const Key('game-undo')), findsNothing);
-    expect(find.byKey(const Key('merge-undo-ready')), findsNothing);
     return this;
   }
 
@@ -275,9 +264,8 @@ final class HexaMergeModuleTestingApi {
     return this;
   }
 
-  HexaMergeModuleTestingApi thenUndoControlsVisible() {
+  HexaMergeModuleTestingApi thenUndoButtonVisible() {
     expect(find.byKey(const Key('game-undo')), findsOneWidget);
-    expect(find.byKey(const Key('merge-undo-ready')), findsOneWidget);
     return this;
   }
 
@@ -285,13 +273,6 @@ final class HexaMergeModuleTestingApi {
     expect(_vm.state.score.value, _scoreBefore);
     expect(_sameCells(_snapshotCells(), _boardBeforeUndo), isTrue);
     expect(find.byKey(const Key('game-undo')), findsNothing);
-    return this;
-  }
-
-  HexaMergeModuleTestingApi thenUndoControlsPermanentlyHidden() {
-    expect(_vm.state.canUndo, isFalse);
-    expect(find.byKey(const Key('game-undo')), findsNothing);
-    expect(find.byKey(const Key('merge-undo-ready')), findsNothing);
     return this;
   }
 
