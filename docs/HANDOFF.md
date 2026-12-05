@@ -131,3 +131,7 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Hexa Sort playable UI · 2026-12-04
 
 `app/lib/features/sort/` delivers `SortPalette`, `SortCellRenderer`, `SortMoveInput` (tap-to-place + injected `IClock Function()`), and `HexaSortModule` (`GameModule` + `IGameUiModule<PlaceStack>`) with 13 alphabetical `sort_*` l10n keys. Following Clean Architecture review feedback, `SortMoveInput` and `HexaSortModule` take `clockFactory` and optional `levelParser` from the composition root without importing `hexa_infrastructure`, enforced across `lib/features/` by `app/test/presentation_architecture_test.dart`. Next for Role B: `FlutterLevelAssetLoader`, `SortLevelsViewModel`, `SortLevelsScreen`, and composition wiring.
+
+## Role B · Hexa Merge playable UI · 2026-12-05
+
+`package:hexa_engine/hexa_engine.dart` now exports `HexaMergeFactory` and `MergeUndoEngine` (`maxUndos: 3`, `minMovesForUndo: 5`, keeping `_undosUsed` outside `MergeState` / `GameMemento` for `BR-001-2` RNG replay), and `app/lib/features/merge/` delivers `MergePalette`, `MergeCellRenderer`, `MergeMoveInput` (6-direction swipe input), and `HexaMergeModule` (with a 6-direction action pad below the board, `target` / `bestTile` / `merge-target-reached` header indicator, and `merge_*` localizations across `en`/`es`). Next for Role B: register `HexaMergeModule` and `HexaSortModule` in `AppProviders`/`Home` once `#50` / `#51` land.

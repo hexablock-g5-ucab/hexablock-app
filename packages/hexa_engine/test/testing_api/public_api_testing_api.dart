@@ -224,20 +224,23 @@ class PublicApiTestApi {
   }
 
   PublicApiTestApi whenPlayingMergeTurnThroughThePackageEntryPoint() {
-    final rules = HexaMergeRules(spawner: TileSpawner());
+    const factory = HexaMergeFactory();
+    final setup = GameSetup(seed: 7, boardRadius: 2);
+    final rules = factory.createRules(setup);
     final initial = MergeState(
-      board: HexBoard<MergeTile>(HexagonShape(2), {
+      board: HexBoard<MergeTile>(factory.createBoardShape(setup), {
         const HexCoord(0, 0): MergeTile(2),
         const HexCoord(1, 0): MergeTile(2),
       }),
       random: SeededRandom(7),
     );
-    final engine = UndoableGameEngine<MergeTile, Slide, MergeState>(
+    final engine = MergeUndoEngine(
       rules: rules,
-      scoring: const MergeSumScoring(),
+      scoring: factory.createScoring(setup),
       initialState: initial,
     );
     final turn = engine.play(const Slide(HexDirection.east));
+    expect(factory.id, const GameId('hexa-merge'));
     expect(turn.events.whereType<TilesMerged>().single.value, 4);
     expect(TargetReached(2048), isA<GoalReached>());
     _mergeOutcome = engine.outcome;

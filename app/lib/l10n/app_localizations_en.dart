@@ -205,10 +205,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String merge_bestTile(int value) {
+    return 'Best tile: $value';
+  }
+
+  @override
+  String merge_cell(int q, int r) {
+    return 'Cell $q, $r';
+  }
+
+  @override
+  String get merge_dirEast => 'Slide east';
+
+  @override
+  String get merge_dirNorthEast => 'Slide north-east';
+
+  @override
+  String get merge_dirNorthWest => 'Slide north-west';
+
+  @override
+  String get merge_dirSouthEast => 'Slide south-east';
+
+  @override
+  String get merge_dirSouthWest => 'Slide south-west';
+
+  @override
+  String get merge_dirWest => 'Slide west';
+
+  @override
+  String get merge_invalidSlide => 'No tiles can move in that direction.';
+
+  @override
+  String merge_mergedPoints(int points) {
+    return '+$points pts';
+  }
+
+  @override
+  String get merge_swipeHint =>
+      'Swipe in 6 directions or tap an arrow to merge tiles.';
+
+  @override
+  String merge_targetLabel(int value) {
+    return 'Target: $value';
+  }
+
+  @override
+  String merge_targetReached(int value) {
+    return 'Target $value reached!';
+  }
+
+  @override
   String get merge_title => 'Hexa Merge';
 
   @override
   String get merge_undoAction => 'Undo';
+
+  @override
+  String get merge_undoReady => 'Undo ready';
 
   @override
   String sort_cell(int q, int r) {
