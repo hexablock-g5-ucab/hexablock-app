@@ -169,15 +169,15 @@ void main() {
       game.thenTheMoveWasValidatedAndAppliedOnce();
     });
 
-    // RULES.md §1 and §4: the Merge limits (3 undos per game, from the 5th
-    // accepted move) live outside the core, so the generic engine allows an
-    // undo after every move.
+    // RULES.md §1 and §4, FR-011: UndoableGameEngine has no per-game undo cap
+    // and no minimum-move unlock, so the player can undo after every accepted
+    // move.
     test(
-      'should_allow_more_undos_than_merge_does_when_the_engine_is_generic',
+      'should_allow_repeated_undos_across_a_game_when_history_is_available',
       () async {
         // Arrange
         final game = await UndoableGameEngineTestApi()
-            .givenMoreUndosThanMergeAllowsWithAFinalMove();
+            .givenSeveralPlayUndoCyclesWithAFinalMove();
 
         // Act
         await game.whenThePlayerUndoes();
