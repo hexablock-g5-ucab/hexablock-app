@@ -101,9 +101,9 @@ class UndoableGameEngineTestApi {
   /// The player has played and undone a move several times and has just
   /// played once more; undo should bring back the empty board.
   Future<UndoableGameEngineTestApi>
-  givenMoreUndosThanMergeAllowsWithAFinalMove() async {
+  givenSeveralPlayUndoCyclesWithAFinalMove() async {
     givenAGameOnAnEmptyBoard();
-    for (var i = 1; i < CounterGameMother.undosBeyondTheMergeLimit(); i++) {
+    for (var i = 1; i < CounterGameMother.repeatedUndoCount(); i++) {
       await _play(CounterGameMother.putFiveOnAFreeCell());
       await _undo();
     }
