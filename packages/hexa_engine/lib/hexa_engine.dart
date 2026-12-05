@@ -30,6 +30,7 @@ export 'src/variants/lines/line_clear_resolver.dart';
 export 'src/variants/lines/hexa_lines_rules.dart';
 export 'src/variants/lines/lines_setup.dart';
 export 'src/variants/merge/hexa_merge_rules.dart';
+export 'src/variants/merge/merge_setup.dart';
 export 'src/variants/merge/merge_spawner.dart';
 export 'src/variants/merge/merge_tile.dart';
 export 'src/variants/sort/cascade_transfer_resolver.dart';
