@@ -101,4 +101,6 @@ To complete FR-004 and FR-012, wire `SaveProgressUseCase` with `HighScoreProgres
 
 ## Role C · Lines finish wiring & local best-score selector · 2026-12-03
 
+AI usage: [AI-035](ai-log/AI-035.md).
+
 `GameViewModel` now records accepted moves and `IClock` elapsed duration and dispatches `GameResult` once per terminal match through `GameServiceFacade.finish` → `LoggingUseCase('SaveProgressUseCase', SaveProgressUseCase(...))` wired in `AppProviders`. Failed queue submissions can be retried idempotently via `retrySaveIfNeeded()` without duplicating saved progress, and `startNewGame()` resets terminal tracking for `Retry`. `Home` reads `AppProviders.loadBestScore(HexaLinesFactory.gameId)` and displays localized `common_bestScore` (`lines-best-score`), refreshing on return from gameplay. `AppProviders` accepts `progressRepository:` and `scoreQueue:` (defaulting to `InMemoryProgressRepository` and `InMemoryScoreQueue` until Daniel's `DriftProgressRepository` and `DriftScoreQueue` land).

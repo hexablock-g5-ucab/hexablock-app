@@ -22,4 +22,4 @@ type: context
 | P06-d local persistence | 2026-12-03 | UC-004, UC-005 / FR-012, FR-017 | danielsaco098 | feat/d-local-persistence | #41 | in review; on-device test pending |
 | P07-d leaderboard & levels gateway | 2026-12-03 | UC-003 / FR-016, FR-017, FR-018 | danielsaco098 | feat/d-leaderboard-levels-gateway | #42 | in review |
 | P07-d auth screens (continuation) | 2026-12-03 | UC-003 / FR-015 | danielsaco098 | feat/d-auth-screens | #45 | in review; device check done, English texts not checked |
-| Lines finish & local best score (C5.1) | 2026-12-03 | UC-002, UC-004 / FR-004, FR-009, FR-012, FR-017 | Sebastián | feat/c-lines-finish-and-local-progress | C5.1 | in review |
+| Lines finish & local best score (C5.1) | 2026-12-03 | UC-002, UC-004 / FR-004, FR-009, FR-012, FR-017 | Sebastián | feat/c-lines-finish-and-local-progress | #43 · AI-035 | in review |
