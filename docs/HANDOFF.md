@@ -131,3 +131,6 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Hexa Sort playable UI · 2026-12-04
 
 `app/lib/features/sort/` delivers `SortPalette`, `SortCellRenderer`, `SortMoveInput` (tap-to-place + injected `IClock Function()`), and `HexaSortModule` (`GameModule` + `IGameUiModule<PlaceStack>`) with 13 alphabetical `sort_*` l10n keys. Following Clean Architecture review feedback, `SortMoveInput` and `HexaSortModule` take `clockFactory` and optional `levelParser` from the composition root without importing `hexa_infrastructure`, enforced across `lib/features/` by `app/test/presentation_architecture_test.dart`. Next for Role B: `FlutterLevelAssetLoader`, `SortLevelsViewModel`, `SortLevelsScreen`, and composition wiring.
+## Role B · Settings screen (audio mute & live ES/EN language) · 2026-12-05
+
+`app/lib/features/settings/` delivers `SettingsController` and `SettingsScreen` (`FR-013`, `FR-014`) plus 6 alphabetical `common_*` l10n keys (`common_languageEnglish`, `common_languageSpanish`, `common_languageSystem`, `common_soundLabel`, `common_soundMuted`, `common_soundOn`). `SettingsController` accepts an optional `onMutedChanged` callback so composition wiring can connect `AppProviders.setMuted` and bind `MaterialApp.locale` once `#44` lands on `develop`, with zero `hexa_infrastructure` dependencies.
