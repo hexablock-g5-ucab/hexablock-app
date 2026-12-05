@@ -12,15 +12,25 @@ class GameViewModel<TMove> extends ChangeNotifier {
     required this._facade,
     required this._input,
     required this.gameId,
+    required this._clock,
   });
 
   final GameServiceFacade<TMove> _facade;
   final IMoveInput<TMove> _input;
   final GameId gameId;
+  final IClock _clock;
 
   GameSession<Object, dynamic, GameState<Object>>? _session;
   UiState _state = const UiState();
   List<CellVM<Object>> _board = const <CellVM<Object>>[];
+  Optional<LevelId> _currentLevelId = const None<LevelId>();
+  Duration _matchStartElapsed = Duration.zero;
+  int _acceptedMoves = 0;
+  GameResult? _terminalResult;
+  bool _finishSaved = false;
+  bool _starting = false;
+  bool _disposed = false;
+  Future<void>? _finishInFlight;
 
   IMoveInput<TMove> get input => _input;
 
@@ -35,6 +45,8 @@ class GameViewModel<TMove> extends ChangeNotifier {
 
   bool get isReady => _session != null;
 
+  bool get hasUnsavedTerminalResult => _terminalResult != null && !_finishSaved;
+
   /// Clears transient gesture/rejection banners when a module updates its own
   /// local control selection (such as tray slot or piece rotation).
   void notifyControlsChanged() {
@@ -47,16 +59,36 @@ class GameViewModel<TMove> extends ChangeNotifier {
   }
 
   Future<void> startNewGame({GameSetup? setup}) async {
-    final previous = _session;
-    final result = await _facade.start(
-      StartGameRequest(game: gameId, setup: setup),
-    );
-    if (result case Success(value: final nextSession)) {
-      _session = nextSession;
-      _input.reset();
-      _syncFromSession();
-      notifyListeners();
-      await previous?.close();
+    if (_starting || _disposed) return;
+    _starting = true;
+    try {
+      await retrySaveIfNeeded();
+      if (hasUnsavedTerminalResult || _disposed) return;
+      final previous = _session;
+      final result = await _facade.start(
+        StartGameRequest(game: gameId, setup: setup),
+      );
+      if (result case Success(value: final nextSession)) {
+        if (_disposed) {
+          await nextSession.close();
+          return;
+        }
+        _session = nextSession;
+        _currentLevelId = setup?.levelId ?? const None<LevelId>();
+        _matchStartElapsed = _clock.elapsed();
+        _acceptedMoves = 0;
+        _terminalResult = null;
+        _finishSaved = false;
+        _finishInFlight = null;
+        _input.reset();
+        _syncFromSession();
+        final finish = _recordTerminalResultIfNeeded();
+        notifyListeners();
+        await previous?.close();
+        await finish;
+      }
+    } finally {
+      _starting = false;
     }
   }
 
@@ -78,6 +110,7 @@ class GameViewModel<TMove> extends ChangeNotifier {
     final result = await _facade.move(
       MoveRequest<TMove>(session: session, move: move),
     );
+    if (_disposed || !identical(_session, session)) return;
     switch (result) {
       case Failure():
         _state = _state.copyWith(
@@ -87,10 +120,13 @@ class GameViewModel<TMove> extends ChangeNotifier {
         );
         notifyListeners();
       case Success(value: final moveResult):
+        _acceptedMoves += 1;
         onAnimationsDone();
         _input.reset();
         _syncFromSession(lastEvents: moveResult.events);
+        final finish = _recordTerminalResultIfNeeded();
         notifyListeners();
+        await finish;
     }
   }
 
@@ -99,6 +135,7 @@ class GameViewModel<TMove> extends ChangeNotifier {
     if (session == null || session.engine is! IUndoable) return;
     final result = await _facade.undo(session);
     if (result is Success<MoveResult, AppFailure>) {
+      if (_acceptedMoves > 0) _acceptedMoves -= 1;
       _input.reset();
       _syncFromSession();
       notifyListeners();
@@ -110,10 +147,26 @@ class GameViewModel<TMove> extends ChangeNotifier {
     if (session == null || session.engine is! IRedoable) return;
     final result = await _facade.redo(session);
     if (result is Success<MoveResult, AppFailure>) {
+      _acceptedMoves += 1;
       _input.reset();
       _syncFromSession();
+      final finish = _recordTerminalResultIfNeeded();
       notifyListeners();
+      await finish;
     }
+  }
+
+  /// Retries persisting the finished match if a previous attempt failed (for
+  /// example when the best score saved locally and score queueing failed).
+  Future<void> retrySaveIfNeeded() async {
+    final inFlight = _finishInFlight;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
+    final pending = _terminalResult;
+    if (pending == null || _finishSaved) return;
+    await _dispatchFinish(pending);
   }
 
   void onContinuePlaying() {
@@ -126,6 +179,51 @@ class GameViewModel<TMove> extends ChangeNotifier {
 
   void onAnimationsDone() {
     _session?.finishResolving();
+  }
+
+  Future<void> _recordTerminalResultIfNeeded() async {
+    final session = _session;
+    if (session == null || _terminalResult != null) return;
+    final outcome = session.engine.outcome;
+    if (outcome == GameOutcome.ongoing) return;
+
+    final rawElapsed = _clock.elapsed() - _matchStartElapsed;
+    final elapsed = rawElapsed.isNegative ? Duration.zero : rawElapsed;
+    final finished = GameResult(
+      gameId: gameId,
+      score: session.engine.score,
+      outcome: outcome,
+      levelId: _currentLevelId,
+      moves: _acceptedMoves,
+      elapsed: elapsed,
+    );
+    _terminalResult = finished;
+    await _dispatchFinish(finished);
+  }
+
+  Future<void> _dispatchFinish(GameResult finished) async {
+    if (_finishSaved) return;
+    final existing = _finishInFlight;
+    if (existing != null) {
+      await existing;
+      return;
+    }
+    final operation = () async {
+      final result = await _facade.finish(finished);
+      if (result is Success<Object, AppFailure> &&
+          identical(_terminalResult, finished)) {
+        _finishSaved = true;
+      }
+    }();
+    _finishInFlight = operation;
+    try {
+      await operation;
+    } finally {
+      if (identical(_finishInFlight, operation)) {
+        _finishInFlight = null;
+        if (!_disposed) notifyListeners();
+      }
+    }
   }
 
   void _syncFromSession({List<GameEvent> lastEvents = const <GameEvent>[]}) {
@@ -161,6 +259,7 @@ class GameViewModel<TMove> extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _session?.close();
     super.dispose();
   }

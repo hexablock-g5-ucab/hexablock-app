@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock/composition/app_providers.dart';
 import 'package:hexablock/composition/persistence_composition.dart';
-import 'package:hexablock/presentation/game/hexa_lines_module.dart';
 
 import '../mothers/finished_game_mother.dart';
 
@@ -14,6 +14,10 @@ class PersistenceRestartTestApi {
   }
 
   final PersistenceComposition _app = PersistenceComposition();
+  late final AppProviders _providers = AppProviders(
+    progressRepository: _app.progress,
+    scoreQueue: _app.scores,
+  );
   Result<Object, AppFailure>? _result;
 
   /// Clears what earlier checks left, so the record and the queue hold only
@@ -29,12 +33,9 @@ class PersistenceRestartTestApi {
 
   /// Runs the save a finished game triggers (UC-004 Flow A).
   Future<PersistenceRestartTestApi> whenTheLinesGameFinishes() async {
-    final save = SaveProgressUseCase(
-      repo: _app.progress,
-      catalog: GameCatalog()..register(const HexaLinesModule()),
-      scores: _app.scores,
+    _result = await _providers.createFacade<Object>().finish(
+      FinishedGameMother.linesLost(),
     );
-    _result = await save.execute(FinishedGameMother.linesLost());
     return this;
   }
 

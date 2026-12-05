@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 
 /// Cryptographically unpredictable seed source for player-facing matches.
 final class SecureSeedProvider implements ISeedProvider {
@@ -50,5 +51,50 @@ final class DebugLogger implements ILogger {
       return;
     }
     Zone.current.print(line);
+  }
+}
+
+/// Process-local [IProgressRepository] fallback used when no durable database
+/// adapter is supplied to the composition root.
+final class InMemoryProgressRepository implements IProgressRepository {
+  final Map<GameId, Progress> _items = <GameId, Progress>{};
+
+  @override
+  Future<Result<Progress, AppFailure>> load(GameId game) async => Success(
+    _items[game] ?? Progress(gameId: game, data: const <String, Object>{}),
+  );
+
+  @override
+  Future<Result<Unit, AppFailure>> save(Progress p) async {
+    _items[p.gameId] = p;
+    return const Success(Unit.value);
+  }
+}
+
+/// Process-local [IScoreQueue] fallback used when no durable database adapter
+/// is supplied to the composition root.
+final class InMemoryScoreQueue implements IScoreQueue {
+  final List<QueuedScore> _items = <QueuedScore>[];
+  int _nextId = 1;
+
+  @override
+  Future<Result<Unit, AppFailure>> enqueue(ScoreEntry s) async {
+    _items.add(QueuedScore(id: QueueId(_nextId++), entry: s));
+    return const Success(Unit.value);
+  }
+
+  @override
+  Future<Result<List<QueuedScore>, AppFailure>> pending(GameId game) async =>
+      Success(
+        List<QueuedScore>.unmodifiable(
+          _items.where((item) => item.entry.gameId == game),
+        ),
+      );
+
+  @override
+  Future<Result<Unit, AppFailure>> markSent(List<QueueId> ids) async {
+    final acknowledged = ids.toSet();
+    _items.removeWhere((item) => acknowledged.contains(item.id));
+    return const Success(Unit.value);
   }
 }

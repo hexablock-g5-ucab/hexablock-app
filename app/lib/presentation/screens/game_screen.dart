@@ -57,70 +57,91 @@ class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
           ? null
           : widget.uiModule.buildControls(context, _vm);
 
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(widget.uiModule.title(context)),
-          actions: [
-            if (ui.canUndo)
-              IconButton(
-                key: const Key('game-undo'),
-                tooltip: text.common_undo,
-                onPressed: _vm.onUndo,
-                icon: const Icon(Icons.undo),
-              ),
-          ],
-        ),
-        body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
-                children: [
-                  Text(
-                    text.common_score(ui.score.value),
-                    key: widget.uiModule.scoreKey,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  ?header,
-                  const SizedBox(height: 12),
-                  ColoredBox(
-                    color: _field,
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: widget.uiModule.buildBoard(_vm),
+      return PopScope(
+        canPop: !_vm.hasUnsavedTerminalResult,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          await _vm.retrySaveIfNeeded();
+          if (!context.mounted) return;
+          if (_vm.hasUnsavedTerminalResult) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(text.common_saveFailed)));
+          } else if (ModalRoute.of(context)?.isCurrent ?? false) {
+            Navigator.of(context).pop();
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(widget.uiModule.title(context)),
+            actions: [
+              if (ui.canUndo)
+                IconButton(
+                  key: const Key('game-undo'),
+                  tooltip: text.common_undo,
+                  onPressed: _vm.onUndo,
+                  icon: const Icon(Icons.undo),
+                ),
+            ],
+          ),
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
+                  children: [
+                    Text(
+                      text.common_score(ui.score.value),
+                      key: widget.uiModule.scoreKey,
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (isDefeat)
-                    _OutcomeBanner(
-                      panelKey: const Key('defeat-panel'),
-                      title: text.common_defeatTitle,
-                      score: ui.score.value,
-                      primaryKey: const Key('defeat-retry'),
-                      primaryLabel: text.common_retry,
-                      onPrimary: () => _vm.startNewGame(setup: widget.setup),
-                    )
-                  else if (isVictory)
-                    _OutcomeBanner(
-                      panelKey: const Key('victory-panel'),
-                      title: text.common_victoryTitle,
-                      score: ui.score.value,
-                      primaryKey: const Key('victory-primary'),
-                      primaryLabel: ui.canContinueAfterVictory
-                          ? text.common_continue
-                          : (widget.onNextLevel != null
-                                ? text.common_nextLevel
-                                : text.common_retry),
-                      onPrimary: ui.canContinueAfterVictory
-                          ? _vm.onContinuePlaying
-                          : (widget.onNextLevel ??
-                                () => _vm.startNewGame(setup: widget.setup)),
-                    )
-                  else
-                    ?controls,
-                ],
+                    ?header,
+                    const SizedBox(height: 12),
+                    ColoredBox(
+                      color: _field,
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: widget.uiModule.buildBoard(_vm),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (isDefeat)
+                      _OutcomeBanner(
+                        panelKey: const Key('defeat-panel'),
+                        title: text.common_defeatTitle,
+                        score: ui.score.value,
+                        primaryKey: const Key('defeat-retry'),
+                        primaryLabel: text.common_retry,
+                        onPrimary: () async {
+                          await _vm.startNewGame(setup: widget.setup);
+                          if (context.mounted && _vm.hasUnsavedTerminalResult) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(text.common_saveFailed)),
+                            );
+                          }
+                        },
+                      )
+                    else if (isVictory)
+                      _OutcomeBanner(
+                        panelKey: const Key('victory-panel'),
+                        title: text.common_victoryTitle,
+                        score: ui.score.value,
+                        primaryKey: const Key('victory-primary'),
+                        primaryLabel: ui.canContinueAfterVictory
+                            ? text.common_continue
+                            : (widget.onNextLevel != null
+                                  ? text.common_nextLevel
+                                  : text.common_retry),
+                        onPrimary: ui.canContinueAfterVictory
+                            ? _vm.onContinuePlaying
+                            : (widget.onNextLevel ??
+                                  () => _vm.startNewGame(setup: widget.setup)),
+                      )
+                    else
+                      ?controls,
+                  ],
+                ),
               ),
             ),
           ),

@@ -1,6 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock/composition/app_providers.dart';
 import 'package:hexablock/main.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'presentation/mothers/view_model_mother.dart';
 
 void main() {
   for (final (language, menuTitle, guideTitle) in const [
@@ -82,4 +85,52 @@ void main() {
     expect(tester.widget<Text>(score).data, isNot(initialScore));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'should_display_updated_lines_best_score_on_home_when_returning_after_defeat',
+    (tester) async {
+      // Arrange
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final module = ViewModelMother.defeatAfterOneTurnLinesModule();
+      final providers = AppProviders(
+        seeds: ViewModelMother.fixedSeeds(),
+        logger: ViewModelMother.silentLogger(),
+        extraModules: [module],
+      );
+      await tester.pumpWidget(MyApp(providers: providers));
+      await tester.pumpAndSettle();
+      final homeBestKey = find.byKey(const Key('lines-best-score'));
+      final initialBestText = tester.widget<Text>(homeBestKey).data;
+
+      await tester.tap(find.byKey(const Key('open-lines')));
+      await tester.pumpAndSettle();
+      final start = find.byKey(const Key('lines-play'));
+      await tester.ensureVisible(start);
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+
+      final slot = find.byKey(const Key('lines-slot-0'));
+      await tester.ensureVisible(slot);
+      await tester.tap(slot);
+      await tester.pumpAndSettle();
+      final center = find.byKey(const Key('lines-cell-0-0'));
+      await tester.ensureVisible(center);
+
+      // Act
+      await tester.tap(center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      final updatedBestText = tester.widget<Text>(homeBestKey).data;
+      expect(updatedBestText, isNot(initialBestText));
+      expect(updatedBestText, contains('40'));
+    },
+  );
 }

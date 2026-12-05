@@ -1,9 +1,47 @@
 part of '../../main.dart';
 
-class _Home extends StatelessWidget {
+class _Home extends StatefulWidget {
   const _Home({required this.providers});
 
   final AppProviders providers;
+
+  @override
+  State<_Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<_Home> {
+  Score _linesBest = const Score();
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshLinesBest();
+  }
+
+  @override
+  void didUpdateWidget(covariant _Home oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.providers != widget.providers) {
+      _refreshLinesBest();
+    }
+  }
+
+  Future<void> _refreshLinesBest() async {
+    final best = await widget.providers.loadBestScore(HexaLinesFactory.gameId);
+    if (!mounted) return;
+    setState(() {
+      _linesBest = best;
+    });
+  }
+
+  Future<void> _openLines() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _Lines(providers: widget.providers),
+      ),
+    );
+    await _refreshLinesBest();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -31,11 +69,7 @@ class _Home extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const Key("open-lines"),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => _Lines(providers: providers),
-              ),
-            ),
+            onTap: _openLines,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -45,14 +79,29 @@ class _Home extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          context.l10n.lines_title,
-                          style: const TextStyle(
-                            fontSize: 32,
-                            color: _paper,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.lines_title,
+                              style: const TextStyle(
+                                fontSize: 32,
+                                color: _paper,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -1,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              context.l10n.common_bestScore(_linesBest.value),
+                              key: const Key('lines-best-score'),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                color: _mint,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const Icon(Icons.arrow_forward, color: _mint),

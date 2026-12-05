@@ -96,6 +96,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_appTitle => 'HexaBlock Suite';
 
   @override
+  String common_bestScore(int score) {
+    return 'Best: $score';
+  }
+
+  @override
   String get common_chooseGame => 'Choose a game';
 
   @override
@@ -115,6 +120,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_retry => 'Retry';
+
+  @override
+  String get common_saveFailed => 'Could not save the match. Try again.';
 
   @override
   String common_score(int score) {

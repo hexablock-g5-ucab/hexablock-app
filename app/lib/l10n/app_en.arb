@@ -26,6 +26,15 @@
   "auth_signInSubtitle": "Keep your best scores on every device.",
   "auth_signInTitle": "Your account",
   "common_appTitle": "HexaBlock Suite",
+  "common_bestScore": "Best: {score}",
+  "@common_bestScore": {
+    "description": "Formatted best score label shown on endless game cards.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "common_chooseGame": "Choose a game",
   "common_comingSoon": "Coming soon",
   "common_continue": "Continue playing",
@@ -33,6 +42,7 @@
   "common_languageLabel": "Language",
   "common_nextLevel": "Next level",
   "common_retry": "Retry",
+  "common_saveFailed": "Could not save the match. Try again.",
   "common_score": "Score: {score}",
   "@common_score": {
     "description": "Formatted score label shown in game and result screens.",
