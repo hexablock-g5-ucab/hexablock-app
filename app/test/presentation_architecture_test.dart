@@ -98,5 +98,68 @@ void main() {
         );
       },
     );
+
+    test(
+      'should_keep_feature_modules_and_screens_free_of_infrastructure_imports',
+      () {
+        // Arrange
+        final featuresDir = Directory('lib/features');
+        final forbidden = RegExp(r'package:hexa_infrastructure/');
+        final featureFiles = featuresDir.existsSync()
+            ? featuresDir
+                  .listSync(recursive: true)
+                  .whereType<File>()
+                  .where((f) => f.path.endsWith('.dart'))
+            : const Iterable<File>.empty();
+
+        // Act
+        final offenders = [
+          for (final file in featureFiles)
+            if (forbidden.hasMatch(file.readAsStringSync())) file.path,
+        ];
+
+        // Assert
+        expect(
+          offenders,
+          isEmpty,
+          reason:
+              'Feature presentation layer must depend on composition injection '
+              'rather than hexa_infrastructure',
+        );
+      },
+    );
+
+    test('should_never_construct_game_engine_or_variant_rules_inside_feature_screens', () {
+      // Arrange
+      final featuresDir = Directory('lib/features');
+      final forbidden = RegExp(
+        r'\b(GameEngine|UndoableGameEngine|HexaLinesRules|HexaSortRules|SeededRandom)\s*\(',
+      );
+      final featureScreens = featuresDir.existsSync()
+          ? featuresDir
+                .listSync(recursive: true)
+                .whereType<File>()
+                .where(
+                  (f) =>
+                      f.path.endsWith('_screen.dart') ||
+                      f.path.endsWith('_view_model.dart'),
+                )
+          : const Iterable<File>.empty();
+
+      // Act
+      final offenders = [
+        for (final file in featureScreens)
+          if (forbidden.hasMatch(file.readAsStringSync())) file.path,
+      ];
+
+      // Assert
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'Feature screens and ViewModels must delegate engine creation '
+            'to use cases and modules',
+      );
+    });
   });
 }

@@ -1,14 +1,12 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 
 import '../../presentation/game/game_ui_models.dart';
 
 /// Stateful input adapter for `hexa-sort`, keeping track of the chosen tray
 /// slot and injected match elapsed clock without leaking state into [UiState].
 final class SortMoveInput implements IMoveInput<PlaceStack> {
-  SortMoveInput({IClock Function()? clockFactory})
-    : _clockFactory = clockFactory ?? StopwatchClock.new {
+  SortMoveInput({required this._clockFactory}) {
     _clock = _clockFactory();
   }
 
