@@ -113,7 +113,7 @@ void main() {
       api.thenSortTwoWasUnlockedThroughEntryPoint();
     });
 
-    // UC-001 / FR-005: Hexa Merge domain rules and types are exported.
+    // UC-001 / FR-005 / FR-011: Hexa Merge domain rules, factory and undo engine are exported.
     test('should_offer_hexa_merge_variant_when_importing_the_package', () {
       // Arrange
       final api = PublicApiTestApi();
