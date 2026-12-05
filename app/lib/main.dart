@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'composition/app_providers.dart';
+import 'composition/persistence_composition.dart';
 import 'l10n/l10n.dart';
 import 'presentation/game/hexa_lines_module.dart';
 import 'presentation/screens/game_screen.dart';
@@ -17,16 +18,33 @@ const _mint = Color(0xffd9f599);
 const _field = Color(0xff123e3d);
 const _orange = Color(0xfff29369);
 
-void main() => runApp(MyApp(providers: AppProviders()));
+void main() {
+  final persistence = PersistenceComposition();
+  runApp(
+    MyApp(
+      providers: AppProviders(
+        progressRepository: persistence.progress,
+        scoreQueue: persistence.scores,
+      ),
+    ),
+  );
+}
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key, this.providers});
 
   final AppProviders? providers;
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final AppProviders _fallbackProviders = AppProviders();
+
+  @override
   Widget build(BuildContext context) {
-    final resolvedProviders = providers ?? AppProviders();
+    final resolvedProviders = widget.providers ?? _fallbackProviders;
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.common_appTitle,
       supportedLocales: appSupportedLocales,

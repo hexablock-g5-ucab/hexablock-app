@@ -255,6 +255,12 @@ abstract class AppLocalizations {
   /// **'HexaBlock Suite'**
   String get common_appTitle;
 
+  /// Formatted best score label shown on endless game cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {score}'**
+  String common_bestScore(int score);
+
   /// No description provided for @common_chooseGame.
   ///
   /// In en, this message translates to:
@@ -296,6 +302,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get common_retry;
+
+  /// No description provided for @common_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the match. Try again.'**
+  String get common_saveFailed;
 
   /// Formatted score label shown in game and result screens.
   ///
