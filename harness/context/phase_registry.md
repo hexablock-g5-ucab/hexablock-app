@@ -30,3 +30,4 @@ type: context
 | P09-b sort playable ui | 2026-12-04 | FR-007, FR-008, FR-014 | JonathC-snc | feat/b-sort-ui | #48 | approved; clean-arch follow-up applied |
 | P08-d leaderboard screen | 2026-12-04 | UC-005 / FR-017 | danielsaco098 | feat/d-leaderboard-screen | #49 · AI-040 | in review; device check done with a scripted gateway, English texts and real API data not checked |
 | P10-b sort levels screen | 2026-12-04 | FR-002, FR-007, FR-012, FR-018 | JonathC-snc | feat/b-sort-levels-screen | #50 | changes addressed (stacked on #48) |
+| P11-b settings screen | 2026-12-05 | FR-013, FR-014 | JonathC-snc | feat/b-settings-screen | Pending | verified locally |
