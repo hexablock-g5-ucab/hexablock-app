@@ -12,7 +12,10 @@ void main() {
   group('Hexa Sort · HexaSortModule & SortCellRenderer', () {
     test('should_expose_sort_catalog_metadata_and_level_parser_when_module_is_inspected', () {
       // Arrange
-      const module = HexaSortModule();
+      final module = HexaSortModule(
+        clockFactory: FakeClock.new,
+        levelParser: const SortLevelParser(),
+      );
 
       // Act
       final parser = module.levelParser;
@@ -24,6 +27,17 @@ void main() {
       expect(module.scoreKey, const Key('sort-score'));
       expect(parser, isA<Some<ILevelParser>>());
       expect((parser as Some<ILevelParser>).value, isA<SortLevelParser>());
+    });
+
+    test('should_expose_none_level_parser_when_no_parser_is_injected', () {
+      // Arrange
+      final module = HexaSortModule(clockFactory: FakeClock.new);
+
+      // Act
+      final parser = module.levelParser;
+
+      // Assert
+      expect(parser, isA<None<ILevelParser>>());
     });
 
     testWidgets(

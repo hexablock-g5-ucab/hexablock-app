@@ -1,6 +1,5 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
@@ -16,12 +15,14 @@ import 'sort_palette.dart';
 /// and [IGameUiModule] (presentation widgets and input mapping).
 final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
   const HexaSortModule({
+    required this._clockFactory,
     this._factory = const HexaSortFactory(),
-    this._clockFactory,
+    this._levelParser,
   });
 
   final HexaSortFactory _factory;
-  final IClock Function()? _clockFactory;
+  final IClock Function() _clockFactory;
+  final ILevelParser? _levelParser;
 
   static const Color _mint = Color(0xffd9f599);
 
@@ -38,8 +39,10 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
   int get defaultBoardRadius => 2;
 
   @override
-  Optional<ILevelParser> get levelParser =>
-      const Some<ILevelParser>(SortLevelParser());
+  Optional<ILevelParser> get levelParser => switch (_levelParser) {
+    final parser? => Some<ILevelParser>(parser),
+    null => const None<ILevelParser>(),
+  };
 
   @override
   Key get scoreKey => const Key('sort-score');
