@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +27,7 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
     required this.cells,
     required this.renderer,
     this.onGesture,
+    this.enableSwipes = false,
     this.cellKeyPrefix,
     this.cellLabel,
     this.emptyColor = const Color(0xff336360),
@@ -34,6 +36,7 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
   final List<CellVM<TCell>> cells;
   final CellRenderer<TCell> renderer;
   final void Function(BoardGesture)? onGesture;
+  final bool enableSwipes;
   final String? cellKeyPrefix;
   final String Function(BuildContext context, HexCoord coord)? cellLabel;
   final Color emptyColor;
@@ -124,19 +127,59 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
               ),
           ],
         );
-        if (emit == null) return board;
-        return GestureDetector(
+        if (emit == null || !enableSwipes) return board;
+        return RawGestureDetector(
           behavior: HitTestBehavior.translucent,
-          onPanEnd: (details) {
-            final direction = directionFor(details.velocity.pixelsPerSecond);
-            if (direction != null) {
-              emit(BoardGesture(kind: GestureKind.swipe, direction: direction));
-            }
+          gestures: <Type, GestureRecognizerFactory>{
+            _EagerSwipePanRecognizer:
+                GestureRecognizerFactoryWithHandlers<_EagerSwipePanRecognizer>(
+                  _EagerSwipePanRecognizer.new,
+                  (_EagerSwipePanRecognizer instance) {
+                    instance.onEnd = (details) {
+                      final direction = directionFor(
+                        details.velocity.pixelsPerSecond,
+                      );
+                      if (direction != null) {
+                        emit(
+                          BoardGesture(
+                            kind: GestureKind.swipe,
+                            direction: direction,
+                          ),
+                        );
+                      }
+                    };
+                  },
+                ),
           },
           child: board,
         );
       },
     );
+  }
+}
+
+/// Pan recognizer that yields to child tap recognizers until pointer movement
+/// exceeds touch slop, then wins over ancestor [Scrollable] axes so vertical
+/// and diagonal board swipes (e.g. Merge NE/NW/SE/SW) are never stolen by page
+/// scrolling on Android.
+final class _EagerSwipePanRecognizer extends PanGestureRecognizer {
+  Offset? _downPosition;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    _downPosition = event.position;
+    super.addAllowedPointer(event);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerMoveEvent) {
+      final start = _downPosition;
+      if (start != null && (event.position - start).distance > kTouchSlop) {
+        resolve(GestureDisposition.accepted);
+      }
+    }
+    super.handleEvent(event);
   }
 }
 

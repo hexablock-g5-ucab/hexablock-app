@@ -116,6 +116,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_languageLabel => 'Language';
 
   @override
+  String get common_leaderboardTitle => 'Leaderboard';
+
+  @override
+  String common_levelsProgress(int count) {
+    return '$count completed';
+  }
+
+  @override
   String get common_nextLevel => 'Next level';
 
   @override

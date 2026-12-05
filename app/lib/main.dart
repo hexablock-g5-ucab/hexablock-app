@@ -1,13 +1,17 @@
 import 'dart:math' as math;
 
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'composition/app_providers.dart';
+import 'composition/auth_composition.dart';
+import 'composition/network_composition.dart';
 import 'composition/persistence_composition.dart';
 import 'l10n/l10n.dart';
 import 'presentation/game/hexa_lines_module.dart';
 import 'presentation/screens/game_screen.dart';
+import 'presentation/screens/sign_in_screen.dart';
 
 part 'presentation/screens/home.dart';
 part 'presentation/screens/lines.dart';
@@ -20,14 +24,24 @@ const _orange = Color(0xfff29369);
 
 void main() {
   final persistence = PersistenceComposition();
-  runApp(
-    MyApp(
-      providers: AppProviders(
-        progressRepository: persistence.progress,
-        scoreQueue: persistence.scores,
-      ),
+  final network = NetworkComposition();
+  late final AppProviders providers;
+  late final auth = AuthComposition.from(
+    network,
+    persistence,
+    games: providers.catalog.all().map((module) => module.id).toList(),
+  );
+  providers = AppProviders(
+    network: network,
+    progressRepository: persistence.progress,
+    scoreQueue: persistence.scores,
+    authScreenBuilder: (context) => SignInScreen(
+      createViewModel: auth.createSignInViewModel,
+      createRegisterViewModel: auth.createRegisterViewModel,
+      onSignedIn: () => Navigator.of(context).pop(),
     ),
   );
+  runApp(MyApp(providers: providers));
 }
 
 class MyApp extends StatefulWidget {

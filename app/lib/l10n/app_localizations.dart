@@ -291,6 +291,18 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get common_languageLabel;
 
+  /// No description provided for @common_leaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get common_leaderboardTitle;
+
+  /// Completed levels summary shown on level-based game cards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} completed'**
+  String common_levelsProgress(int count);
+
   /// No description provided for @common_nextLevel.
   ///
   /// In en, this message translates to:

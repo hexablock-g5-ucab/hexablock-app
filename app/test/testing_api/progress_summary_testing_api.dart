@@ -42,6 +42,17 @@ class ProgressSummaryTestApi {
     return this;
   }
 
+  ProgressSummaryTestApi givenSortModule() {
+    _game = ProgressSummaryMother.sort;
+    _modules.add(_SummaryModule(_game, LevelProgress()));
+    return this;
+  }
+
+  Future<ProgressSummaryTestApi> whenReadingCompletedLevelCount() async {
+    _summary = await _providers().loadCompletedLevelCount(_game);
+    return this;
+  }
+
   void thenTheSummaryIs(int value) => expect(_summary, value);
 }
 

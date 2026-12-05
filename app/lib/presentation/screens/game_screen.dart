@@ -28,6 +28,7 @@ class GameScreen<TMove> extends StatefulWidget {
 
 class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
   late final GameViewModel<TMove> _vm;
+  bool _advancing = false;
 
   static const Color _field = Color(0xff123e3d);
 
@@ -44,6 +45,24 @@ class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
     super.dispose();
   }
 
+  Future<void> _advanceAfterSaving(VoidCallback next) async {
+    if (_advancing) return;
+    _advancing = true;
+    try {
+      await _vm.retrySaveIfNeeded();
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      if (_vm.hasUnsavedTerminalResult) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.common_saveFailed)));
+        return;
+      }
+      next();
+    } finally {
+      _advancing = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _vm,
@@ -52,6 +71,7 @@ class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
       final ui = _vm.state;
       final isDefeat = ui.outcome == GameOutcome.defeat;
       final isVictory = ui.isVictory;
+      final nextLevel = widget.onNextLevel;
       final header = widget.uiModule.buildHeader(context, _vm);
       final controls = (isDefeat || isVictory)
           ? null
@@ -130,13 +150,14 @@ class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
                         primaryKey: const Key('victory-primary'),
                         primaryLabel: ui.canContinueAfterVictory
                             ? text.common_continue
-                            : (widget.onNextLevel != null
+                            : (nextLevel != null
                                   ? text.common_nextLevel
                                   : text.common_retry),
                         onPrimary: ui.canContinueAfterVictory
                             ? _vm.onContinuePlaying
-                            : (widget.onNextLevel ??
-                                  () => _vm.startNewGame(setup: widget.setup)),
+                            : nextLevel != null
+                            ? () => _advanceAfterSaving(nextLevel)
+                            : () => _vm.startNewGame(setup: widget.setup),
                       )
                     else
                       ?controls,

@@ -40,6 +40,16 @@
   "common_continue": "Continue playing",
   "common_defeatTitle": "Game Over",
   "common_languageLabel": "Language",
+  "common_leaderboardTitle": "Leaderboard",
+  "common_levelsProgress": "{count} completed",
+  "@common_levelsProgress": {
+    "description": "Completed levels summary shown on level-based game cards.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "common_nextLevel": "Next level",
   "common_retry": "Retry",
   "common_saveFailed": "Could not save the match. Try again.",

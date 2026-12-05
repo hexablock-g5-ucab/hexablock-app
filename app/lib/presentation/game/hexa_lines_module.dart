@@ -70,7 +70,9 @@ final class LinesMoveInput implements IMoveInput<PlacePiece> {
 
 /// Adapter connecting `hexa-lines` to both [GameModule] (application catalog)
 /// and [IGameUiModule] (presentation widgets and input mapping).
-final class HexaLinesModule implements GameModule, IGameUiModule<PlacePiece> {
+final class HexaLinesModule
+    with TypedGameUiScreenMixin<PlacePiece>
+    implements GameModule, IGameUiModule<PlacePiece> {
   const HexaLinesModule({this._factory = const HexaLinesFactory()});
 
   final HexaLinesFactory _factory;
