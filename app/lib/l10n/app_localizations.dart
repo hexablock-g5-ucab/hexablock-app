@@ -285,11 +285,29 @@ abstract class AppLocalizations {
   /// **'Game Over'**
   String get common_defeatTitle;
 
+  /// No description provided for @common_languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get common_languageEnglish;
+
   /// No description provided for @common_languageLabel.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get common_languageLabel;
+
+  /// No description provided for @common_languageSpanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get common_languageSpanish;
+
+  /// No description provided for @common_languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get common_languageSystem;
 
   /// No description provided for @common_leaderboardTitle.
   ///
@@ -332,6 +350,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get common_settingsTitle;
+
+  /// No description provided for @common_soundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute audio'**
+  String get common_soundLabel;
+
+  /// No description provided for @common_soundMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects and music are muted.'**
+  String get common_soundMuted;
+
+  /// No description provided for @common_soundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects and music are active.'**
+  String get common_soundOn;
 
   /// No description provided for @common_undo.
   ///
