@@ -17,7 +17,7 @@ See also: [Requirements Catalog](specs/requirements.md) · [Extensibility Guide]
   - Every `GameState<TCell>` is immutable and carries both `board` (`HexBoard<TCell>`) and `random` (`IRandom` with reproducible seed + cursor).
   - Rejected moves (`MoveRejected`) leave board, score, history, and `IRandom` state completely unchanged.
   - Wall-clock time never enters `hexa_engine`; timing enters explicitly as move data (e.g., `PlaceStack.at`) from an injected `IClock` in the application layer so domain tests stay deterministic.
-  - Undo/redo capabilities are segregated (`IUndoable`, `IRedoable`); only Merge's engine (`UndoableGameEngine`, `capacity: 1`) implements `IUndoable` (with Merge-specific usage limits enforced outside `hexa_engine/core` and outside `MergeState` snapshots).
+  - Undo/redo capabilities are segregated (`IUndoable`, `IRedoable`); only Merge's engine (`UndoableGameEngine`, `capacity: 1`) implements `IUndoable`.
 
 ---
 
@@ -87,9 +87,9 @@ Model reference: [Class Model — Merge](diagrams/README.md#design-contracts) ·
   - Reaching the target tile (`2048`) sets `MergeState.targetReached = true` and emits `TargetReached` (`GoalReached`) **once**, while `HexaMergeRules.evaluate(state)` keeps returning `GameOutcome.ongoing` (unless no valid moves remain, in which case `GameOutcome.defeat` applies).
   - `GameSession` handles `GoalReached` in `ResolvingState` by entering `VictoryState`, allowing the player to finish or call `VictoryState.onContinue()` to keep playing endlessly for a higher record (`HighScoreProgress`). *(Note: `UC-001` draft line 24's `outcome victory` is superseded by this v6.3 `GoalReached` + `ongoing` design.)*
 - **Scoring (`MergeSumScoring`):** Sum of the values produced by each merge in the turn. **No streak** multiplier.
-- **Undo (`UndoableGameEngine` + variant limits):**
+- **Undo (`UndoableGameEngine`):**
   - Core `UndoableGameEngine` enforces **1-move undo** (`capacity: 1`, cannot chain two consecutive undos).
-  - Merge allows a maximum of **3 undos per game**, unlocked once **5 accepted moves** have occurred (`acceptedMoves >= 5`). `undosUsed` is tracked outside `MergeState` so `undo()` never restores spent undo charges; if undoing the 5th move drops `acceptedMoves` to 4, one more accepted move is required before the next undo unlocks.
+  - Undo is available whenever there is history (no per-game undo limit and no minimum-moves unlock).
   - Undoing deducts the points earned on that move and restores the exact previous snapshot including `IRandom` (`seed` + `cursor`), so replaying the same slide reproduces the exact same spawned tile and coordinate.
 - **Defeat:** The board is full and none of the 6 directions produces a valid move or merge.
 

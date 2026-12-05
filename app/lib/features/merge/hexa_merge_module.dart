@@ -90,10 +90,11 @@ final class HexaMergeModule
 
   @override
   GameSession<MergeTile, Slide, MergeState> createSession(GameSetup setup) {
-    final engine = MergeUndoEngine(
+    final engine = UndoableGameEngine<MergeTile, Slide, MergeState>(
       rules: _factory.createRules(setup),
       scoring: _factory.createScoring(setup),
       initialState: _factory.createInitialState(setup),
+      historyCapacity: 1,
     );
     return GameSession<MergeTile, Slide, MergeState>(engine);
   }
@@ -132,11 +133,6 @@ final class HexaMergeModule
             Chip(
               key: const Key('merge-target-reached'),
               label: Text(text.merge_targetReached(gameState.target)),
-            ),
-          if (vm.state.canUndo)
-            Chip(
-              key: const Key('merge-undo-ready'),
-              label: Text(text.merge_undoReady),
             ),
         ],
       ),

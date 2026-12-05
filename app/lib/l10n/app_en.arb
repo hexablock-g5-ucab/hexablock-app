@@ -166,7 +166,6 @@
   },
   "merge_title": "Hexa Merge",
   "merge_undoAction": "Undo",
-  "merge_undoReady": "Undo ready",
   "sort_cell": "Cell {q}, {r}",
   "@sort_cell": {
     "placeholders": {

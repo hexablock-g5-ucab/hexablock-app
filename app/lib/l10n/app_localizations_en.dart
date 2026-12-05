@@ -301,9 +301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get merge_undoAction => 'Undo';
 
   @override
-  String get merge_undoReady => 'Undo ready';
-
-  @override
   String sort_cell(int q, int r) {
     return 'Cell $q, $r';
   }

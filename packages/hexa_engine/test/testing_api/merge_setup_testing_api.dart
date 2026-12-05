@@ -3,24 +3,27 @@ import 'package:test/test.dart';
 
 import '../mothers/merge_mother.dart';
 
-/// Deterministic DSL for testing [HexaMergeFactory] and [MergeUndoEngine].
+/// Deterministic DSL for testing [HexaMergeFactory] and its wiring with
+/// [UndoableGameEngine].
 final class MergeSetupTestApi {
   final HexaMergeFactory _factory = const HexaMergeFactory();
 
   late GameSetup _setup;
   late MergeState _initialState;
   late MergeState _secondInitialState;
-  late MergeUndoEngine _engine;
+  late UndoableGameEngine<MergeTile, Slide, MergeState> _engine;
   late BoardShape _shape;
   late IPieceSource<MergeTile> _pieceSource;
   late IGameRules<MergeTile, Slide, MergeState> _rules;
   late IScoringPolicy<MergeState> _scoring;
   late IProgressModel _progressModel;
 
-  late MergeState _snapshotBoardBeforeFifth;
-  late Score _snapshotScoreBeforeFifth;
+  late MergeState _snapshotBeforeUndo;
+  late Score _snapshotScoreBeforeUndo;
   late MergeState _replayedState;
   late Score _replayedScore;
+  late HexDirection _lastAcceptedDirection;
+  late TurnResult<MergeState> _lastPlayResult;
   late bool _lastUndoResult;
 
   Object? _capturedError;
@@ -34,26 +37,21 @@ final class MergeSetupTestApi {
     return this;
   }
 
-  MergeSetupTestApi givenEngineWith({
-    MergeState? initialState,
-    int maxUndos = MergeUndoEngine.defaultMaxUndos,
-    int minMovesForUndo = MergeUndoEngine.defaultMinMovesForUndo,
-  }) {
+  MergeSetupTestApi givenEngineWith({MergeState? initialState}) {
     final setup = GameSetup(
       seed: MergeMother.fixedSeed,
       boardRadius: MergeMother.defaultRadius,
     );
-    _engine = MergeUndoEngine(
+    _engine = UndoableGameEngine<MergeTile, Slide, MergeState>(
       rules: _factory.createRules(setup),
       scoring: _factory.createScoring(setup),
       initialState: initialState ?? _factory.createInitialState(setup),
-      maxUndos: maxUndos,
-      minMovesForUndo: minMovesForUndo,
+      historyCapacity: 1,
     );
     return this;
   }
 
-  MergeSetupTestApi givenAcceptedMovesPlayed(int count) {
+  MergeSetupTestApi givenAcceptedMovePlayed() {
     const cycle = [
       HexDirection.east,
       HexDirection.west,
@@ -62,51 +60,23 @@ final class MergeSetupTestApi {
       HexDirection.northWest,
       HexDirection.southEast,
     ];
-    for (var step = 0; step < count; step++) {
-      final beforeTurn = _engine.acceptedMoves;
-      if (step == 4) {
-        _snapshotBoardBeforeFifth = _engine.state;
-        _snapshotScoreBeforeFifth = _engine.score;
-      }
-      for (var offset = 0; offset < cycle.length; offset++) {
-        final dir = cycle[(step + offset) % cycle.length];
-        _engine.play(Slide(dir));
-        if (_engine.acceptedMoves > beforeTurn) {
-          if (step == 4) {
-            _replayedState = _engine.state;
-            _replayedScore = _engine.score;
-          }
-          break;
-        }
+    _snapshotBeforeUndo = _engine.state;
+    _snapshotScoreBeforeUndo = _engine.score;
+    for (final dir in cycle) {
+      final result = _engine.play(Slide(dir));
+      if (result.events.whereType<MoveRejected>().isEmpty) {
+        _lastAcceptedDirection = dir;
+        _replayedState = _engine.state;
+        _replayedScore = _engine.score;
+        return this;
       }
     }
-    return this;
+    fail('Expected an accepted slide direction.');
   }
 
-  MergeSetupTestApi givenUndoneOnceAfterAcceptedMove() {
-    _playOneAcceptedMove();
+  MergeSetupTestApi givenUndoneLastMove() {
     _lastUndoResult = _engine.undo();
-    return this;
-  }
-
-  MergeSetupTestApi givenUndoneAfterFiveMoves() {
-    expect(_engine.undo(), isTrue);
-    return this;
-  }
-
-  MergeSetupTestApi givenNoOpEastSlideAttempted() {
-    _engine.play(const Slide(HexDirection.east));
-    return this;
-  }
-
-  MergeSetupTestApi givenThreeUndosConsumedAndMovePlayed() {
-    givenAcceptedMovesPlayed(5);
-    expect(_engine.undo(), isTrue);
-    _playOneAcceptedMove();
-    expect(_engine.undo(), isTrue);
-    _playOneAcceptedMove();
-    expect(_engine.undo(), isTrue);
-    _playOneAcceptedMove();
+    expect(_lastUndoResult, isTrue);
     return this;
   }
 
@@ -153,65 +123,13 @@ final class MergeSetupTestApi {
     return this;
   }
 
-  MergeSetupTestApi whenAttemptingEngineConstruction({
-    int maxUndos = MergeUndoEngine.defaultMaxUndos,
-    int minMovesForUndo = MergeUndoEngine.defaultMinMovesForUndo,
-  }) {
-    _capturedError = null;
-    try {
-      givenEngineWith(maxUndos: maxUndos, minMovesForUndo: minMovesForUndo);
-    } catch (error) {
-      _capturedError = error;
-    }
-    return this;
-  }
-
   MergeSetupTestApi whenAttemptingUndo() {
     _lastUndoResult = _engine.undo();
     return this;
   }
 
-  MergeSetupTestApi whenPlayingOneAcceptedMove() {
-    _playOneAcceptedMove();
-    return this;
-  }
-
-  MergeSetupTestApi whenReplayingSameFifthMoveAfterUndo() {
-    const cycle = [
-      HexDirection.east,
-      HexDirection.west,
-      HexDirection.northEast,
-      HexDirection.southWest,
-      HexDirection.northWest,
-      HexDirection.southEast,
-    ];
-    HexDirection? fifthDirection;
-    final probe = MergeUndoEngine(
-      rules: _factory.createRules(
-        GameSetup(
-          seed: MergeMother.fixedSeed,
-          boardRadius: MergeMother.defaultRadius,
-        ),
-      ),
-      scoring: const MergeSumScoring(),
-      initialState: MergeState(
-        board: _snapshotBoardBeforeFifth.board,
-        random: _snapshotBoardBeforeFifth.random.copy(),
-        target: _snapshotBoardBeforeFifth.target,
-        targetReached: _snapshotBoardBeforeFifth.targetReached,
-      ),
-      initialScore: _snapshotScoreBeforeFifth,
-      minMovesForUndo: 0,
-    );
-    for (var offset = 0; offset < cycle.length; offset++) {
-      final dir = cycle[(4 + offset) % cycle.length];
-      probe.play(Slide(dir));
-      if (probe.acceptedMoves > 0) {
-        fifthDirection = dir;
-        break;
-      }
-    }
-    _engine.play(Slide(fifthDirection!));
+  MergeSetupTestApi whenReplayingUndoneSlide() {
+    _lastPlayResult = _engine.play(Slide(_lastAcceptedDirection));
     return this;
   }
 
@@ -237,69 +155,24 @@ final class MergeSetupTestApi {
     }
   }
 
-  void thenUndoIsLocked({int expectedUsed = 0, int? expectedTurn}) {
-    expect(_engine.canUndo, isFalse);
-    expect(_lastUndoResult, isFalse);
-    expect(_engine.undosUsed, expectedUsed);
-    if (expectedTurn != null) {
-      expect(_engine.acceptedMoves, expectedTurn);
-    }
-  }
-
-  void thenUndoIsUnlocked({required int expectedRemaining}) {
-    expect(_engine.canUndo, isTrue);
-    expect(_engine.undosRemaining, expectedRemaining);
-  }
-
-  void thenFifthMoveWasRestored() {
+  void thenMoveWasRestoredAndSecondUndoLocked() {
     expect(_lastUndoResult, isTrue);
-    expect(_engine.acceptedMoves, 4);
-    expect(_engine.undosUsed, 1);
-    expect(_engine.undosRemaining, 2);
-    expect(_engine.state.board, _snapshotBoardBeforeFifth.board);
-    expect(_engine.score, _snapshotScoreBeforeFifth);
-  }
-
-  void thenUndoRemainsLockedAtTurnFour() {
-    expect(_lastUndoResult, isFalse);
-    expect(_engine.acceptedMoves, 4);
-    expect(_engine.undosUsed, 1);
+    expect(_engine.state.board, _snapshotBeforeUndo.board);
+    expect(_engine.score, _snapshotScoreBeforeUndo);
     expect(_engine.canUndo, isFalse);
+    expect(_engine.undo(), isFalse);
   }
 
   void thenReplayedMoveMatchesOriginalOutcome() {
-    expect(_engine.acceptedMoves, 5);
+    expect(_lastPlayResult.events.whereType<MoveRejected>(), isEmpty);
+    expect(_engine.canUndo, isTrue);
     expect(_engine.state.board, _replayedState.board);
     expect(_engine.score, _replayedScore);
-  }
-
-  void thenUndoExhausted({required int expectedUsed}) {
-    expect(_engine.undosUsed, expectedUsed);
-    expect(_engine.undosRemaining, 0);
-    expect(_engine.canUndo, isFalse);
-    expect(_lastUndoResult, isFalse);
   }
 
   void thenUndoDisabledOnDefeat() {
     expect(_engine.outcome, GameOutcome.defeat);
     expect(_engine.canUndo, isFalse);
     expect(_lastUndoResult, isFalse);
-  }
-
-  void _playOneAcceptedMove() {
-    const cycle = [
-      HexDirection.east,
-      HexDirection.west,
-      HexDirection.northEast,
-      HexDirection.southWest,
-      HexDirection.northWest,
-      HexDirection.southEast,
-    ];
-    final beforeTurn = _engine.acceptedMoves;
-    for (final dir in cycle) {
-      _engine.play(Slide(dir));
-      if (_engine.acceptedMoves > beforeTurn) return;
-    }
-    fail('Expected at least one valid move on the board.');
   }
 }

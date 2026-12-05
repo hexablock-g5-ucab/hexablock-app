@@ -101,29 +101,27 @@ void main() {
       },
     );
 
+    testWidgets('should_show_undo_button_when_first_move_is_accepted', (
+      tester,
+    ) async {
+      // Arrange
+      final api = await HexaMergeModuleTestingApi(tester)
+          .givenStartedGame(setup: MergeUiMother.standardSetup());
+
+      // Act
+      await api.whenPlayingOneMoreAcceptedSlide();
+
+      // Assert
+      api.thenUndoButtonVisible();
+    });
+
     testWidgets(
-      'should_show_undo_button_and_ready_chip_when_fifth_move_completes',
+      'should_restore_previous_board_and_score_when_undo_is_tapped_after_an_accepted_move',
       (tester) async {
         // Arrange
         final api = await HexaMergeModuleTestingApi(tester)
             .givenStartedGame(setup: MergeUiMother.standardSetup());
-        await api.givenAcceptedDirectionTapsPlayed(4);
-
-        // Act
-        await api.whenPlayingOneMoreAcceptedSlide();
-
-        // Assert
-        api.thenUndoControlsVisible();
-      },
-    );
-
-    testWidgets(
-      'should_restore_previous_board_and_score_when_undo_is_tapped_after_fifth_move',
-      (tester) async {
-        // Arrange
-        final api = await HexaMergeModuleTestingApi(tester)
-            .givenStartedGame(setup: MergeUiMother.standardSetup());
-        await api.givenAcceptedDirectionTapsPlayed(5);
+        await api.givenAcceptedDirectionTapsPlayed(1);
 
         // Act
         await api.whenTappingUndoButton();
@@ -132,21 +130,6 @@ void main() {
         api.thenUndoRestoredBoardAndScore();
       },
     );
-
-    testWidgets('should_hide_undo_permanently_after_three_undos_are_consumed', (
-      tester,
-    ) async {
-      // Arrange
-      final api = await HexaMergeModuleTestingApi(tester)
-          .givenStartedGame(setup: MergeUiMother.standardSetup());
-      await api.givenThreeUndosConsumedInUi();
-
-      // Act
-      await api.whenPlayingOneMoreAcceptedSlide();
-
-      // Assert
-      api.thenUndoControlsPermanentlyHidden();
-    });
 
     testWidgets(
       'should_show_victory_banner_and_lock_board_when_target_is_reached',
