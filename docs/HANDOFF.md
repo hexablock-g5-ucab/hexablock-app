@@ -104,3 +104,15 @@ To complete FR-004 and FR-012, wire `SaveProgressUseCase` with `HighScoreProgres
 AI usage: [AI-035](ai-log/AI-035.md).
 
 `GameViewModel` now records accepted moves and `IClock` elapsed duration and dispatches `GameResult` once per terminal match through `GameServiceFacade.finish` → `LoggingUseCase('SaveProgressUseCase', SaveProgressUseCase(...))` wired in `AppProviders`. Failed queue submissions can be retried idempotently via `retrySaveIfNeeded()` without duplicating saved progress, and `startNewGame()` resets terminal tracking for `Retry`. `Home` reads `AppProviders.loadBestScore(HexaLinesFactory.gameId)` and displays localized `common_bestScore` (`lines-best-score`), refreshing on return from gameplay. `AppProviders` accepts `progressRepository:` and `scoreQueue:` (defaulting to `InMemoryProgressRepository` and `InMemoryScoreQueue` until Daniel's `DriftProgressRepository` and `DriftScoreQueue` land).
+
+## Role C · suite catalog selector, shared outcomes & full `AppProviders` composition · 2026-12-03
+
+AI usage: [AI-036](ai-log/AI-036.md).
+
+`AppProviders` now wires the gameplay, levels and leaderboard `UseCase`s through `LoggingUseCase` (`StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `SaveProgress`, `LoadLevels`, `SyncLeaderboard`, `GetLeaderboard`), shares one `AudioManager` instance (`setMuted` / `isMuted` + per-module `registerSounds`), preserves reified `TMove` via `VariantRegistration<TMove>` / `TypedGameUiScreenMixin<TMove>`, and exposes route slots (`levelSelectScreenBuilder`, `settingsScreenBuilder`, `authScreenBuilder`, `leaderboardScreenBuilder`) for Role B and Role D screens. `Home` renders registered variants straight from `GameCatalog` with localized `common_bestScore` / `common_levelsProgress` summaries, and swipe-enabled boards claim pan gestures past `kTouchSlop` to handle vertical and diagonal Merge gestures inside the scroll view. Sort requires a registered level selector before its card can be opened. Advancing from a terminal victory waits for the save result.
+
+## Role C / D · Drift composition for Lines
+
+The app entry point supplies both local ports from one Drift database ([PR #41](https://github.com/hexablock-g5-ucab/hexablock-app/pull/41)). Completed levels live in the game progress JSON. Record and queue writes remain separate; transactional rollback when enqueue fails is a follow-up. Pending device check: finish Lines in airplane mode, force-stop, reopen, confirm the Home record, and inspect the corresponding queued score.
+
+Auth routes will use AuthComposition after #45, sharing the startup NetworkComposition and persistence.

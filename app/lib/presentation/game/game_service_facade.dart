@@ -4,12 +4,17 @@ import 'package:hexa_engine/hexa_engine.dart';
 /// Event-driven audio coordinator with variant sound mapping and mute support.
 class AudioManager {
   AudioManager({Map<Type, String> sounds = const <Type, String>{}})
-    : _sounds = Map<Type, String>.unmodifiable(sounds);
+    : _sounds = <Type, String>{...sounds};
 
   final Map<Type, String> _sounds;
   bool _muted = false;
 
   bool get isMuted => _muted;
+
+  /// Registers or updates variant event sound mappings without losing [isMuted].
+  void registerSounds(Map<Type, String> sounds) {
+    _sounds.addAll(sounds);
+  }
 
   String? assetFor(GameEvent event) => _sounds[event.runtimeType];
 

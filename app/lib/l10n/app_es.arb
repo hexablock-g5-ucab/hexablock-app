@@ -32,6 +32,8 @@
   "common_continue": "Seguir jugando",
   "common_defeatTitle": "Fin de la partida",
   "common_languageLabel": "Idioma",
+  "common_leaderboardTitle": "Clasificación",
+  "common_levelsProgress": "{count} completados",
   "common_nextLevel": "Siguiente nivel",
   "common_retry": "Reintentar",
   "common_saveFailed": "No se pudo guardar la partida. Inténtalo de nuevo.",

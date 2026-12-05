@@ -98,3 +98,27 @@ final class InMemoryScoreQueue implements IScoreQueue {
     return const Success(Unit.value);
   }
 }
+
+/// Default [ILevelSource] returning `Failure(FailureKind.unavailable)` until a
+/// bundled or remote level adapter is supplied to the composition root.
+final class UnavailableLevelSource implements ILevelSource {
+  const UnavailableLevelSource();
+
+  @override
+  Future<Result<List<GameSetup>, AppFailure>> levels(GameId game) async =>
+      const Failure(AppFailure(FailureKind.unavailable));
+}
+
+/// Default [ILeaderboardGateway] returning `Failure(FailureKind.unavailable)`
+/// until the remote leaderboard adapter is supplied to the composition root.
+final class UnavailableLeaderboardGateway implements ILeaderboardGateway {
+  const UnavailableLeaderboardGateway();
+
+  @override
+  Future<Result<Unit, AppFailure>> submit(ScoreEntry s) async =>
+      const Failure(AppFailure(FailureKind.unavailable));
+
+  @override
+  Future<Result<Leaderboard, AppFailure>> top(LeaderboardQuery q) async =>
+      const Failure(AppFailure(FailureKind.unavailable));
+}

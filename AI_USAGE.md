@@ -16,7 +16,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 | GitHub Copilot SDK (model undisclosed) | Original core prototype, AI-006 |
 | Gemini (model not shown by the interface) | Review of the v6.1–v6.3 class model (AI-004) |
 | Antigravity (Gemini 4 Neon, High) | Role B localization base (AI-015), rules specification (AI-017), Sort level catalog (AI-018), core slide/merge, TileColor and level builder (AI-023) and LevelProgress (AI-024) |
-| Antigravity (Gemini 4 Carbon, Low) | Role C variant factory, session State machine, gameplay use cases, layered Lines presentation (AI-027), progress/levels/leaderboard ports & use cases (AI-028), account/sync/leaderboard use cases (AI-029), and Lines finish/local best-score wiring (AI-035) |
+| Antigravity (Gemini 4 Carbon, Low) | Role C variant factory, session State machine, gameplay use cases, layered Lines presentation (AI-027), progress/levels/leaderboard ports & use cases (AI-028), account/sync/leaderboard use cases (AI-029), Lines finish/local best-score wiring (AI-035), and suite catalog/outcomes/composition wiring (AI-036) |
 
 Record additional tools when they are actually used. If the interface does not identify the exact model, record that fact.
 
@@ -58,6 +58,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-033](docs/ai-log/AI-033.md) | 2026-12-03 | Role D / UC-003, FR-016, FR-017, FR-018 | Claude Opus 5.5 | `DioApiGateway` leaderboard endpoints, `RemoteLevelSource` and level completions sent in the API `levels` field (fixes completions lost across devices and the fresh-install Sort save), test-first | hexa_infrastructure, app, [PR #42](https://github.com/hexablock-g5-ucab/hexablock-app/pull/42) | ~100% of new product code (~390 lines) |
 | [AI-034](docs/ai-log/AI-034.md) | 2026-12-03 | Role D / UC-003, FR-015 | Claude Opus 5.5 | Sign-in and registration screens with `SignInViewModel`, `RegisterViewModel`, `AuthInputRules` and `AuthComposition`, progress sync after sign-in, test-first | app, [PR #45](https://github.com/hexablock-g5-ucab/hexablock-app/pull/45) | ~100% of new product code (~901 lines) |
 | [AI-035](docs/ai-log/AI-035.md) | 2026-12-03 | Role C / UC-002, UC-004, FR-004, FR-009, FR-012, FR-017 | Antigravity (Gemini 4 Carbon, Low) | Wire terminal match `GameResult` to `SaveProgressUseCase` (`LoggingUseCase`) with single-save + queue-retry guards and display Lines best score on Home | hexa_infrastructure, app, [PR #43](https://github.com/hexablock-g5-ucab/hexablock-app/pull/43) | ~100% of changed product code (~195 lines) |
+| [AI-036](docs/ai-log/AI-036.md) | 2026-12-03 | Role C / UC-001–005, FR-001–003, FR-009, FR-013–017 | Antigravity (Gemini 4 Carbon, Low) | Catalog-driven `HomeScreen`, route slots (levels, Settings, Auth, Leaderboard), gameplay and suite use-case logging + shared `AudioManager` in `AppProviders`, and diagonal/vertical board swipe priority in `GameScreen` | hexa_infrastructure, app, [PR #44](https://github.com/hexablock-g5-ucab/hexablock-app/pull/44) | ~100% of changed product code (~290 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 

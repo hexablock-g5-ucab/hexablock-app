@@ -43,6 +43,8 @@ class GameViewModel<TMove> extends ChangeNotifier {
   SessionState<Object, dynamic, GameState<Object>>? get sessionState =>
       _session?.state;
 
+  Optional<LevelId> get currentLevelId => _currentLevelId;
+
   bool get isReady => _session != null;
 
   bool get hasUnsavedTerminalResult => _terminalResult != null && !_finishSaved;

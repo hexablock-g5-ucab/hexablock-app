@@ -23,3 +23,4 @@ type: context
 | P07-d leaderboard & levels gateway | 2026-12-03 | UC-003 / FR-016, FR-017, FR-018 | danielsaco098 | feat/d-leaderboard-levels-gateway | #42 | in review |
 | P07-d auth screens (continuation) | 2026-12-03 | UC-003 / FR-015 | danielsaco098 | feat/d-auth-screens | #45 | in review; device check done, English texts not checked |
 | Lines finish & local best score (C5.1) | 2026-12-03 | UC-002, UC-004 / FR-004, FR-009, FR-012, FR-017 | Sebastián | feat/c-lines-finish-and-local-progress | #43 · AI-035 | in review |
+| Suite catalog, outcomes & composition (C5.2) | 2026-12-03 | UC-001ÔÇô005 / FR-001ÔÇô003, FR-009, FR-013ÔÇô017 | Sebasti├ín | feat/c-suite-navigation-and-outcomes | #44 · AI-036 | in review against develop |

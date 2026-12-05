@@ -1,6 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../screens/game_screen.dart';
 import 'game_ui_models.dart';
 import 'game_view_model.dart';
 
@@ -22,4 +23,22 @@ abstract interface class IGameUiModule<TMove> {
   Widget? buildControls(BuildContext context, GameViewModel<TMove> vm);
 
   Map<Type, String> get sounds;
+}
+
+/// Mixin supplying default typed [GameScreen] construction for any
+/// [IGameUiModule] implementation so heterogeneous catalog lookup preserves the
+/// reified `TMove` parameter.
+abstract mixin class TypedGameUiScreenMixin<TMove>
+    implements IGameUiModule<TMove> {
+  Widget buildScreenWith({
+    required GameViewModel<M> Function<M>(IGameUiModule<M> module)
+    createViewModel,
+    GameSetup? setup,
+    VoidCallback? onNextLevel,
+  }) => GameScreen<TMove>(
+    uiModule: this,
+    createViewModel: () => createViewModel<TMove>(this),
+    setup: setup,
+    onNextLevel: onNextLevel,
+  );
 }
