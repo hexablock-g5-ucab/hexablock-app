@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_infrastructure/hexa_infrastructure.dart';
-import 'package:hexablock/features/levels/flutter_level_asset_loader.dart';
 import 'package:hexablock/features/levels/sort_levels_screen.dart';
 import 'package:hexablock/features/levels/sort_levels_view_model.dart';
 import 'package:hexablock/features/sort/hexa_sort_module.dart';
 import 'package:hexablock/l10n/l10n.dart';
+import 'package:hexablock/platform/flutter_level_asset_loader.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../mothers/sort_levels_mother.dart';
@@ -39,7 +39,13 @@ final class FlutterLevelAssetLoaderTestingApi {
   Future<FlutterLevelAssetLoaderTestingApi> whenLoadingThroughAssetSource(
     GameId game,
   ) async {
-    final catalog = GameCatalog()..register(const HexaSortModule());
+    final catalog = GameCatalog()
+      ..register(
+        HexaSortModule(
+          clockFactory: StopwatchClock.new,
+          levelParser: const SortLevelParser(),
+        ),
+      );
     final source = AssetLevelSource(catalog: catalog, loader: _loader);
     _sourceResult = await source.levels(game);
     return this;
