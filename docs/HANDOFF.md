@@ -131,3 +131,7 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Hexa Sort playable UI · 2026-12-04
 
 `app/lib/features/sort/` delivers `SortPalette`, `SortCellRenderer`, `SortMoveInput` (tap-to-place + injected `IClock Function()`), and `HexaSortModule` (`GameModule` + `IGameUiModule<PlaceStack>`) with 13 alphabetical `sort_*` l10n keys. Following Clean Architecture review feedback, `SortMoveInput` and `HexaSortModule` take `clockFactory` and optional `levelParser` from the composition root without importing `hexa_infrastructure`, enforced across `lib/features/` by `app/test/presentation_architecture_test.dart`. Next for Role B: `FlutterLevelAssetLoader`, `SortLevelsViewModel`, `SortLevelsScreen`, and composition wiring.
+
+## Role B · Sort level selection & bundled assets · 2026-12-04
+
+`app/assets/levels/sort/sort-001.json`..`sort-010.json` are declared in `app/pubspec.yaml` (verified byte-identical to `assets/levels/sort/`). `FlutterLevelAssetLoader` lives under `app/lib/platform/flutter_level_asset_loader.dart` (`ILevelAssetLoader`), keeping `app/lib/features/levels/` (`SortLevelsViewModel`, `SortLevelsScreen`) free of `hexa_infrastructure` imports (`presentation_architecture_test.dart`). Next for Role B: wire `FallbackLevelSource(primary: RemoteLevelSource, fallback: AssetLevelSource)`, `HexaSortModule`, and `SortLevelsScreen` into `AppProviders` (`levelSelectScreenBuilder`) once `#44` merges, followed by Hexa Merge UI and Settings.

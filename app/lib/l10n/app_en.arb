@@ -124,6 +124,7 @@
   "sort_colorRed": "Red",
   "sort_colorYellow": "Yellow",
   "sort_invalidPlacement": "That cell is already occupied. Choose an empty cell.",
+  "sort_levelCompleted": "Completed",
   "sort_levelLabel": "Level {number}",
   "@sort_levelLabel": {
     "description": "Label identifying a Hexa Sort level by its order number.",
@@ -133,6 +134,16 @@
       }
     }
   },
+  "sort_levelLocked": "Locked",
+  "sort_levelsLoadError": "Could not load levels.",
+  "sort_levelsProgress": "{completed} of {total} completed",
+  "@sort_levelsProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "sort_levelsTitle": "Hexa Sort Levels",
   "sort_nextLevel": "Next level",
   "sort_placeHint": "Choose a stack, then tap an empty cell.",
   "sort_scoreGoal": "Goal: {current}/{target} pts",
