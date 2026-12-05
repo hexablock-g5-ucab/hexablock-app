@@ -31,4 +31,4 @@ type: context
 | P08-d leaderboard screen | 2026-12-04 | UC-005 / FR-017 | danielsaco098 | feat/d-leaderboard-screen | #49 · AI-040 | in review; device check done with a scripted gateway, English texts and real API data not checked |
 | P10-b sort levels screen | 2026-12-04 | FR-002, FR-007, FR-012, FR-018 | JonathC-snc | feat/b-sort-levels-screen | #50 | changes addressed (stacked on #48) |
 | P11-b settings screen | 2026-12-05 | FR-013, FR-014 | JonathC-snc | feat/b-settings-screen | #51 | in review |
-| P10-b merge playable ui | 2026-12-05 | UC-001, FR-005, FR-006, FR-011, FR-014 | JonathC-snc | feat/b-merge-ui | AI-043 (PR pending) | local green (14/14 mutations killed) |
+| P12-b merge playable ui | 2026-12-05 | UC-001, FR-005, FR-006, FR-011, FR-014 | JonathC-snc | feat/b-merge-ui | #52 · AI-043 | in review (14/14 mutations killed) |
