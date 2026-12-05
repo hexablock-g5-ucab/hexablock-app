@@ -125,8 +125,48 @@
       "number": {"type": "int"}
     }
   },
+  "merge_bestTile": "Best tile: {value}",
+  "@merge_bestTile": {
+    "placeholders": {
+      "value": {"type": "int"}
+    }
+  },
+  "merge_cell": "Cell {q}, {r}",
+  "@merge_cell": {
+    "placeholders": {
+      "q": {"type": "int"},
+      "r": {"type": "int"}
+    }
+  },
+  "merge_dirEast": "Slide east",
+  "merge_dirNorthEast": "Slide north-east",
+  "merge_dirNorthWest": "Slide north-west",
+  "merge_dirSouthEast": "Slide south-east",
+  "merge_dirSouthWest": "Slide south-west",
+  "merge_dirWest": "Slide west",
+  "merge_invalidSlide": "No tiles can move in that direction.",
+  "merge_mergedPoints": "+{points} pts",
+  "@merge_mergedPoints": {
+    "placeholders": {
+      "points": {"type": "int"}
+    }
+  },
+  "merge_swipeHint": "Swipe in 6 directions or tap an arrow to merge tiles.",
+  "merge_targetLabel": "Target: {value}",
+  "@merge_targetLabel": {
+    "placeholders": {
+      "value": {"type": "int"}
+    }
+  },
+  "merge_targetReached": "Target {value} reached!",
+  "@merge_targetReached": {
+    "placeholders": {
+      "value": {"type": "int"}
+    }
+  },
   "merge_title": "Hexa Merge",
   "merge_undoAction": "Undo",
+  "merge_undoReady": "Undo ready",
   "sort_cell": "Cell {q}, {r}",
   "@sort_cell": {
     "placeholders": {

@@ -133,7 +133,7 @@ void main() {
       // Arrange
       final featuresDir = Directory('lib/features');
       final forbidden = RegExp(
-        r'\b(GameEngine|UndoableGameEngine|HexaLinesRules|HexaSortRules|SeededRandom)\s*\(',
+        r'\b(GameEngine|UndoableGameEngine|HexaLinesRules|HexaSortRules|HexaMergeRules|MergeUndoEngine|SeededRandom)\s*\(',
       );
       final featureScreens = featuresDir.existsSync()
           ? featuresDir
