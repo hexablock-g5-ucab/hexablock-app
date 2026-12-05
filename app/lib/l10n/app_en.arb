@@ -39,7 +39,10 @@
   "common_comingSoon": "Coming soon",
   "common_continue": "Continue playing",
   "common_defeatTitle": "Game Over",
+  "common_languageEnglish": "English",
   "common_languageLabel": "Language",
+  "common_languageSpanish": "Spanish",
+  "common_languageSystem": "System default",
   "common_leaderboardTitle": "Leaderboard",
   "common_levelsProgress": "{count} completed",
   "@common_levelsProgress": {
@@ -63,6 +66,9 @@
     }
   },
   "common_settingsTitle": "Settings",
+  "common_soundLabel": "Mute audio",
+  "common_soundMuted": "Sound effects and music are muted.",
+  "common_soundOn": "Sound effects and music are active.",
   "common_undo": "Undo",
   "common_victoryTitle": "Victory!",
   "lines_cell": "Cell {q}, {r}",

@@ -113,7 +113,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_defeatTitle => 'Game Over';
 
   @override
+  String get common_languageEnglish => 'English';
+
+  @override
   String get common_languageLabel => 'Language';
+
+  @override
+  String get common_languageSpanish => 'Spanish';
+
+  @override
+  String get common_languageSystem => 'System default';
 
   @override
   String get common_leaderboardTitle => 'Leaderboard';
@@ -139,6 +148,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_settingsTitle => 'Settings';
+
+  @override
+  String get common_soundLabel => 'Mute audio';
+
+  @override
+  String get common_soundMuted => 'Sound effects and music are muted.';
+
+  @override
+  String get common_soundOn => 'Sound effects and music are active.';
 
   @override
   String get common_undo => 'Undo';
