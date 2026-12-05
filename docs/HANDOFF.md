@@ -127,3 +127,7 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Sort level parser & loaders · 2026-12-03
 
 `package:hexa_infrastructure/hexa_infrastructure.dart` now exports `SortLevelParser` (`ILevelParser`, compatible with both local JSONs and `RemoteLevelSource` from `#42`), `ILevelAssetLoader`, `AssetLevelSource` (sorted `(order, levelId)`), and `FallbackLevelSource` (keeping `unsupported` intact without falling back). Next for Role B: register `HexaSortModule` (`levelParser: Some(const SortLevelParser())`) + `FlutterAssetLevelLoader` + `HexaMergeModule` in `AppProviders`.
+
+## Role B · Hexa Sort playable UI · 2026-12-04
+
+`app/lib/features/sort/` delivers `SortPalette`, `SortCellRenderer`, `SortMoveInput` (tap-to-place + injected `IClock Function()`), and `HexaSortModule` (`GameModule` + `IGameUiModule<PlaceStack>`) with 13 alphabetical `sort_*` l10n keys. Following Clean Architecture review feedback, `SortMoveInput` and `HexaSortModule` take `clockFactory` and optional `levelParser` from the composition root without importing `hexa_infrastructure`, enforced across `lib/features/` by `app/test/presentation_architecture_test.dart`. Next for Role B: `FlutterLevelAssetLoader`, `SortLevelsViewModel`, `SortLevelsScreen`, and composition wiring.
