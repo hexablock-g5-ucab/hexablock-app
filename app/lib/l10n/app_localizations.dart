@@ -429,6 +429,84 @@ abstract class AppLocalizations {
   /// **'Piece {number}'**
   String lines_trayPiece(int number);
 
+  /// No description provided for @merge_bestTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Best tile: {value}'**
+  String merge_bestTile(int value);
+
+  /// No description provided for @merge_cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell {q}, {r}'**
+  String merge_cell(int q, int r);
+
+  /// No description provided for @merge_dirEast.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide east'**
+  String get merge_dirEast;
+
+  /// No description provided for @merge_dirNorthEast.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide north-east'**
+  String get merge_dirNorthEast;
+
+  /// No description provided for @merge_dirNorthWest.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide north-west'**
+  String get merge_dirNorthWest;
+
+  /// No description provided for @merge_dirSouthEast.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide south-east'**
+  String get merge_dirSouthEast;
+
+  /// No description provided for @merge_dirSouthWest.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide south-west'**
+  String get merge_dirSouthWest;
+
+  /// No description provided for @merge_dirWest.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide west'**
+  String get merge_dirWest;
+
+  /// No description provided for @merge_invalidSlide.
+  ///
+  /// In en, this message translates to:
+  /// **'No tiles can move in that direction.'**
+  String get merge_invalidSlide;
+
+  /// No description provided for @merge_mergedPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} pts'**
+  String merge_mergedPoints(int points);
+
+  /// No description provided for @merge_swipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe in 6 directions or tap an arrow to merge tiles.'**
+  String get merge_swipeHint;
+
+  /// No description provided for @merge_targetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {value}'**
+  String merge_targetLabel(int value);
+
+  /// No description provided for @merge_targetReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {value} reached!'**
+  String merge_targetReached(int value);
+
   /// No description provided for @merge_title.
   ///
   /// In en, this message translates to:
@@ -440,6 +518,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get merge_undoAction;
+
+  /// No description provided for @merge_undoReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo ready'**
+  String get merge_undoReady;
 
   /// No description provided for @sort_cell.
   ///

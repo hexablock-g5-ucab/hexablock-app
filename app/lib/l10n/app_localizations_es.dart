@@ -207,10 +207,64 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String merge_bestTile(int value) {
+    return 'Ficha máx.: $value';
+  }
+
+  @override
+  String merge_cell(int q, int r) {
+    return 'Casilla $q, $r';
+  }
+
+  @override
+  String get merge_dirEast => 'Deslizar al este';
+
+  @override
+  String get merge_dirNorthEast => 'Deslizar al noreste';
+
+  @override
+  String get merge_dirNorthWest => 'Deslizar al noroeste';
+
+  @override
+  String get merge_dirSouthEast => 'Deslizar al sureste';
+
+  @override
+  String get merge_dirSouthWest => 'Deslizar al suroeste';
+
+  @override
+  String get merge_dirWest => 'Deslizar al oeste';
+
+  @override
+  String get merge_invalidSlide =>
+      'Ninguna ficha puede moverse en esa dirección.';
+
+  @override
+  String merge_mergedPoints(int points) {
+    return '+$points pts';
+  }
+
+  @override
+  String get merge_swipeHint =>
+      'Desliza en 6 direcciones o toca una flecha para combinar fichas.';
+
+  @override
+  String merge_targetLabel(int value) {
+    return 'Meta: $value';
+  }
+
+  @override
+  String merge_targetReached(int value) {
+    return '¡Meta $value alcanzada!';
+  }
+
+  @override
   String get merge_title => 'Hexa Merge';
 
   @override
   String get merge_undoAction => 'Deshacer';
+
+  @override
+  String get merge_undoReady => 'Deshacer disponible';
 
   @override
   String sort_cell(int q, int r) {
