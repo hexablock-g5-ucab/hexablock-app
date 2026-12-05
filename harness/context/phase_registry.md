@@ -28,3 +28,4 @@ type: context
 | P07-b sort rules | 2026-12-03 | FR-007, FR-008, FR-012 | JonathC-snc | feat/b-sort-rules | #46 | in review |
 | P08-b sort level loaders | 2026-12-03 | FR-007, FR-018 | JonathC-snc | feat/b-sort-levels-loader | #47 | in review (stacked on #46) |
 | P09-b sort playable ui | 2026-12-04 | FR-007, FR-008, FR-014 | JonathC-snc | feat/b-sort-ui | #48 | approved; clean-arch follow-up applied |
+| P08-d leaderboard screen | 2026-12-04 | UC-005 / FR-017 | danielsaco098 | feat/d-leaderboard-screen | #49 · AI-040 | in review; device check done with a scripted gateway, English texts and real API data not checked |
