@@ -1,6 +1,8 @@
 /// Layers 3-4 — adapters for persistence, network and audio.
 library;
 
+export 'src/audio/audio_manager.dart';
+export 'src/audio/sound_player.dart';
 export 'src/levels/asset_level_source.dart';
 export 'src/levels/fallback_level_source.dart';
 export 'src/levels/sort_level_parser.dart';

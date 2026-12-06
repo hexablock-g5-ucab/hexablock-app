@@ -32,3 +32,4 @@ type: context
 | P10-b sort levels screen | 2026-12-04 | FR-002, FR-007, FR-012, FR-018 | JonathC-snc | feat/b-sort-levels-screen | #50 | changes addressed (stacked on #48) |
 | P11-b settings screen | 2026-12-05 | FR-013, FR-014 | JonathC-snc | feat/b-settings-screen | #51 | in review |
 | P12-b merge playable ui | 2026-12-05 | UC-001, FR-005, FR-006, FR-011, FR-014 | JonathC-snc | feat/b-merge-ui | #52 · AI-043 | in review (Option B applied; 8/8 mutations killed) |
+| P13-b audio infrastructure & assets | 2026-12-06 | FR-013 | JonathC-snc | feat/b-audio-manager | #54 · AI-044 | in review (13/13 mutations killed) |

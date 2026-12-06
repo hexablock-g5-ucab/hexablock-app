@@ -1,33 +1,9 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_infrastructure/hexa_infrastructure.dart' show AudioManager;
 
-/// Event-driven audio coordinator with variant sound mapping and mute support.
-class AudioManager {
-  AudioManager({Map<Type, String> sounds = const <Type, String>{}})
-    : _sounds = <Type, String>{...sounds};
-
-  final Map<Type, String> _sounds;
-  bool _muted = false;
-
-  bool get isMuted => _muted;
-
-  /// Registers or updates variant event sound mappings without losing [isMuted].
-  void registerSounds(Map<Type, String> sounds) {
-    _sounds.addAll(sounds);
-  }
-
-  String? assetFor(GameEvent event) => _sounds[event.runtimeType];
-
-  void onEvent(GameEvent event) {
-    if (_muted) return;
-    // Device audio playback adapter connects here once audio assets land.
-    assetFor(event);
-  }
-
-  void setMuted(bool muted) {
-    _muted = muted;
-  }
-}
+export 'package:hexa_infrastructure/hexa_infrastructure.dart'
+    show AudioManager, ISoundPlayer, NoOpSoundPlayer;
 
 /// Facade bundling decorated gameplay [UseCase] collaborators and [AudioManager]
 /// for [GameViewModel].
