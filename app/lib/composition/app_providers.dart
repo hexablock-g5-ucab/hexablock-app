@@ -48,6 +48,7 @@ final class AppProviders {
     IProgressRepository? progressRepository,
     IScoreQueue? scoreQueue,
     ILevelSource? levelSource,
+    ILevelSource Function(GameCatalog)? buildLevelSource,
     ILeaderboardGateway? leaderboardGateway,
     NetworkComposition? network,
     AudioManager? audio,
@@ -63,7 +64,6 @@ final class AppProviders {
     final resolvedSeeds = seeds ?? SecureSeedProvider();
     final resolvedProgress = progressRepository ?? InMemoryProgressRepository();
     final resolvedQueue = scoreQueue ?? InMemoryScoreQueue();
-    final resolvedLevels = levelSource ?? const UnavailableLevelSource();
     final resolvedNetwork = network ?? NetworkComposition();
     final resolvedLeaderboard =
         leaderboardGateway ?? resolvedNetwork.leaderboard;
@@ -117,7 +117,12 @@ final class AppProviders {
       clockFactory: resolvedClockFactory,
       loadLevelsUseCase: decorate(
         'LoadLevelsUseCase',
-        LoadLevelsUseCase(levels: resolvedLevels),
+        LoadLevelsUseCase(
+          levels:
+              levelSource ??
+              buildLevelSource?.call(catalog) ??
+              const UnavailableLevelSource(),
+        ),
         resolvedLogger,
       ),
       syncLeaderboardUseCase: decorate(

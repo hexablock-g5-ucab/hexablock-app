@@ -101,6 +101,25 @@ final class AudioManagerTestApi {
     return this;
   }
 
+  Future<AudioManagerTestApi> givenMusicIsStarting() async {
+    _player.musicStartup = Completer<void>();
+    _manager.startMusic();
+    await Future<void>.delayed(Duration.zero);
+    return this;
+  }
+
+  Future<AudioManagerTestApi> whenMutingDuringMusicStartup() async {
+    _manager.setMuted(true);
+    _player.musicStartup!.complete();
+    await Future<void>.delayed(Duration.zero);
+    return this;
+  }
+
+  void thenMusicIsSilentAfterStartupCompletes() {
+    expect(_manager.isMuted, isTrue);
+    expect(_player.musicPlaying, isFalse);
+  }
+
   Future<AudioManagerTestApi> whenStartingMusic() async {
     _manager.startMusic();
     await Future<void>.delayed(Duration.zero);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 
 /// Hand-written in-memory [ISoundPlayer] test double recording playback calls
@@ -10,6 +12,8 @@ final class FakeSoundPlayer implements ISoundPlayer {
 
   Object? effectError;
   Object? musicError;
+  Completer<void>? musicStartup;
+  bool musicPlaying = false;
   Object? stopError;
 
   @override
@@ -22,12 +26,15 @@ final class FakeSoundPlayer implements ISoundPlayer {
   Future<void> playMusic(String assetPath) async {
     musicCalls.add(assetPath);
     if (musicError != null) throw musicError!;
+    await musicStartup?.future;
+    musicPlaying = true;
   }
 
   @override
   Future<void> stopMusic() async {
     stopMusicCalls++;
     if (stopError != null) throw stopError!;
+    musicPlaying = false;
   }
 
   @override

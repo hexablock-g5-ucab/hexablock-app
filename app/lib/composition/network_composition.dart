@@ -46,7 +46,14 @@ final class NetworkComposition {
       baseUrl: address,
       session: sessionStore,
     );
-    return NetworkComposition._(sessionStore, gateway, gateway, gateway);
+    return NetworkComposition._(
+      sessionStore,
+      gateway,
+      gateway,
+      gateway,
+      dio,
+      address,
+    );
   }
 
   const NetworkComposition._(
@@ -54,6 +61,8 @@ final class NetworkComposition {
     this.auth,
     this.progress,
     this.leaderboard,
+    this._dio,
+    this._address,
   );
 
   /// Time allowed to open the connection.
@@ -72,6 +81,12 @@ final class NetworkComposition {
   final IProgressGateway progress;
 
   final ILeaderboardGateway leaderboard;
+
+  final Dio _dio;
+  final Uri _address;
+
+  ILevelSource remoteLevelSource(GameCatalog catalog) =>
+      RemoteLevelSource(dio: _dio, baseUrl: _address, catalog: catalog);
 
   static Uri _apiAddress(String configured) {
     final address = Uri.tryParse(configured);

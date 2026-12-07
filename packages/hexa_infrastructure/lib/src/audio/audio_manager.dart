@@ -24,6 +24,7 @@ class AudioManager {
   final String? _musicAsset;
   bool _muted;
   bool _musicRequested = false;
+  Future<void> _musicOperations = Future<void>.value();
 
   bool get isMuted => _muted;
 
@@ -52,13 +53,13 @@ class AudioManager {
     if (_muted) return;
     final asset = _musicAsset;
     if (asset == null || asset.trim().isEmpty) return;
-    _runSafely(() => _player.playMusic(asset));
+    _runMusic(() => _player.playMusic(asset));
   }
 
   /// Stops looping background music and clears any pending resume on unmute.
   void stopMusic() {
     _musicRequested = false;
-    _runSafely(_player.stopMusic);
+    _runMusic(_player.stopMusic);
   }
 
   /// Mutes or unmutes audio, stopping or resuming requested background music.
@@ -66,21 +67,29 @@ class AudioManager {
     if (_muted == muted) return;
     _muted = muted;
     if (_muted) {
-      _runSafely(_player.stopMusic);
+      _runMusic(_player.stopMusic);
       return;
     }
     if (_musicRequested) {
       final asset = _musicAsset;
       if (asset != null && asset.trim().isNotEmpty) {
-        _runSafely(() => _player.playMusic(asset));
+        _runMusic(() => _player.playMusic(asset));
       }
     }
   }
 
   /// Releases underlying audio resources and clears active music state.
-  Future<void> dispose() {
+  Future<void> dispose() async {
     _musicRequested = false;
-    return _player.dispose();
+    await _musicOperations;
+    await _player.dispose();
+  }
+
+  /// A mute or stop must run after any in-flight platform start.
+  void _runMusic(Future<void> Function() action) {
+    final operation = _musicOperations.then((_) => action());
+    _musicOperations = operation.catchError((Object _) {});
+    _runSafely(() => operation);
   }
 
   void _runSafely(Future<void> Function() action) {

@@ -88,6 +88,22 @@ void main() {
       },
     );
 
+    testWidgets('should_refresh_progress_after_returning_from_the_next_level', (
+      tester,
+    ) async {
+      // Arrange
+      final api = await SortLevelsScreenTestingApi(tester)
+          .givenLevelsScreenLoaded(completed: const ['sort-001']);
+      await api.givenOpenedUnlockedLevel('sort-001');
+      await api.whenTappingNextLevelOnGameScreen();
+
+      // Act
+      await api.whenReturningWithCompletedLevel();
+
+      // Assert
+      api.thenLevelDoneBadgeVisible('sort-002');
+    });
+
     testWidgets(
       'should_show_error_and_reload_levels_when_retry_button_is_tapped',
       (WidgetTester tester) async {

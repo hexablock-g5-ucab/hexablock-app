@@ -43,34 +43,20 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
 
   Future<void> _openLevel(GameSetup setup) async {
     final navigator = Navigator.of(context);
-    final nextSetup = _nextFor(setup);
-    await navigator.push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => widget.buildGameScreen(
-          setup,
-          nextSetup == null
-              ? null
-              : () => _replaceWithNextLevel(navigator, nextSetup),
+    GameSetup? current = setup;
+    while (mounted && current != null) {
+      final level = current;
+      final next = _nextFor(level);
+      current = await navigator.push<GameSetup>(
+        MaterialPageRoute<GameSetup>(
+          builder: (_) => widget.buildGameScreen(
+            level,
+            next == null ? null : () => navigator.pop(next),
+          ),
         ),
-      ),
-    );
-    if (mounted) {
-      await _vm.load();
+      );
     }
-  }
-
-  void _replaceWithNextLevel(NavigatorState navigator, GameSetup nextSetup) {
-    final afterNext = _nextFor(nextSetup);
-    navigator.pushReplacement<void, void>(
-      MaterialPageRoute<void>(
-        builder: (_) => widget.buildGameScreen(
-          nextSetup,
-          afterNext == null
-              ? null
-              : () => _replaceWithNextLevel(navigator, afterNext),
-        ),
-      ),
-    );
+    if (mounted) await _vm.load();
   }
 
   GameSetup? _nextFor(GameSetup setup) => switch (setup.levelId) {
