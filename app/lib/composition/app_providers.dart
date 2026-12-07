@@ -53,6 +53,7 @@ final class AppProviders {
     NetworkComposition? network,
     AudioManager? audio,
     IClock Function()? clockFactory,
+    void Function(GameId)? onScoreQueued,
     List<GameModule>? extraModules,
     List<VariantRegistration<dynamic>>? variants,
     WidgetBuilder? settingsScreenBuilder,
@@ -115,6 +116,7 @@ final class AppProviders {
       network: resolvedNetwork,
       audio: resolvedAudio,
       clockFactory: resolvedClockFactory,
+      onScoreQueued: onScoreQueued,
       loadLevelsUseCase: decorate(
         'LoadLevelsUseCase',
         LoadLevelsUseCase(
@@ -156,6 +158,7 @@ final class AppProviders {
     required this.network,
     required this.audio,
     required this._clockFactory,
+    this._onScoreQueued,
     required this.loadLevelsUseCase,
     required this.syncLeaderboardUseCase,
     required this.getLeaderboardUseCase,
@@ -182,6 +185,17 @@ final class AppProviders {
   final ISeedProvider _seeds;
   final ILogger _logger;
   final IClock Function() _clockFactory;
+  final void Function(GameId)? _onScoreQueued;
+
+  /// Flushes one variant's outbox, or all variants after sign-in or app resume.
+  Future<void> syncPendingScores([GameId? game]) async {
+    if (await network.sessionStore.read() case Success(value: Some())) {
+      final games = game == null
+          ? catalog.all().map((module) => module.id)
+          : [game];
+      await Future.wait(games.map(syncLeaderboardUseCase.execute));
+    }
+  }
 
   bool get isMuted => audio.isMuted;
 
@@ -284,6 +298,7 @@ final class AppProviders {
         _logger,
       ),
       audio: audio,
+      onScoreQueued: _onScoreQueued,
     );
   }
 

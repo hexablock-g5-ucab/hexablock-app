@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:hexa_application/hexa_application.dart';
@@ -30,14 +31,26 @@ void main() {
     progress: persistence.progress,
     scores: persistence.scores,
   );
-  runApp(MyApp(providers: suite.providers, settings: suite.settings));
+  runApp(
+    MyApp(
+      providers: suite.providers,
+      settings: suite.settings,
+      syncPendingScores: suite.providers.syncPendingScores,
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.providers, this.settings});
+  const MyApp({
+    super.key,
+    this.providers,
+    this.settings,
+    this.syncPendingScores,
+  });
 
   final AppProviders? providers;
   final SettingsController? settings;
+  final Future<void> Function()? syncPendingScores;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -45,6 +58,25 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late final AppProviders _fallbackProviders = AppProviders();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _retryPendingScores);
+    _retryPendingScores();
+  }
+
+  void _retryPendingScores() {
+    final sync = widget.syncPendingScores;
+    if (sync != null) unawaited(sync());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -130,7 +130,12 @@ final class SyncLeaderboardUseCase implements UseCase<GameId, Unit> {
 
     for (final item in pending) {
       final submitted = await _gateway.submit(item.entry);
-      if (submitted case Failure()) return submitted;
+      if (submitted case Failure(:final error)
+          when error.kind != FailureKind.invalidInput) {
+        return submitted;
+      }
+
+      // Permanently rejected scores must not block later queued scores.
 
       final acknowledged = await _queue.markSent([item.id]);
       if (acknowledged case Failure()) return acknowledged;

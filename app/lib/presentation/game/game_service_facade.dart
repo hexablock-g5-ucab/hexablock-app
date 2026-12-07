@@ -26,6 +26,7 @@ final class GameServiceFacade<TMove> {
     >
     redoUseCase,
     UseCase<GameResult, Object>? finishUseCase,
+    this._onScoreQueued,
     AudioManager? audio,
   }) : _start = startUseCase,
        _move = moveUseCase,
@@ -46,6 +47,7 @@ final class GameServiceFacade<TMove> {
   _redo;
   final UseCase<GameResult, Object>? _finish;
   final AudioManager _audio;
+  final void Function(GameId)? _onScoreQueued;
 
   Future<Result<GameSession<Object, dynamic, GameState<Object>>, AppFailure>>
   start(StartGameRequest request) => _start.execute(request);
@@ -73,7 +75,11 @@ final class GameServiceFacade<TMove> {
     if (finishUseCase == null) {
       return const Success(Object());
     }
-    return finishUseCase.execute(result);
+    final saved = await finishUseCase.execute(result);
+    if (saved case Success()) {
+      _onScoreQueued?.call(result.gameId);
+    }
+    return saved;
   }
 
   void setMuted(bool muted) => _audio.setMuted(muted);

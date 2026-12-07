@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_infrastructure/hexa_infrastructure.dart';
@@ -55,6 +57,7 @@ final class SuiteComposition {
       network: network,
       progressRepository: progress,
       scoreQueue: scores,
+      onScoreQueued: (game) => unawaited(providers.syncPendingScores(game)),
       audio: sharedAudio,
       variants: const [
         VariantRegistration<PlaceStack>(module: sort, uiModule: sort),
@@ -80,7 +83,10 @@ final class SuiteComposition {
       authScreenBuilder: (context) => SignInScreen(
         createViewModel: auth.createSignInViewModel,
         createRegisterViewModel: auth.createRegisterViewModel,
-        onSignedIn: () => Navigator.of(context).pop(),
+        onSignedIn: () {
+          unawaited(providers.syncPendingScores());
+          Navigator.of(context).pop();
+        },
       ),
       leaderboardScreenBuilder: (_) => _SuiteLeaderboard(providers: providers),
     );
