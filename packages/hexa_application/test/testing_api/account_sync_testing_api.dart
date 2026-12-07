@@ -467,7 +467,7 @@ final class _FakeLeaderboardGateway implements ILeaderboardGateway {
     submitCalls++;
     final err = failure;
     if (err != null &&
-        (failOnSubmitCall == null || submitCalls >= failOnSubmitCall!)) {
+        (failOnSubmitCall == null || submitCalls == failOnSubmitCall)) {
       return Failure(err);
     }
     return const Success(Unit.value);

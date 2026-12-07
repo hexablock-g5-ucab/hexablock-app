@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 /// reached the transport with, and answered by the next scripted reply.
 final class RecordingTransport implements HttpClientAdapter {
   final List<RequestOptions> requests = [];
+  void Function()? onRequest;
 
   final List<ResponseBody> _replies = [];
 
@@ -28,6 +29,7 @@ final class RecordingTransport implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    onRequest?.call();
     if (_replies.isEmpty) {
       throw StateError('The test scripted no reply for ${options.uri}');
     }

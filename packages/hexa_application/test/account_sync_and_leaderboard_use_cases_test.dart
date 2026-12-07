@@ -248,6 +248,25 @@ void main() {
       },
     );
 
+    test('should_discard_an_invalid_score_and_submit_the_next_entry', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenQueuedScores([
+            AccountSyncMother.linesScoreOf(2147483648),
+            AccountSyncMother.linesScoreOf(700),
+          ])
+          .givenLeaderboardSubmitFailsOnCall(1, FailureKind.invalidInput);
+
+      // Act
+      await api.whenSyncingLeaderboard(AccountSyncMother.linesId);
+
+      // Assert
+      api
+          .thenSyncLeaderboardSucceeded()
+          .thenLeaderboardSubmitCallsCountIs(2)
+          .thenPendingScoresForLinesCountIs(0);
+    });
+
     // BR-005-4: partial batch marks already-accepted entries sent before returning failure
     test('should_mark_accepted_prefix_sent_and_keep_failed_rest_when_mid_batch_fails', () async {
       // Arrange
