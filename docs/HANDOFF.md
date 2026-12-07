@@ -131,7 +131,6 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Hexa Sort playable UI · 2026-12-04
 
 `app/lib/features/sort/` delivers `SortPalette`, `SortCellRenderer`, `SortMoveInput` (tap-to-place + injected `IClock Function()`), and `HexaSortModule` (`GameModule` + `IGameUiModule<PlaceStack>`) with 13 alphabetical `sort_*` l10n keys. Following Clean Architecture review feedback, `SortMoveInput` and `HexaSortModule` take `clockFactory` and optional `levelParser` from the composition root without importing `hexa_infrastructure`, enforced across `lib/features/` by `app/test/presentation_architecture_test.dart`. Next for Role B: `FlutterLevelAssetLoader`, `SortLevelsViewModel`, `SortLevelsScreen`, and composition wiring.
-<<<<<<< HEAD
 ## Role D · leaderboard screen · 2026-12-04
 
 `app/` now has the UC-005 leaderboard screen (FR-017): `LeaderboardScreen` (`lib/presentation/screens/`), driven by `LeaderboardViewModel` (`lib/presentation/leaderboard/`), which uses only `GetLeaderboardUseCase` and never sends pending scores. `LeaderboardComposition` (`lib/composition/leaderboard_composition.dart`) takes an `ILeaderboardGateway`, the games in tab order and an `ILogger`, and builds its own decorated use case; `AppProviders`, `home.dart` and `main.dart` are unchanged. A game played in levels (`LeaderboardGame.levels`) shows level chips and is the only one that sends `levelId`; its level ids come from the caller. Rows keep the server's order with rank = position + 1, at most 50. The title reuses PR #44's `common_leaderboardTitle` key and texts, so both PRs add the same ARB line. Next (Sebastián, after PR #42 merges): pass `LeaderboardComposition(gateway: network.leaderboard, games: [...]).buildScreen` as `leaderboardScreenBuilder`, with the same `NetworkComposition` instance `AppProviders` uses and the Sort level ids from `LoadLevelsUseCase` / `RemoteLevelSource` (snippet in `app/README.md`). Follow-ups: highlighting the signed-in player's row (needs a player id in `Session` and in the rows), a shared palette (a fourth private copy), and an in-app language selector; the English texts and real API data were not checked on a device.
@@ -151,3 +150,11 @@ Auth routes will use AuthComposition after #45, sharing the startup NetworkCompo
 ## Role B · Real audio manager & platform adapter · 2026-12-06
 
 `package:hexa_infrastructure/hexa_infrastructure.dart` now exports pure-Dart `ISoundPlayer`, `NoOpSoundPlayer`, and `AudioManager` (`defaultEventSound`, `defaultMusicAsset`, `startMusic()`, `stopMusic()`, `setMuted` stop/resume lifecycle, exception-safe async playback), while `app/lib/presentation/game/game_service_facade.dart` re-exports them cleanly for backward compatibility. `app/lib/platform/flutter_sound_player.dart` wraps `audioplayers: ^6.8.1` ([ADR-0007](adr/0007-audioplayers-sound-adapter.md)) behind `IAudioDeck`, and 11 synthesized PCM `.wav` assets live under `app/assets/audio/` (`verified via rootBundle`). Next for composition in `main.dart`: inject `AudioManager(player: FlutterSoundPlayer(), defaultSound: AudioManager.defaultEventSound)` into `AppProviders` and call `startMusic()` / connect `SettingsController(onMutedChanged: providers.setMuted)`.
+
+## Role C · Suite integration
+
+The entry point registers Sort and Merge and connects Settings and Ranking.
+Sort uses the API with bundled levels as fallback, and the picker shares the
+match progress repository. Ranking gets Sort level IDs from the same level
+loader. The suite starts platform music through FlutterSoundPlayer (#54) and shares mute with Settings.
+Pending-score submission and release-device validation are follow-ups. See [AI-045](ai-log/AI-045.md).

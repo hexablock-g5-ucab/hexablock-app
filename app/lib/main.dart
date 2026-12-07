@@ -5,13 +5,13 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'composition/app_providers.dart';
-import 'composition/auth_composition.dart';
 import 'composition/network_composition.dart';
 import 'composition/persistence_composition.dart';
+import 'composition/suite_composition.dart';
+import 'features/settings/settings_controller.dart';
 import 'l10n/l10n.dart';
 import 'presentation/game/hexa_lines_module.dart';
 import 'presentation/screens/game_screen.dart';
-import 'presentation/screens/sign_in_screen.dart';
 
 part 'presentation/screens/home.dart';
 part 'presentation/screens/lines.dart';
@@ -23,31 +23,21 @@ const _field = Color(0xff123e3d);
 const _orange = Color(0xfff29369);
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   final persistence = PersistenceComposition();
-  final network = NetworkComposition();
-  late final AppProviders providers;
-  late final auth = AuthComposition.from(
-    network,
-    persistence,
-    games: providers.catalog.all().map((module) => module.id).toList(),
+  final suite = SuiteComposition(
+    network: NetworkComposition(),
+    progress: persistence.progress,
+    scores: persistence.scores,
   );
-  providers = AppProviders(
-    network: network,
-    progressRepository: persistence.progress,
-    scoreQueue: persistence.scores,
-    authScreenBuilder: (context) => SignInScreen(
-      createViewModel: auth.createSignInViewModel,
-      createRegisterViewModel: auth.createRegisterViewModel,
-      onSignedIn: () => Navigator.of(context).pop(),
-    ),
-  );
-  runApp(MyApp(providers: providers));
+  runApp(MyApp(providers: suite.providers, settings: suite.settings));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.providers});
+  const MyApp({super.key, this.providers, this.settings});
 
   final AppProviders? providers;
+  final SettingsController? settings;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -59,16 +49,21 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     final resolvedProviders = widget.providers ?? _fallbackProviders;
-    return MaterialApp(
-      onGenerateTitle: (context) => context.l10n.common_appTitle,
-      supportedLocales: appSupportedLocales,
-      localizationsDelegates: appLocalizationsDelegates,
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: _field),
-        scaffoldBackgroundColor: _paper,
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.settings]),
+      builder: (context, child) => MaterialApp(
+        locale: widget.settings?.locale,
+        onGenerateTitle: (context) => context.l10n.common_appTitle,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: _field),
+          scaffoldBackgroundColor: _paper,
+        ),
+        home: child,
       ),
-      home: _Home(providers: resolvedProviders),
+      child: _Home(providers: resolvedProviders),
     );
   }
 }

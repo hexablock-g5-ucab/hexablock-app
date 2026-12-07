@@ -100,6 +100,19 @@ void main() {
       },
     );
 
+    test('should_keep_music_silent_when_muted_during_startup', () async {
+      // Arrange
+      final api = await AudioManagerTestApi()
+          .givenManager()
+          .givenMusicIsStarting();
+
+      // Act
+      await api.whenMutingDuringMusicStartup();
+
+      // Assert
+      api.thenMusicIsSilentAfterStartupCompletes();
+    });
+
     test('should_stop_active_music_when_muted', () async {
       // Arrange
       final api = AudioManagerTestApi().givenManager().givenMusicStarted();
