@@ -99,6 +99,7 @@ Automated tests with a fake HTTP client adapter and in-memory storage, with no r
 - Failures: one test per row of the BR-003-5 table, plus A5 and A10 with no request sent.
 - Leaderboard and levels (BR-003-10, BR-003-11): the submit and read requests, an empty leaderboard, the limit boundaries 1, 100, 0 and 101, a page answering a submission, each broken identity field of a level and a parser refusal failing the whole list.
 - Level completions (BR-003-12): a completion sent with a fixed clock, a local clock still sent as UTC, a level completed on another device kept, the fresh-install body and response, and the merged data restored by `LevelProgress`.
+- Session status and sign out (A4, A10, A11): a stored session reads as signed in and none as signed out. Sign out clears the store, and succeeds with nothing stored. A read or clear failure is `unavailable`, and a failed clear keeps the session. From Home, the profile opens the account view with a session and the form without one. Sign out returns to Home, and the profile then offers the form.
 - Architecture: `hexa_infrastructure/lib` imports no Flutter; `hexa_application/lib` imports only `hexa_engine` and `meta`.
 
 ## Differences from the v6.3 class model
@@ -109,6 +110,7 @@ The diagram is not edited in this increment.
 2. `LocalSessionStore` stores the token through `ISecretStorage`, an infrastructure interface not in the model. `hexa_infrastructure` stays pure Dart, and `app/` will implement it with platform secure storage.
 3. `LoginRequest` and `RegisterRequest` hide the password in their text form, and `EmailAddress` validates its value (BR-003-6, BR-003-7).
 4. `ApiClient`, an internal class of `hexa_infrastructure` not in the model, sends the requests of `DioApiGateway` and `RemoteLevelSource`. `RemoteLevelSource` also takes the `Dio` instance, the base URL and a `ProblemJsonMapper` besides the model's `GameCatalog`.
+5. `HasSessionUseCase` (`UseCase<Unit, bool>`) and `SignOutUseCase` (`UseCase<Unit, Unit>`) are not in the model. They are the only way the presentation layer reads or clears `ISessionStore` (P09-d, A4 and A11).
 
 ## Resolved design decisions (application layer)
 
@@ -116,9 +118,11 @@ The diagram is not edited in this increment.
 - **Planned sync triggers for app integration:** After saving a finished match and after sign-in. The application use case is callable independently of those UI flows.
 - **`LevelProgress` wire shape:** Passed through `Progress.data` untouched by `SyncProgressUseCase`; `ProgressWire` moves `completed` to and from the API's `levels` (BR-003-12) and the server schema validates it.
 - **Registration (`A1`):** `RegisterUseCase` delegates to `IAuthGateway.register` and returns `Result<Unit, AppFailure>` without storing a session.
+- **Session status and sign out (`A4`, `A11`, P09-d):** `HasSessionUseCase` maps the stored session to `true` and none to `false`. `SignOutUseCase` calls `ISessionStore.clear()`, and signing out with nothing stored succeeds. Both pass a store failure through as `unavailable` (A10). Sign out leaves pending scores queued; they are sent after the next sign-in. No port changed.
 
 ## Resolved design decisions (presentation)
 
 - **Sync after sign-in:** `SignInViewModel` runs `SyncProgressUseCase` once per game after `LoginUseCase` succeeds. A sync failure keeps the local progress (A7) and does not undo the sign-in. After a `401` on a later synchronisation (A6), the caller opens `SignInScreen` with `AuthNotice.sessionExpired`.
 - **Field and form errors:** input is checked before sending: the email against BR-003-7, a password of at most 72 UTF-8 bytes (and at least 8 characters on register), a trimmed display name of 1 to 50 characters, and a matching confirmation on register. These errors and `conflict` (A1) show under their field; `unauthorized` (A2), `invalidInput` (A3), `unavailable` (A7) and `unsupported` (A9) show in one form banner. The email is trimmed; the password never is.
-- **Register returns to sign-in (A1):** `SignInScreen` is the single entry point and opens `RegisterScreen`. A created account returns to sign-in with the email filled in and an account-created notice; registering stores no session.
+- **Register returns to sign-in (A1):** `SignInScreen` is the single entry point and opens `RegisterScreen`. A created account returns to sign-in with the email filled in and an account-created notice; registering stores no session. The notice replaces every earlier field and form error, so no old "Wrong email or password" shows under it (fixed in P09-d).
+- **Profile route and sign out (A4, A11, P09-d):** Home's profile button opens `AccountScreen`, driven by `AccountViewModel` through `HasSessionUseCase` and `SignOutUseCase`. With a session it shows the account view: "Signed in" and a "Sign out" button. It shows no player name, because `Session` holds only the token and the JWT carries no name. Without a session it shows `SignInScreen` as before. A session the device cannot read (A10) also shows the form, so the player can sign in again. A successful sign out returns to Home. A failed one keeps the account view with an error banner, and the session stays stored. The button is disabled while sign out is pending.
