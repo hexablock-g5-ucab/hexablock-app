@@ -59,6 +59,33 @@ final class RegisterUseCase implements UseCase<RegisterRequest, Unit> {
   }
 }
 
+/// Tells whether a [Session] is stored on the device, that is whether the
+/// player is signed in (UC-003 A4, A10, FR-015).
+final class HasSessionUseCase implements UseCase<Unit, bool> {
+  const HasSessionUseCase({required this._session});
+
+  final ISessionStore _session;
+
+  @override
+  Future<Result<bool, AppFailure>> execute(Unit _) async =>
+      switch (await _session.read()) {
+        Failure(:final error) => Failure(error),
+        Success(value: Some()) => const Success(true),
+        Success(value: None()) => const Success(false),
+      };
+}
+
+/// Signs the player out by clearing the stored [Session]; the next
+/// synchronisation then fails with `unauthorized` (UC-003 A11, A5, A10).
+final class SignOutUseCase implements UseCase<Unit, Unit> {
+  const SignOutUseCase({required this._session});
+
+  final ISessionStore _session;
+
+  @override
+  Future<Result<Unit, AppFailure>> execute(Unit _) => _session.clear();
+}
+
 /// Loads device-local [Progress] for a variant, merges it monotonically on the
 /// server via [IProgressGateway], and saves the merged result back to
 /// [IProgressRepository] (UC-003, UC-005, FR-016).

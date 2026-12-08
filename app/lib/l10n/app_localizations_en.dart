@@ -58,6 +58,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_errorPasswordsDoNotMatch => 'The passwords do not match.';
 
   @override
+  String get auth_errorSignOutFailed => 'Couldn\'t sign out. Try again.';
+
+  @override
   String get auth_errorUnexpected => 'Something went wrong. Try again.';
 
   @override
@@ -91,6 +94,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auth_signInTitle => 'Your account';
+
+  @override
+  String get auth_signOutAction => 'Sign out';
+
+  @override
+  String get auth_signedInStatus => 'Signed in';
 
   @override
   String get common_appTitle => 'HexaBlock Suite';

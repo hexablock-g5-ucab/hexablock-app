@@ -14,6 +14,7 @@
   "auth_errorPasswordTooLong": "The password is too long. Use fewer characters, accents or emoji.",
   "auth_errorPasswordTooShort": "Use at least 8 characters.",
   "auth_errorPasswordsDoNotMatch": "The passwords do not match.",
+  "auth_errorSignOutFailed": "Couldn't sign out. Try again.",
   "auth_errorUnexpected": "Something went wrong. Try again.",
   "auth_errorWrongCredentials": "Wrong email or password.",
   "auth_loginAction": "Sign in",
@@ -25,6 +26,8 @@
   "auth_registerTitle": "Create your account",
   "auth_signInSubtitle": "Keep your best scores on every device.",
   "auth_signInTitle": "Your account",
+  "auth_signOutAction": "Sign out",
+  "auth_signedInStatus": "Signed in",
   "common_appTitle": "HexaBlock Suite",
   "common_bestScore": "Best: {score}",
   "@common_bestScore": {

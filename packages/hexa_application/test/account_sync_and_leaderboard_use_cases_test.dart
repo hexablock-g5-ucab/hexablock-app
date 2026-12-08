@@ -210,6 +210,94 @@ void main() {
     );
   });
 
+  group('UC-003 Session status and sign out use cases', () {
+    // A4: a stored session means the player is signed in
+    test('should_report_signed_in_when_a_session_is_stored', () async {
+      // Arrange
+      final api = AccountSyncTestApi().givenExistingStoredSession();
+
+      // Act
+      await api.whenCheckingTheSession();
+
+      // Assert
+      api
+          .thenTheSessionIsReportedAs(signedIn: true)
+          .thenAspectLogged('HasSessionUseCase', 'succeeded');
+    });
+
+    // A4: no stored session means the player is signed out
+    test('should_report_signed_out_when_no_session_is_stored', () async {
+      // Arrange
+      final api = AccountSyncTestApi();
+
+      // Act
+      await api.whenCheckingTheSession();
+
+      // Assert
+      api.thenTheSessionIsReportedAs(signedIn: false);
+    });
+
+    // A10: reading the device storage fails
+    test('should_report_unavailable_when_the_session_cannot_be_read', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenSessionStoreReadFailsWith(FailureKind.unavailable);
+
+      // Act
+      await api.whenCheckingTheSession();
+
+      // Assert
+      api.thenTheSessionCheckFailedWith(FailureKind.unavailable);
+    });
+
+    // A11: signing out clears the stored session
+    test('should_clear_the_stored_session_when_the_player_signs_out', () async {
+      // Arrange
+      final api = AccountSyncTestApi().givenExistingStoredSession();
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutSucceeded()
+          .thenTheStoredSessionIsCleared()
+          .thenAspectLogged('SignOutUseCase', 'succeeded');
+    });
+
+    // A11 boundary: signing out with nothing stored still succeeds
+    test('should_sign_out_when_no_session_is_stored', () async {
+      // Arrange
+      final api = AccountSyncTestApi();
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api.thenSignOutSucceeded().thenTheStoredSessionIsCleared();
+    });
+
+    // A10: clearing the device storage fails
+    test(
+      'should_report_unavailable_and_keep_the_session_when_clearing_fails',
+      () async {
+        // Arrange
+        final api = AccountSyncTestApi()
+            .givenExistingStoredSession()
+            .givenSessionStoreClearFailsWith(FailureKind.unavailable);
+
+        // Act
+        await api.whenSigningOut();
+
+        // Assert
+        api
+            .thenSignOutFailedWith(FailureKind.unavailable)
+            .thenTheStoredSessionIsKept();
+      },
+    );
+  });
+
   group('UC-005 Leaderboard outbox sync and query use cases', () {
     // Main flow 4: submits pending scores for target game and marks them sent
     test('should_submit_pending_scores_for_game_and_mark_them_sent', () async {

@@ -70,6 +70,11 @@ class SignInViewModel extends ChangeNotifier {
     }
   }
 
+  /// Drops every field and form error, for example when the form comes back
+  /// from a created account (A1). The screen opens registration only while
+  /// no request is pending.
+  void clearErrors() => _emit(const AuthFormState());
+
   void clearFieldError(AuthField field) {
     if (_state.errorFor(field) == null) return;
     _emit(

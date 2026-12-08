@@ -93,6 +93,134 @@ void main() {
       api.thenEveryPasswordFieldIsHidden();
     });
 
+    // Regression: the account-created notice must not sit above an old error
+    testWidgets(
+      'should_clear_the_stale_form_error_when_the_account_is_created',
+      (tester) async {
+        // Arrange
+        final api = AuthScreensTestApi(tester)
+            .givenTheSignInFailsWith(FailureKind.unauthorized)
+            .givenTheApiCreatesTheAccount();
+        await api.givenTheSignInScreenIsOpen();
+        await api.givenThePlayerTypedTheirCredentials();
+        await api.givenThePlayerTriedToSignIn();
+        await api.givenThePlayerOpenedTheRegisterForm();
+        await api.givenThePlayerFilledTheRegisterForm();
+
+        // Act
+        await api.whenThePlayerTapsCreateAccount();
+
+        // Assert
+        api
+            .thenTheSignInNoticeSays(AuthNotice.accountCreated)
+            .thenNoFormErrorIsVisible();
+      },
+    );
+
+    // Regression: field errors from before registering are cleared too
+    testWidgets(
+      'should_clear_the_stale_field_errors_when_the_account_is_created',
+      (tester) async {
+        // Arrange
+        final api = AuthScreensTestApi(tester).givenTheApiCreatesTheAccount();
+        await api.givenTheSignInScreenIsOpen();
+        await api.givenThePlayerTypedAnInvalidEmail();
+        await api.givenThePlayerTriedToSignIn();
+        await api.givenThePlayerOpenedTheRegisterForm();
+        await api.givenThePlayerFilledTheRegisterForm();
+
+        // Act
+        await api.whenThePlayerTapsCreateAccount();
+
+        // Assert
+        api
+            .thenTheSignInNoticeSays(AuthNotice.accountCreated)
+            .thenNoSignInFieldShowsAnError();
+      },
+    );
+
+    // A4: with a stored session the profile shows the account view
+    testWidgets('should_show_the_account_view_when_a_session_is_stored', (
+      tester,
+    ) async {
+      // Arrange
+      final api = AuthScreensTestApi(tester);
+
+      // Act
+      await api.whenTheAccountScreenOpens();
+
+      // Assert
+      api.thenTheAccountViewIsVisible();
+    });
+
+    // A10: a session that cannot be read lets the player sign in again
+    testWidgets(
+      'should_open_the_sign_in_form_when_the_session_cannot_be_read',
+      (tester) async {
+        // Arrange
+        final api = AuthScreensTestApi(tester).givenTheSessionCannotBeRead();
+
+        // Act
+        await api.whenTheAccountScreenOpens();
+
+        // Assert
+        api.thenTheSignInFormIsVisible();
+      },
+    );
+
+    // A10: clearing the device storage fails, so the player stays signed in
+    testWidgets(
+      'should_keep_the_account_view_and_show_an_error_when_signing_out_fails',
+      (tester) async {
+        // Arrange
+        final api = AuthScreensTestApi(tester)
+            .givenSigningOutFailsWith(FailureKind.unavailable);
+        await api.givenTheAccountScreenIsOpen();
+
+        // Act
+        await api.whenThePlayerTapsSignOut();
+
+        // Assert
+        api
+            .thenTheAccountViewIsVisible()
+            .thenTheSignOutErrorIsVisible()
+            .thenTheCallerIsNotToldThePlayerSignedOut();
+      },
+    );
+
+    // A11: the caller leaves; the form does not flash while it does
+    testWidgets(
+      'should_tell_the_caller_without_showing_the_form_when_the_player_signs_out',
+      (tester) async {
+        // Arrange
+        final api = AuthScreensTestApi(tester);
+        await api.givenTheAccountScreenIsOpen();
+
+        // Act
+        await api.whenThePlayerTapsSignOut();
+
+        // Assert
+        api
+            .thenTheCallerIsToldThePlayerSignedOut()
+            .thenTheAccountViewIsVisible();
+      },
+    );
+
+    // A11: a pending sign out ignores another tap
+    testWidgets('should_sign_out_once_when_the_player_taps_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final api = AuthScreensTestApi(tester).givenSigningOutIsSlow();
+      await api.givenTheAccountScreenIsOpen();
+
+      // Act
+      await api.whenThePlayerTapsSignOutTwice();
+
+      // Assert
+      api.thenSignOutWasRequestedOnce().thenTheCallerIsToldThePlayerSignedOut();
+    });
+
     // FR-014 / D4: one localized message per error and notice
     for (final language in const ['en', 'es']) {
       testWidgets(
