@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock/presentation/game/game_ui_models.dart';
@@ -9,6 +10,8 @@ import '../mothers/hex_board_mother.dart';
 final class HexBoardTestApi {
   final _CountingRenderer _renderer = _CountingRenderer();
   List<CellVM<TileColor>> _cells = const [];
+  final List<BoardGesture> _gestures = <BoardGesture>[];
+  ScrollController? _scrollController;
   HexDirection? _direction;
   HexCoord? _touched;
 
@@ -24,6 +27,67 @@ final class HexBoardTestApi {
 
   HexBoardTestApi whenSwiping(double dx, double dy) {
     _direction = HexBoardView.directionFor(Offset(dx, dy));
+    return this;
+  }
+
+  HexBoardTestApi whenDraggingDisplacement(double dx, double dy) {
+    _direction = HexBoardView.directionForDisplacement(Offset(dx, dy));
+    return this;
+  }
+
+  Future<HexBoardTestApi> givenSwipeableBoardInScrollable(
+    WidgetTester tester, {
+    double touchSlop = 8.0,
+  }) async {
+    _gestures.clear();
+    _cells = HexBoardMother.emptyRadiusTwo();
+    final controller = ScrollController();
+    _scrollController = controller;
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+            gestureSettings: DeviceGestureSettings(touchSlop: touchSlop),
+          ),
+          child: Scaffold(
+            body: ListView(
+              controller: controller,
+              children: [
+                SizedBox(
+                  width: 300,
+                  height: 300,
+                  child: HexBoardView<TileColor>(
+                    cells: _cells,
+                    renderer: _renderer,
+                    enableSwipes: true,
+                    cellKeyPrefix: 'board-cell',
+                    onGesture: _gestures.add,
+                  ),
+                ),
+                const SizedBox(height: 900),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return this;
+  }
+
+  Future<HexBoardTestApi> whenSlowDraggingOnBoard(
+    WidgetTester tester,
+    Offset offset,
+  ) async {
+    await tester.drag(find.byType(HexBoardView<TileColor>), offset);
+    await tester.pumpAndSettle();
+    return this;
+  }
+
+  Future<HexBoardTestApi> whenTappingOriginCell(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('board-cell-0-0')));
+    await tester.pumpAndSettle();
     return this;
   }
 
@@ -60,6 +124,25 @@ final class HexBoardTestApi {
 
   HexBoardTestApi thenRendererPaintedOnce() {
     expect(_renderer.calls, 1);
+    return this;
+  }
+
+  HexBoardTestApi thenRecordedSwipeIs(HexDirection expected) {
+    expect(_gestures, hasLength(1));
+    expect(_gestures.single.kind, GestureKind.swipe);
+    expect(_gestures.single.direction, expected);
+    return this;
+  }
+
+  HexBoardTestApi thenScrollableDidNotMove() {
+    expect(_scrollController?.offset, 0.0);
+    return this;
+  }
+
+  HexBoardTestApi thenRecordedTapIs(HexCoord expected) {
+    expect(_gestures, hasLength(1));
+    expect(_gestures.single.kind, GestureKind.tap);
+    expect(_gestures.single.to, expected);
     return this;
   }
 

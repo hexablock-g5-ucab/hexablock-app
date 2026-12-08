@@ -42,6 +42,7 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
   final Color emptyColor;
 
   static const double _minSwipeVelocity = 200;
+  static const double _minSwipeDistance = 24;
 
   /// Resolves [position] inside [bounds] to the tile under it, or `null`.
   HexCoord? hitTest(Offset position, Size bounds) {
@@ -60,7 +61,18 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
   /// the six pointy-top directions, or `null` when it is too slow.
   static HexDirection? directionFor(Offset velocity) {
     if (velocity.distance < _minSwipeVelocity) return null;
-    final degrees = math.atan2(-velocity.dy, velocity.dx) * 180 / math.pi;
+    return _sectorDirection(velocity);
+  }
+
+  /// Maps a screen-space drag displacement (y grows downwards) to the nearest
+  /// of the six pointy-top directions, or `null` when shorter than 24 px.
+  static HexDirection? directionForDisplacement(Offset delta) {
+    if (delta.distance < _minSwipeDistance) return null;
+    return _sectorDirection(delta);
+  }
+
+  static HexDirection _sectorDirection(Offset vector) {
+    final degrees = math.atan2(-vector.dy, vector.dx) * 180 / math.pi;
     final sector = ((degrees + 360 + 30) % 360) ~/ 60;
     return const [
       HexDirection.east,
@@ -129,16 +141,16 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
         );
         if (emit == null || !enableSwipes) return board;
         return RawGestureDetector(
-          behavior: HitTestBehavior.translucent,
+          behavior: HitTestBehavior.opaque,
           gestures: <Type, GestureRecognizerFactory>{
             _EagerSwipePanRecognizer:
                 GestureRecognizerFactoryWithHandlers<_EagerSwipePanRecognizer>(
                   _EagerSwipePanRecognizer.new,
                   (_EagerSwipePanRecognizer instance) {
                     instance.onEnd = (details) {
-                      final direction = directionFor(
-                        details.velocity.pixelsPerSecond,
-                      );
+                      final direction =
+                          directionForDisplacement(instance.dragDelta) ??
+                          directionFor(details.velocity.pixelsPerSecond);
                       if (direction != null) {
                         emit(
                           BoardGesture(
@@ -159,27 +171,58 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
 }
 
 /// Pan recognizer that yields to child tap recognizers until pointer movement
-/// exceeds touch slop, then wins over ancestor [Scrollable] axes so vertical
-/// and diagonal board swipes (e.g. Merge NE/NW/SE/SW) are never stolen by page
-/// scrolling on Android.
+/// passes an early claim threshold, then wins over ancestor [Scrollable] axes
+/// and preserves net displacement so slow or normal drags still trigger moves.
 final class _EagerSwipePanRecognizer extends PanGestureRecognizer {
   Offset? _downPosition;
+  Offset? _currentPosition;
+
+  Offset get dragDelta {
+    final start = _downPosition;
+    final end = _currentPosition;
+    if (start == null || end == null) return Offset.zero;
+    return end - start;
+  }
+
+  double _claimThreshold(double? deviceTouchSlop) {
+    final baseSlop =
+        deviceTouchSlop ?? gestureSettings?.touchSlop ?? kTouchSlop;
+    return math.max(4.0, baseSlop * 0.5);
+  }
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) => globalDistanceMoved.abs() > _claimThreshold(deviceTouchSlop);
 
   @override
   void addAllowedPointer(PointerDownEvent event) {
     _downPosition = event.position;
+    _currentPosition = event.position;
     super.addAllowedPointer(event);
   }
 
   @override
   void handleEvent(PointerEvent event) {
     if (event is PointerMoveEvent) {
+      _currentPosition = event.position;
       final start = _downPosition;
-      if (start != null && (event.position - start).distance > kTouchSlop) {
+      if (start != null &&
+          (event.position - start).distance > _claimThreshold(null)) {
         resolve(GestureDisposition.accepted);
       }
+    } else if (event is PointerUpEvent) {
+      _currentPosition = event.position;
     }
     super.handleEvent(event);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    super.didStopTrackingLastPointer(pointer);
+    _downPosition = null;
+    _currentPosition = null;
   }
 }
 
