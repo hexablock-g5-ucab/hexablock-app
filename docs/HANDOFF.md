@@ -201,3 +201,6 @@ Pending-score submission and release-device validation are follow-ups. See [AI-0
 
 ### Next recommended phase
 Decide with the team whether the profile tooltip should follow the session.
+## Role B (Role C review) · Tray drag-and-drop for Lines & Sort · 2026-12-08
+
+`HexBoardView` exposes optional `enableTrayDrops = false` wrapping clipped hex cells in `DragTarget<int>` (`BoardGesture(kind: GestureKind.drag, trayIndex, to)`), while `HexaLinesModule` / `LinesMoveInput` and `HexaSortModule` / `SortMoveInput` wrap occupied tray slots in `Draggable<int>` with centered floating previews and keep `InkWell` tap-to-place intact (`GestureKind.tap` + `GestureKind.drag`). Merge (`enableSwipes: true`, `enableTrayDrops: false`) is unchanged. Next: review together with `#60` and `#57`, verify on release APK, then promote `develop` -> `main` and tag `v1.0.0`.
