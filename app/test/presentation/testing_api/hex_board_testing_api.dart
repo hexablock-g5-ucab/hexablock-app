@@ -76,6 +76,56 @@ final class HexBoardTestApi {
     return this;
   }
 
+  Future<HexBoardTestApi> givenDropEnabledBoardWithTray(
+    WidgetTester tester,
+  ) async {
+    _gestures.clear();
+    _cells = HexBoardMother.emptyRadiusTwo();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              SizedBox(
+                width: 300,
+                height: 300,
+                child: HexBoardView<TileColor>(
+                  cells: _cells,
+                  renderer: _renderer,
+                  enableTrayDrops: true,
+                  cellKeyPrefix: 'board-cell',
+                  onGesture: _gestures.add,
+                ),
+              ),
+              Draggable<int>(
+                data: 2,
+                feedback: const SizedBox(width: 40, height: 40),
+                child: Container(
+                  key: const Key('tray-item-2'),
+                  width: 60,
+                  height: 60,
+                  color: Colors.amber,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return this;
+  }
+
+  Future<HexBoardTestApi> whenDraggingTrayItemToOriginCell(
+    WidgetTester tester,
+  ) async {
+    final from = tester.getCenter(find.byKey(const Key('tray-item-2')));
+    final to = tester.getCenter(find.byKey(const ValueKey('board-cell-0-0')));
+    await tester.dragFrom(from, to - from);
+    await tester.pumpAndSettle();
+    return this;
+  }
+
   Future<HexBoardTestApi> whenSlowDraggingOnBoard(
     WidgetTester tester,
     Offset offset,
@@ -143,6 +193,17 @@ final class HexBoardTestApi {
     expect(_gestures, hasLength(1));
     expect(_gestures.single.kind, GestureKind.tap);
     expect(_gestures.single.to, expected);
+    return this;
+  }
+
+  HexBoardTestApi thenRecordedDragIs({
+    required int trayIndex,
+    required HexCoord to,
+  }) {
+    expect(_gestures, hasLength(1));
+    expect(_gestures.single.kind, GestureKind.drag);
+    expect(_gestures.single.trayIndex, trayIndex);
+    expect(_gestures.single.to, to);
     return this;
   }
 

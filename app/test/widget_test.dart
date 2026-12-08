@@ -133,4 +133,36 @@ void main() {
       expect(updatedBestText, contains('40'));
     },
   );
+
+  testWidgets('should_consume_piece_when_dragged_from_tray_to_board_center', (
+    tester,
+  ) async {
+    // Arrange
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1200);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.byKey(const Key('open-lines')));
+    await tester.pumpAndSettle();
+    final start = find.byKey(const Key('lines-play'));
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    final slot = find.byKey(const Key('lines-slot-0'));
+    final center = find.byKey(const Key('lines-cell-0-0'));
+    final score = find.byKey(const Key('lines-score'));
+    final initialScore = tester.widget<Text>(score).data;
+
+    // Act
+    final from = tester.getCenter(slot);
+    final to = tester.getCenter(center);
+    await tester.dragFrom(from, to - from);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(slot, findsNothing);
+    expect(tester.widget<Text>(score).data, isNot(initialScore));
+    expect(tester.takeException(), isNull);
+  });
 }
