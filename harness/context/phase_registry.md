@@ -34,4 +34,4 @@ type: context
 | P12-b merge playable ui | 2026-12-05 | UC-001, FR-005, FR-006, FR-011, FR-014 | JonathC-snc | feat/b-merge-ui | #52 · AI-043 | in review (Option B applied; 8/8 mutations killed) |
 | P13-b audio infrastructure & assets | 2026-12-06 | FR-013 | JonathC-snc | feat/b-audio-manager | #54 · AI-044 | in review (13/13 mutations killed) |
 | Suite integration | 2026-12-06 | UC-001–005 / FR-001–002, FR-005, FR-007, FR-013–014, FR-017–018 | Sebastián | feat/c-suite-integration | #55 · AI-045 | integration review; device check pending |
-| P13-b audio playback & sort badge fix | 2026-12-07 | FR-007, FR-013 | JonathC-snc | fix/b-audio-and-sort-badge | AI-048 (PR pending) | local green |
+| P13-b audio playback & sort badge fix | 2026-12-07 | FR-007, FR-013 | JonathC-snc | fix/b-audio-and-sort-badge | #58 · AI-048 | in review |
