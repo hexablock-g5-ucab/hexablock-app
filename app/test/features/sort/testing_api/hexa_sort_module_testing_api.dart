@@ -93,6 +93,20 @@ final class HexaSortModuleTestingApi {
     return this;
   }
 
+  Future<HexaSortModuleTestingApi> whenDraggingSlotToCell(
+    int slotIndex,
+    HexCoord coord,
+  ) async {
+    _clock.advance(const Duration(seconds: 1));
+    final slotFinder = find.byKey(ValueKey('sort-slot-$slotIndex'));
+    final cellFinder = find.byKey(ValueKey('sort-cell-${coord.q}-${coord.r}'));
+    final from = tester.getCenter(slotFinder);
+    final to = tester.getCenter(cellFinder);
+    await tester.dragFrom(from, to - from);
+    await tester.pumpAndSettle();
+    return this;
+  }
+
   ui.Picture whenPaintingCellWithRenderer({
     required ColorStack stack,
     Size size = const Size(64, 72),

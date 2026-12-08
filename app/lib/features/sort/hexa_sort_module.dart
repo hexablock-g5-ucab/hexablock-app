@@ -141,6 +141,7 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
     return HexBoardView<ColorStack>(
       cells: typedCells,
       renderer: const SortCellRenderer(),
+      enableTrayDrops: true,
       cellKeyPrefix: 'sort-cell',
       cellLabel: (context, c) => context.l10n.sort_cell(c.q, c.r),
       onGesture: ended ? null : vm.onGesture,
@@ -172,27 +173,13 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
                     key: stack == null ? null : ValueKey('sort-slot-$index'),
                     label: text.sort_trayStack(index + 1, stack?.length ?? 0),
                     selected: selectedSlot == index,
-                    child: InkWell(
-                      onTap: stack == null
-                          ? null
-                          : () {
-                              moveInput.selectSlot(
-                                index,
-                                isFreshMatch: isFreshMatch,
-                              );
-                              vm.notifyControlsChanged();
-                            },
-                      child: ColoredBox(
-                        color: selectedSlot == index
-                            ? _mint
-                            : const Color(0xffdddacf),
-                        child: SizedBox(
-                          height: 80,
-                          child: stack == null
-                              ? null
-                              : _buildTrayPreview(stack),
-                        ),
-                      ),
+                    child: _buildTraySlot(
+                      index: index,
+                      stack: stack,
+                      selected: selectedSlot == index,
+                      isFreshMatch: isFreshMatch,
+                      moveInput: moveInput,
+                      vm: vm,
                     ),
                   ),
                 ),
@@ -217,6 +204,50 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
     final completed = ui.lastEvents.whereType<StackCompleted>().length;
     if (completed > 0) return text.sort_stacksCleared(completed);
     return null;
+  }
+
+  static Widget _buildTraySlot({
+    required int index,
+    required ColorStack? stack,
+    required bool selected,
+    required bool isFreshMatch,
+    required SortMoveInput moveInput,
+    required GameViewModel<PlaceStack> vm,
+  }) {
+    final slotTile = InkWell(
+      onTap: stack == null
+          ? null
+          : () {
+              moveInput.selectSlot(index, isFreshMatch: isFreshMatch);
+              vm.notifyControlsChanged();
+            },
+      child: ColoredBox(
+        color: selected ? _mint : const Color(0xffdddacf),
+        child: SizedBox(
+          height: 80,
+          child: stack == null ? null : _buildTrayPreview(stack),
+        ),
+      ),
+    );
+    if (stack == null) return slotTile;
+    return Draggable<int>(
+      data: index,
+      dragAnchorStrategy: (_, _, _) => const Offset(36, 40),
+      onDragStarted: () {
+        moveInput.selectSlot(index, isFreshMatch: isFreshMatch);
+        vm.notifyControlsChanged();
+      },
+      feedback: Material(
+        type: MaterialType.transparency,
+        child: SizedBox(
+          width: 72,
+          height: 80,
+          child: IgnorePointer(child: _buildTrayPreview(stack)),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.35, child: slotTile),
+      child: slotTile,
+    );
   }
 
   static Widget _buildTrayPreview(ColorStack stack) => HexBoardView<ColorStack>(

@@ -111,6 +111,47 @@ void main() {
       api.thenMoveIsNull();
     });
 
+    test('should_produce_place_stack_from_drag_gesture_using_dragged_slot', () {
+      // Arrange
+      final api = SortMoveInputTestingApi()
+          .givenMoveInput(initialElapsed: const Duration(seconds: 4))
+          .givenSlotSelected(0)
+          .givenClockAdvanced(const Duration(seconds: 2));
+
+      // Act
+      api.whenSendingGesture(
+        const BoardGesture(
+          kind: GestureKind.drag,
+          to: HexCoord(1, -1),
+          trayIndex: 2,
+        ),
+      );
+
+      // Assert
+      api.thenMoveProduced(
+        trayIndex: 2,
+        coord: const HexCoord(1, -1),
+        elapsed: const Duration(seconds: 6),
+      );
+    });
+
+    test('should_return_null_when_drag_gesture_tray_index_is_out_of_range', () {
+      // Arrange
+      final api = SortMoveInputTestingApi().givenMoveInput();
+
+      // Act
+      api.whenSendingGesture(
+        const BoardGesture(
+          kind: GestureKind.drag,
+          to: HexCoord(0, 0),
+          trayIndex: 3,
+        ),
+      );
+
+      // Assert
+      api.thenMoveIsNull();
+    });
+
     test('should_throw_range_error_when_selecting_negative_slot', () {
       // Arrange
       final api = SortMoveInputTestingApi().givenMoveInput();

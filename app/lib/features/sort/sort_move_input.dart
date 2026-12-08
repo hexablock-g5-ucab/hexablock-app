@@ -40,13 +40,13 @@ final class SortMoveInput implements IMoveInput<PlaceStack> {
 
   @override
   PlaceStack? toMove(BoardGesture gesture, UiState ui) {
-    final slot = _selectedTrayIndex ?? gesture.trayIndex;
+    final slot = switch (gesture.kind) {
+      GestureKind.drag => gesture.trayIndex,
+      GestureKind.tap => _selectedTrayIndex ?? gesture.trayIndex,
+      GestureKind.swipe => null,
+    };
     final coord = gesture.to;
-    if (gesture.kind != GestureKind.tap ||
-        coord == null ||
-        slot == null ||
-        slot < 0 ||
-        slot > 2) {
+    if (coord == null || slot == null || slot < 0 || slot > 2) {
       return null;
     }
     _moveIssued = true;

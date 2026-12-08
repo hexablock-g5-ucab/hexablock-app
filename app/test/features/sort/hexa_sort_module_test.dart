@@ -92,6 +92,21 @@ void main() {
     );
 
     testWidgets(
+      'should_place_stack_on_empty_cell_when_dragged_from_tray_slot',
+      (WidgetTester tester) async {
+        // Arrange
+        final api = await HexaSortModuleTestingApi(tester)
+            .givenStartedGame(setup: SortUiMother.scoreLevel());
+
+        // Act
+        await api.whenDraggingSlotToCell(0, const HexCoord(0, 0));
+
+        // Assert
+        api.thenTraySlotCleared(0);
+      },
+    );
+
+    testWidgets(
       'should_show_choose_stack_hint_when_tapping_board_without_selection',
       (WidgetTester tester) async {
         // Arrange
