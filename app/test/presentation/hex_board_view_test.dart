@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 
 import 'testing_api/hex_board_testing_api.dart';
 
@@ -61,6 +62,73 @@ void main() {
 
       // Assert
       api.thenRendererPaintedOnce();
+    });
+
+    for (final (name, dx, dy) in const [
+      ('east', 40.0, 0.0),
+      ('northEast', 20.0, -35.0),
+      ('northWest', -20.0, -35.0),
+      ('west', -40.0, 0.0),
+      ('southWest', -20.0, 35.0),
+      ('southEast', 20.0, 35.0),
+    ]) {
+      test('should_map_the_displacement_drag_to_$name', () {
+        // Arrange
+        final api = HexBoardTestApi();
+
+        // Act
+        api.whenDraggingDisplacement(dx, dy);
+
+        // Assert
+        api.thenDirectionIs(name);
+      });
+    }
+
+    test(
+      'should_ignore_displacement_when_shorter_than_minimum_swipe_distance',
+      () {
+        // Arrange
+        final api = HexBoardTestApi();
+
+        // Act
+        api.whenDraggingDisplacement(12, 0);
+
+        // Assert
+        api.thenNoDirection();
+      },
+    );
+
+    testWidgets(
+      'should_emit_diagonal_swipe_on_slow_drag_inside_scrollable_without_scrolling',
+      (tester) async {
+        // Arrange
+        final api = await HexBoardTestApi().givenSwipeableBoardInScrollable(
+          tester,
+        );
+
+        // Act
+        await api.whenSlowDraggingOnBoard(tester, const Offset(28, -50));
+
+        // Assert
+        api
+            .thenRecordedSwipeIs(HexDirection.northEast)
+            .thenScrollableDidNotMove();
+      },
+    );
+
+    testWidgets('should_still_emit_tap_when_swipe_board_receives_tap', (
+      tester,
+    ) async {
+      // Arrange
+      final api = await HexBoardTestApi().givenSwipeableBoardInScrollable(
+        tester,
+      );
+
+      // Act
+      await api.whenTappingOriginCell(tester);
+
+      // Assert
+      api.thenRecordedTapIs(const HexCoord(0, 0));
     });
   });
 }
