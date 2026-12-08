@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../presentation/game/hex_board_view.dart';
 import 'sort_palette.dart';
 
-/// Renders a [ColorStack] bottom-to-top inside a hexagonal tile with a count
-/// badge centered on top of the stack.
+/// Renders a [ColorStack] bottom-to-top inside a hexagonal tile with a
+/// top-color consecutive run badge centered on top of the stack.
 final class SortCellRenderer implements CellRenderer<ColorStack> {
   const SortCellRenderer();
+
+  /// Number displayed in the badge: the top-color run that triggers clears.
+  static int badgeCountFor(ColorStack cell) => cell.topRun;
 
   static const Color _tileBase = Color(0xff184b49);
   static const Color _divider = Color(0xff123e3d);
@@ -47,7 +50,7 @@ final class SortCellRenderer implements CellRenderer<ColorStack> {
       }
     }
 
-    _paintCountBadge(canvas, size, cell.length);
+    _paintCountBadge(canvas, size, badgeCountFor(cell));
   }
 
   static void _paintCountBadge(Canvas canvas, Size size, int count) {
