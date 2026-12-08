@@ -3,13 +3,12 @@
 From the repository root, run `flutter pub get`. Then run `flutter run` and `flutter test`
 from `app/`.
 
-- [AppProviders](lib/composition/app_providers.dart) registers Lines and decorates the gameplay use cases.
-- [GameScreen](lib/presentation/screens/game_screen.dart) hosts the shared gameplay screen.
-- [HexBoardView](lib/presentation/game/hex_board_view.dart) renders the shared board.
-- [Localization](lib/l10n/) contains the English and Spanish catalogs.
+- [SuiteComposition](lib/composition/suite_composition.dart) and [AppProviders](lib/composition/app_providers.dart) register **Hexa Lines**, **Hexa Sort** and **Hexa Merge**, decorate all application use cases with `LoggingUseCase`, start shared background audio and connect Settings, Auth and Ranking.
+- [GameScreen](lib/presentation/screens/game_screen.dart) hosts the shared gameplay screen across all variants.
+- [HexBoardView](lib/presentation/game/hex_board_view.dart) renders the shared axial board with per-variant `CellRenderer<TCell>` strategies.
+- [Localization](lib/l10n/) contains the English and Spanish catalogs, switchable live in Settings (`SettingsController`).
 
-Lines is playable offline. Persistent records and account and leaderboard screens are pending
-integration.
+All three assessed variants are playable offline with Drift/SQLite persistence, level fallback and background score/progress synchronisation against the deployed API.
 
 ## API address
 
