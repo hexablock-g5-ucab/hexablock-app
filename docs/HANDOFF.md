@@ -158,3 +158,7 @@ Sort uses the API with bundled levels as fallback, and the picker shares the
 match progress repository. Ranking gets Sort level IDs from the same level
 loader. The suite starts platform music through FlutterSoundPlayer (#54) and shares mute with Settings.
 Pending-score submission and release-device validation are follow-ups. See [AI-045](ai-log/AI-045.md).
+
+## Role B · Audio focus, SFX pool, music race & Sort topRun badge · 2026-12-07
+
+`AudioManager` now serializes `startMusic()`, `stopMusic()`, and `setMuted()` transitions via `_scheduleMusicStep`/`_musicRevision` (stopping music strictly after in-flight startup finishes when muted mid-flight, discarding stale queued starts, and awaiting pending steps in `dispose()`), and skips unmapped `ScoreChanged` events so `default_event.wav` no longer overlaps clear/victory sounds. `FlutterSoundPlayer` configures explicit `AudioContext` (`AndroidAudioFocus.none` for SFX, `AndroidAudioFocus.gain` for BGM, `mixWithOthers` on iOS) with a bounded 4-deck `PlayerMode.mediaPlayer` SFX pool (`ADR-0007` updated). In Hexa Sort, `SortCellRenderer.badgeCountFor` renders `cell.topRun` instead of `cell.length`, and `HexaSortModule.sounds` maps `GoalReached` alongside `GameEnded`. Next: rebase/verify on real Android hardware together with `#55`/`#56` integration and follow up with board swipe gesture improvements in `HexBoardView`.
