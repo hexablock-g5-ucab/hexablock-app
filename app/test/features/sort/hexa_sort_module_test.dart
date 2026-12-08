@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 import 'package:hexablock/features/sort/hexa_sort_module.dart';
+import 'package:hexablock/features/sort/sort_cell_renderer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'mothers/sort_ui_mother.dart';
@@ -215,5 +216,32 @@ void main() {
         expect(bytes.buffer.asUint8List().any((b) => b != 0), isTrue);
       },
     );
+
+    test('should_display_top_color_run_instead_of_total_length_on_mixed_sort_stack', () {
+      // Arrange: bottom blue chip + 9 top red chips (length 10, topRun 9)
+      final mixedStack = ColorStack(<TileColor>[
+        TileColor.blue,
+        ...List<TileColor>.filled(9, TileColor.red),
+      ]);
+
+      // Act
+      final badgeCount = SortCellRenderer.badgeCountFor(mixedStack);
+
+      // Assert
+      expect(mixedStack.length, 10);
+      expect(badgeCount, 9);
+    });
+
+    test('should_map_victory_and_end_events_in_sort_sounds', () {
+      // Arrange
+      final module = HexaSortModule(clockFactory: FakeClock.new);
+
+      // Act
+      final sounds = module.sounds;
+
+      // Assert
+      expect(sounds[GameEnded], 'audio/sort_end.wav');
+      expect(sounds[GoalReached], 'audio/sort_end.wav');
+    });
   });
 }

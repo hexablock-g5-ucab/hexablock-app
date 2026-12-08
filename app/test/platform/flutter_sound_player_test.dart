@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock/platform/flutter_sound_player.dart';
 
@@ -144,6 +145,88 @@ void main() {
       // Assert
       expect(effectDeck.disposeCount, 1);
       expect(musicDeck.disposeCount, 1);
+    });
+
+    test('should_configure_effect_context_without_android_audio_focus_and_music_with_gain', () {
+      // Arrange
+      final effectCtx = FlutterSoundPlayer.effectAudioContext;
+      final musicCtx = FlutterSoundPlayer.musicAudioContext;
+
+      // Act & Assert
+      expect(effectCtx.android.audioFocus, AndroidAudioFocus.none);
+      expect(effectCtx.android.contentType, AndroidContentType.sonification);
+      expect(
+        effectCtx.iOS.options,
+        contains(AVAudioSessionOptions.mixWithOthers),
+      );
+      expect(musicCtx.android.audioFocus, AndroidAudioFocus.gain);
+      expect(musicCtx.android.contentType, AndroidContentType.music);
+      expect(
+        musicCtx.iOS.options,
+        contains(AVAudioSessionOptions.mixWithOthers),
+      );
+    });
+
+    test('should_rotate_across_bounded_effect_deck_pool_when_multiple_effects_play', () async {
+      // Arrange
+      final createdDecks = <_FakeAudioDeck>[];
+      final player = FlutterSoundPlayer(
+        effectPoolSize: 2,
+        createEffectDeck: () {
+          final deck = _FakeAudioDeck();
+          createdDecks.add(deck);
+          return deck;
+        },
+      );
+
+      // Act
+      await player.playEffect('audio/lines_place.wav');
+      await player.playEffect('audio/lines_clear.wav');
+      await player.playEffect('audio/sort_transfer.wav');
+
+      // Assert
+      expect(createdDecks, hasLength(2));
+      expect(createdDecks[0].played, const <({String path, bool loop})>[
+        (path: 'audio/lines_place.wav', loop: false),
+        (path: 'audio/sort_transfer.wav', loop: false),
+      ]);
+      expect(createdDecks[1].played, const <({String path, bool loop})>[
+        (path: 'audio/lines_clear.wav', loop: false),
+      ]);
+    });
+
+    test(
+      'should_dispose_all_pooled_effect_decks_and_music_deck_when_disposed',
+      () async {
+        // Arrange
+        final effectDecks = <_FakeAudioDeck>[];
+        final musicDeck = _FakeAudioDeck();
+        final player = FlutterSoundPlayer(
+          effectPoolSize: 2,
+          createEffectDeck: () {
+            final deck = _FakeAudioDeck();
+            effectDecks.add(deck);
+            return deck;
+          },
+          createMusicDeck: () => musicDeck,
+        );
+        await player.playEffect('audio/lines_place.wav');
+        await player.playEffect('audio/lines_clear.wav');
+        await player.playMusic('audio/bgm_loop.wav');
+
+        // Act
+        await player.dispose();
+
+        // Assert
+        expect(effectDecks, hasLength(2));
+        expect(effectDecks.every((deck) => deck.disposeCount == 1), isTrue);
+        expect(musicDeck.disposeCount, 1);
+      },
+    );
+
+    test('should_reject_non_positive_effect_pool_size', () {
+      // Arrange, Act & Assert
+      expect(() => FlutterSoundPlayer(effectPoolSize: 0), throwsArgumentError);
     });
   });
 }

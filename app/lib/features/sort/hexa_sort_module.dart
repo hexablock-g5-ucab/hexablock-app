@@ -73,6 +73,7 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
   Map<Type, String> get sounds => const <Type, String>{
     StackTransferred: 'audio/sort_transfer.wav',
     StackCompleted: 'audio/sort_complete.wav',
+    GoalReached: 'audio/sort_end.wav',
     GameEnded: 'audio/sort_end.wav',
   };
 
