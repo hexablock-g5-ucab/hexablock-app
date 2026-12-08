@@ -24,7 +24,8 @@ class AudioManager {
   final String? _musicAsset;
   bool _muted;
   bool _musicRequested = false;
-  Future<void> _musicOperations = Future<void>.value();
+  Future<void>? _musicInFlight;
+  int _musicRevision = 0;
 
   bool get isMuted => _muted;
 
@@ -35,9 +36,14 @@ class AudioManager {
     _sounds.addAll(sounds);
   }
 
-  /// Resolves the mapped asset for [event], falling back to the default sound.
-  String? assetFor(GameEvent event) =>
-      _sounds[event.runtimeType] ?? _defaultSound;
+  /// Resolves the mapped asset for [event], ignoring unmapped [ScoreChanged]
+  /// so score bookkeeping never overrides move, clear, or outcome sounds.
+  String? assetFor(GameEvent event) {
+    final mapped = _sounds[event.runtimeType];
+    if (mapped != null) return mapped;
+    if (event is ScoreChanged) return null;
+    return _defaultSound;
+  }
 
   /// Plays the sound effect mapped to [event] unless muted or unmapped.
   void onEvent(GameEvent event) {
@@ -51,15 +57,13 @@ class AudioManager {
   void startMusic() {
     _musicRequested = true;
     if (_muted) return;
-    final asset = _musicAsset;
-    if (asset == null || asset.trim().isEmpty) return;
-    _runMusic(() => _player.playMusic(asset));
+    _enqueueMusicPlay();
   }
 
   /// Stops looping background music and clears any pending resume on unmute.
   void stopMusic() {
     _musicRequested = false;
-    _runMusic(_player.stopMusic);
+    _scheduleMusicStep((_) => _player.stopMusic());
   }
 
   /// Mutes or unmutes audio, stopping or resuming requested background music.
@@ -67,29 +71,62 @@ class AudioManager {
     if (_muted == muted) return;
     _muted = muted;
     if (_muted) {
-      _runMusic(_player.stopMusic);
+      _scheduleMusicStep((_) => _player.stopMusic());
       return;
     }
     if (_musicRequested) {
-      final asset = _musicAsset;
-      if (asset != null && asset.trim().isNotEmpty) {
-        _runMusic(() => _player.playMusic(asset));
-      }
+      _enqueueMusicPlay();
     }
   }
 
-  /// Releases underlying audio resources and clears active music state.
+  /// Releases underlying audio resources after awaiting pending music steps.
   Future<void> dispose() async {
     _musicRequested = false;
-    await _musicOperations;
+    _musicRevision++;
+    final pending = _musicInFlight;
+    if (pending != null) {
+      await pending.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    }
     await _player.dispose();
   }
 
-  /// A mute or stop must run after any in-flight platform start.
-  void _runMusic(Future<void> Function() action) {
-    final operation = _musicOperations.then((_) => action());
-    _musicOperations = operation.catchError((Object _) {});
-    _runSafely(() => operation);
+  void _enqueueMusicPlay() {
+    final asset = _musicAsset;
+    if (asset == null || asset.trim().isEmpty) return;
+    _scheduleMusicStep((revision) async {
+      if (_muted || !_musicRequested || revision != _musicRevision) return;
+      await _player.playMusic(asset);
+    });
+  }
+
+  void _scheduleMusicStep(Future<void> Function(int revision) action) {
+    final revision = ++_musicRevision;
+    final previous = _musicInFlight;
+    final settledPrevious = previous?.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    final run = settledPrevious == null
+        ? Future<void>.sync(() => action(revision))
+        : settledPrevious.then(
+            (_) => Future<void>.sync(() => action(revision)),
+          );
+    final guarded = run.then(
+      (_) {},
+      onError: (Object error, StackTrace stack) {
+        if (error is! Exception) {
+          Error.throwWithStackTrace(error, stack);
+        }
+      },
+    );
+    late final Future<void> current;
+    current = guarded.whenComplete(() {
+      if (identical(_musicInFlight, current)) {
+        _musicInFlight = null;
+      }
+    });
+    _musicInFlight = current;
+    unawaited(current);
   }
 
   void _runSafely(Future<void> Function() action) {

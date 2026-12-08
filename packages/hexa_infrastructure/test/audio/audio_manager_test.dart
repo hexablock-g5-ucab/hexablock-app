@@ -1,3 +1,4 @@
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 import 'package:test/test.dart';
 
@@ -59,6 +60,39 @@ void main() {
 
         // Assert
         api.thenRegisteredEffectPlayedWhileUnmuted('audio/merge_combine.wav');
+      },
+    );
+
+    test(
+      'should_ignore_unmapped_score_changed_even_when_default_sound_is_set',
+      () async {
+        // Arrange
+        final api = AudioManagerTestApi().givenManager(
+          defaultSound: AudioManager.defaultEventSound,
+        );
+
+        // Act
+        await api.whenUnmappedScoreChangedOccurs();
+
+        // Assert
+        api.thenNoEffectWasPlayed();
+      },
+    );
+
+    test(
+      'should_play_mapped_score_changed_when_explicitly_registered',
+      () async {
+        // Arrange
+        final api = AudioManagerTestApi().givenManager(
+          sounds: const <Type, String>{ScoreChanged: 'audio/lines_clear.wav'},
+          defaultSound: AudioManager.defaultEventSound,
+        );
+
+        // Act
+        await api.whenScoreChangedOccurs();
+
+        // Assert
+        api.thenEffectWasPlayed('audio/lines_clear.wav');
       },
     );
 
@@ -167,6 +201,39 @@ void main() {
 
         // Assert
         api.thenMusicDidNotReplay(AudioManager.defaultMusicAsset);
+      },
+    );
+
+    test(
+      'should_stop_music_after_inflight_start_completes_when_muted_mid_startup',
+      () async {
+        // Arrange
+        final api = await AudioManagerTestApi()
+            .givenManager()
+            .givenPausedPlayMusic()
+            .givenStartedInFlightMusic();
+
+        // Act
+        await api.whenMutingWhileMusicCompletes();
+
+        // Assert
+        api.thenMusicStoppedStrictlyAfterInflightStart();
+      },
+    );
+
+    test(
+      'should_skip_stale_start_music_when_muted_before_queued_start_runs',
+      () async {
+        // Arrange
+        final api = await AudioManagerTestApi()
+            .givenManager()
+            .givenPausedStopMusicAfterStart();
+
+        // Act
+        await api.whenUnmutingThenMutingBeforeStopFinishes();
+
+        // Assert
+        api.thenStalePlayWasSkippedWhileMuted(AudioManager.defaultMusicAsset);
       },
     );
   });
