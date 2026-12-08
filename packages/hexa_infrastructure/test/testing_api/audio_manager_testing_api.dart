@@ -73,6 +73,26 @@ final class AudioManagerTestApi {
     return this;
   }
 
+  AudioManagerTestApi givenPausedPlayMusic() {
+    _player.playMusicGate = Completer<void>();
+    return this;
+  }
+
+  Future<AudioManagerTestApi> givenStartedInFlightMusic() async {
+    _manager.startMusic();
+    await _flushQueue();
+    return this;
+  }
+
+  Future<AudioManagerTestApi> givenPausedStopMusicAfterStart() async {
+    _manager.startMusic();
+    await _flushQueue();
+    _player.stopMusicGate = Completer<void>();
+    _manager.setMuted(true);
+    await _flushQueue();
+    return this;
+  }
+
   Future<AudioManagerTestApi> whenMappedEventOccurs() async {
     _manager.onEvent(MappedAudioEvent());
     await Future<void>.delayed(Duration.zero);
@@ -111,7 +131,7 @@ final class AudioManagerTestApi {
   Future<AudioManagerTestApi> whenMutingDuringMusicStartup() async {
     _manager.setMuted(true);
     _player.musicStartup!.complete();
-    await Future<void>.delayed(Duration.zero);
+    await _flushQueue();
     return this;
   }
 
@@ -134,8 +154,41 @@ final class AudioManagerTestApi {
 
   Future<AudioManagerTestApi> whenSettingMuted(bool muted) async {
     _manager.setMuted(muted);
-    await Future<void>.delayed(Duration.zero);
+    await _flushQueue();
     return this;
+  }
+
+  Future<AudioManagerTestApi> whenMutingWhileMusicCompletes() async {
+    _manager.setMuted(true);
+    _player.playMusicGate!.complete();
+    await _flushQueue();
+    return this;
+  }
+
+  Future<AudioManagerTestApi> whenUnmutingThenMutingBeforeStopFinishes() async {
+    _manager.setMuted(false);
+    _manager.setMuted(true);
+    _player.stopMusicGate!.complete();
+    await _flushQueue();
+    return this;
+  }
+
+  Future<AudioManagerTestApi> whenUnmappedScoreChangedOccurs() async {
+    _manager.onEvent(ScoreChanged(const Score(10)));
+    await _flushQueue();
+    return this;
+  }
+
+  Future<AudioManagerTestApi> whenScoreChangedOccurs() async {
+    _manager.onEvent(ScoreChanged(const Score(10)));
+    await _flushQueue();
+    return this;
+  }
+
+  Future<void> _flushQueue() async {
+    for (var i = 0; i < 6; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
   }
 
   Future<AudioManagerTestApi> whenDisposing() async {
@@ -205,5 +258,22 @@ final class AudioManagerTestApi {
   void thenDisposedAndMusicCleared() {
     expect(_manager.isMusicActive, isFalse);
     expect(_player.disposeCalls, 1);
+  }
+
+  void thenMusicStoppedStrictlyAfterInflightStart() {
+    expect(_manager.isMuted, isTrue);
+    expect(_manager.isMusicActive, isFalse);
+    expect(_player.stopMusicCalls, 1);
+    expect(_player.musicTimeline, const <String>[
+      'playMusic:start',
+      'playMusic:done',
+      'stopMusic',
+    ]);
+  }
+
+  void thenStalePlayWasSkippedWhileMuted(String expectedAsset) {
+    expect(_manager.isMuted, isTrue);
+    expect(_manager.isMusicActive, isFalse);
+    expect(_player.musicCalls, <String>[expectedAsset]);
   }
 }
