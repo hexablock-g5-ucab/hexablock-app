@@ -130,5 +130,21 @@ void main() {
       // Assert
       api.thenRecordedTapIs(const HexCoord(0, 0));
     });
+
+    testWidgets(
+      'should_emit_drag_gesture_when_tray_item_is_dropped_on_board_cell',
+      (tester) async {
+        // Arrange
+        final api = await HexBoardTestApi().givenDropEnabledBoardWithTray(
+          tester,
+        );
+
+        // Act
+        await api.whenDraggingTrayItemToOriginCell(tester);
+
+        // Assert
+        api.thenRecordedDragIs(trayIndex: 2, to: const HexCoord(0, 0));
+      },
+    );
   });
 }

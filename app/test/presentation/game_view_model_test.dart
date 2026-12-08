@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexablock/presentation/game/game_ui_models.dart';
+import 'package:hexablock/presentation/game/hexa_lines_module.dart';
 
 import 'testing_api/game_view_model_testing_api.dart';
 
@@ -166,5 +169,53 @@ void main() {
             elapsed: const Duration(seconds: 15),
           );
     });
+
+    test('should_preserve_rotation_when_dragging_preselected_lines_slot', () {
+      // Arrange
+      final input = LinesMoveInput()
+        ..selectSlot(1)
+        ..rotateClockwise();
+
+      // Act
+      final move = input.toMove(
+        const BoardGesture(
+          kind: GestureKind.drag,
+          trayIndex: 1,
+          to: HexCoord(0, 0),
+        ),
+        const UiState(),
+      );
+
+      // Assert
+      expect(move?.trayIndex, 1);
+      expect(move?.anchor, const HexCoord(0, 0));
+      expect(move?.rotation, 1);
+    });
+
+    test(
+      'should_use_dragged_slot_with_zero_rotation_when_dragging_different_slot',
+      () {
+        // Arrange
+        final input = LinesMoveInput()
+          ..selectSlot(0)
+          ..rotateClockwise()
+          ..rotateClockwise();
+
+        // Act
+        final move = input.toMove(
+          const BoardGesture(
+            kind: GestureKind.drag,
+            trayIndex: 2,
+            to: HexCoord(1, -1),
+          ),
+          const UiState(),
+        );
+
+        // Assert
+        expect(move?.trayIndex, 2);
+        expect(move?.anchor, const HexCoord(1, -1));
+        expect(move?.rotation, 0);
+      },
+    );
   });
 }

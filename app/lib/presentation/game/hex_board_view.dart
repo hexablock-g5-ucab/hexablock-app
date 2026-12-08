@@ -28,6 +28,7 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
     required this.renderer,
     this.onGesture,
     this.enableSwipes = false,
+    this.enableTrayDrops = false,
     this.cellKeyPrefix,
     this.cellLabel,
     this.emptyColor = const Color(0xff336360),
@@ -37,6 +38,7 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
   final CellRenderer<TCell> renderer;
   final void Function(BoardGesture)? onGesture;
   final bool enableSwipes;
+  final bool enableTrayDrops;
   final String? cellKeyPrefix;
   final String Function(BuildContext context, HexCoord coord)? cellLabel;
   final Color emptyColor;
@@ -107,33 +109,10 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
                 ),
                 child: ClipPath(
                   clipper: const _HexTileClipper(),
-                  child: CustomPaint(
-                    painter: _CellPainter<TCell>(
-                      renderer: renderer,
-                      cell: cell,
-                      emptyColor: emptyColor,
-                    ),
-                    child: emit == null
-                        ? null
-                        : Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              key: cellKeyPrefix == null
-                                  ? null
-                                  : ValueKey(
-                                      '$cellKeyPrefix-${cell.coord.q}-${cell.coord.r}',
-                                    ),
-                              onTap: () => emit(
-                                BoardGesture(
-                                  kind: GestureKind.tap,
-                                  to: cell.coord,
-                                ),
-                              ),
-                              child: Semantics(
-                                label: cellLabel?.call(context, cell.coord),
-                              ),
-                            ),
-                          ),
+                  child: _buildCellTile(
+                    context: context,
+                    cell: cell,
+                    emit: emit,
                   ),
                 ),
               ),
@@ -166,6 +145,53 @@ class HexBoardView<TCell extends Object> extends StatelessWidget {
           child: board,
         );
       },
+    );
+  }
+
+  Widget _buildCellTile({
+    required BuildContext context,
+    required CellVM<TCell> cell,
+    required void Function(BoardGesture)? emit,
+  }) {
+    final tile = CustomPaint(
+      painter: _CellPainter<TCell>(
+        renderer: renderer,
+        cell: cell,
+        emptyColor: emptyColor,
+      ),
+      child: emit == null
+          ? null
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: cellKeyPrefix == null
+                    ? null
+                    : ValueKey(
+                        '$cellKeyPrefix-${cell.coord.q}-${cell.coord.r}',
+                      ),
+                onTap: () =>
+                    emit(BoardGesture(kind: GestureKind.tap, to: cell.coord)),
+                child: Semantics(label: cellLabel?.call(context, cell.coord)),
+              ),
+            ),
+    );
+    if (emit == null || !enableTrayDrops) return tile;
+    return DragTarget<int>(
+      onWillAcceptWithDetails: (_) => true,
+      onAcceptWithDetails: (details) => emit(
+        BoardGesture(
+          kind: GestureKind.drag,
+          trayIndex: details.data,
+          to: cell.coord,
+        ),
+      ),
+      builder: (_, candidateData, _) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          color: candidateData.isNotEmpty ? const Color(0x44d9f599) : null,
+        ),
+        child: tile,
+      ),
     );
   }
 }

@@ -59,12 +59,20 @@ final class LinesMoveInput implements IMoveInput<PlacePiece> {
 
   @override
   PlacePiece? toMove(BoardGesture gesture, UiState ui) {
-    final slot = _selectedTrayIndex ?? gesture.trayIndex;
+    final slot = switch (gesture.kind) {
+      GestureKind.drag => gesture.trayIndex,
+      GestureKind.tap => _selectedTrayIndex ?? gesture.trayIndex,
+      GestureKind.swipe => null,
+    };
     final anchor = gesture.to;
-    if (gesture.kind != GestureKind.tap || slot == null || anchor == null) {
+    if (slot == null || slot < 0 || slot > 2 || anchor == null) {
       return null;
     }
-    return PlacePiece(trayIndex: slot, anchor: anchor, rotation: _rotation);
+    final pieceRotation =
+        gesture.kind == GestureKind.drag && slot != _selectedTrayIndex
+        ? 0
+        : _rotation;
+    return PlacePiece(trayIndex: slot, anchor: anchor, rotation: pieceRotation);
   }
 }
 
@@ -148,6 +156,7 @@ final class HexaLinesModule
     return HexBoardView<TileColor>(
       cells: typedCells,
       renderer: const LinesCellRenderer(),
+      enableTrayDrops: true,
       cellKeyPrefix: 'lines-cell',
       cellLabel: (context, c) => context.l10n.lines_cell(c.q, c.r),
       onGesture: ended ? null : vm.onGesture,
@@ -178,28 +187,13 @@ final class HexaLinesModule
                     key: piece == null ? null : ValueKey('lines-slot-$index'),
                     label: text.lines_trayPiece(index + 1),
                     selected: selectedSlot == index,
-                    child: InkWell(
-                      onTap: piece == null
-                          ? null
-                          : () {
-                              moveInput.selectSlot(index);
-                              vm.notifyControlsChanged();
-                            },
-                      child: ColoredBox(
-                        color: selectedSlot == index
-                            ? _mint
-                            : const Color(0xffdddacf),
-                        child: SizedBox(
-                          height: 68,
-                          child: piece == null
-                              ? null
-                              : _buildTrayPreview(
-                                  piece.rotated(
-                                    selectedSlot == index ? rotation : 0,
-                                  ),
-                                ),
-                        ),
-                      ),
+                    child: _buildTraySlot(
+                      index: index,
+                      piece: piece,
+                      selected: selectedSlot == index,
+                      rotation: rotation,
+                      moveInput: moveInput,
+                      vm: vm,
                     ),
                   ),
                 ),
@@ -229,6 +223,56 @@ final class HexaLinesModule
     final cleared = ui.lastEvents.whereType<LinesCleared>().firstOrNull?.count;
     if (cleared != null && cleared > 0) return text.lines_cleared(cleared);
     return null;
+  }
+
+  static Widget _buildTraySlot({
+    required int index,
+    required Piece<TileColor>? piece,
+    required bool selected,
+    required int rotation,
+    required LinesMoveInput moveInput,
+    required GameViewModel<PlacePiece> vm,
+  }) {
+    final slotTile = InkWell(
+      onTap: piece == null
+          ? null
+          : () {
+              moveInput.selectSlot(index);
+              vm.notifyControlsChanged();
+            },
+      child: ColoredBox(
+        color: selected ? _mint : const Color(0xffdddacf),
+        child: SizedBox(
+          height: 68,
+          child: piece == null
+              ? null
+              : _buildTrayPreview(piece.rotated(selected ? rotation : 0)),
+        ),
+      ),
+    );
+    if (piece == null) return slotTile;
+    return Draggable<int>(
+      data: index,
+      dragAnchorStrategy: (_, _, _) => const Offset(48, 48),
+      onDragStarted: () {
+        if (!selected) {
+          moveInput.selectSlot(index);
+          vm.notifyControlsChanged();
+        }
+      },
+      feedback: Material(
+        type: MaterialType.transparency,
+        child: SizedBox(
+          width: 96,
+          height: 96,
+          child: IgnorePointer(
+            child: _buildTrayPreview(piece.rotated(selected ? rotation : 0)),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.35, child: slotTile),
+      child: slotTile,
+    );
   }
 
   static Widget _buildTrayPreview(Piece<TileColor> piece) {
