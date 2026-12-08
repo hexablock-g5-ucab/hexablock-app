@@ -166,3 +166,38 @@ Pending-score submission and release-device validation are follow-ups. See [AI-0
 ## Role B (Role C review) · Board swipe displacement & Scrollable priority · 2026-12-08
 
 `HexBoardView` (`app/lib/presentation/game/hex_board_view.dart`) now resolves board swipes via net drag displacement (`directionForDisplacement` >= 24 px) with `directionFor` velocity fallback, wraps swipeable boards in `HitTestBehavior.opaque`, and claims drags at `max(4.0, baseSlop * 0.5)` inside `_EagerSwipePanRecognizer` so normal-speed and diagonal swipes in Hexa Merge reliably beat ancestor `ListView` scrolling while keeping tile taps intact. Pending: Role C review and Android device verification alongside the merged suite integration PRs.
+
+## Role D · account session: sign out (UC-003 A11) · 2026-12-08
+
+### What changed
+- Home's profile button now opens `AccountScreen`. With a stored session it shows the account view ("Signed in", "Sign out"); without one it shows `SignInScreen` as before. Sign out clears the session and returns to Home. If clearing fails (A10), the player stays signed in and sees an error. No player name is shown, because `Session` holds only the token.
+- `hexa_application` has two new use cases, `HasSessionUseCase` and `SignOutUseCase`, which `AuthComposition` decorates with `LoggingUseCase`. No port changed.
+- Fix: after an account is created, the sign-in form now clears earlier field and form errors (`SignInViewModel.clearErrors`), so only the account-created notice shows.
+- 3 new `auth_` strings in EN and ES.
+
+### Files touched
+- `packages/hexa_application/lib/src/use_cases/account_sync_and_leaderboard_use_cases.dart`
+- `app/lib/composition/auth_composition.dart`, `app/lib/composition/suite_composition.dart`
+- `app/lib/presentation/auth/account_view_model.dart` (new), `auth_ui_models.dart`, `sign_in_view_model.dart`
+- `app/lib/presentation/screens/account_screen.dart` (new, part of `sign_in_screen.dart`), `sign_in_screen.dart`
+- `app/lib/l10n/app_en.arb`, `app_es.arb` and the generated `app_localizations*.dart`
+- Tests: `hexa_application` use-case suite and Testing API; `app` `auth_screens_test.dart`, `composition/auth_composition_test.dart`, new `composition/account_session_test.dart`, their Testing APIs and Mothers, and `presentation_architecture_test.dart`
+
+### Verification
+- `dart format --output=none --set-exit-if-changed .` with 0 changed; `flutter analyze` with no issues.
+- Tests: `hexa_application` 65, `hexa_engine` 315, `hexa_infrastructure` 210 and `app` 252 passed. The mutation check is in [AI-050](ai-log/AI-050.md).
+- Manual check: done by Daniel on an Android phone (release APK); the three flows passed.
+
+### New tests
+- `should_report_signed_in_when_a_session_is_stored`, `should_report_signed_out_when_no_session_is_stored`, `should_report_unavailable_when_the_session_cannot_be_read`, `should_clear_the_stored_session_when_the_player_signs_out`, `should_sign_out_when_no_session_is_stored`, `should_report_unavailable_and_keep_the_session_when_clearing_fails`
+- `should_open_the_account_view_when_the_player_is_signed_in`, `should_open_the_sign_in_form_when_the_player_is_signed_out`, `should_clear_the_session_and_return_home_when_the_player_signs_out`, `should_open_the_sign_in_form_when_the_profile_is_reopened_after_signing_out`
+- `should_log_the_sign_out_and_store_no_session_when_the_player_signs_out`
+- `should_clear_the_stale_form_error_when_the_account_is_created`, `should_clear_the_stale_field_errors_when_the_account_is_created`, `should_show_the_account_view_when_a_session_is_stored`, `should_open_the_sign_in_form_when_the_session_cannot_be_read`, `should_keep_the_account_view_and_show_an_error_when_signing_out_fails`, `should_tell_the_caller_without_showing_the_form_when_the_player_signs_out`, `should_sign_out_once_when_the_player_taps_twice`
+
+### Limitations
+- Home's profile tooltip still says "Sign in" when the player is signed in. Changing it means editing `home.dart`.
+- The player's name is not shown, because neither `Session` nor the JWT carries it.
+- The English texts were not checked.
+
+### Next recommended phase
+Decide with the team whether the profile tooltip should follow the session.
