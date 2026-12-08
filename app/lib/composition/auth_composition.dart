@@ -2,6 +2,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 
+import '../presentation/auth/account_view_model.dart';
 import '../presentation/auth/register_view_model.dart';
 import '../presentation/auth/sign_in_view_model.dart';
 import 'app_providers.dart';
@@ -39,6 +40,16 @@ final class AuthComposition {
          SyncProgressUseCase(repo: progress, gateway: progressGateway),
          logger,
        ),
+       _hasSession = AppProviders.decorate(
+         'HasSessionUseCase',
+         HasSessionUseCase(session: session),
+         logger,
+       ),
+       _signOut = AppProviders.decorate(
+         'SignOutUseCase',
+         SignOutUseCase(session: session),
+         logger,
+       ),
        _games = List<GameId>.unmodifiable(games);
 
   /// [games] are the variants whose progress is synced after a sign-in,
@@ -60,6 +71,8 @@ final class AuthComposition {
   final UseCase<LoginRequest, Session> _login;
   final UseCase<RegisterRequest, Unit> _register;
   final UseCase<GameId, Progress> _sync;
+  final UseCase<Unit, bool> _hasSession;
+  final UseCase<Unit, Unit> _signOut;
   final List<GameId> _games;
 
   SignInViewModel createSignInViewModel() =>
@@ -67,4 +80,9 @@ final class AuthComposition {
 
   RegisterViewModel createRegisterViewModel() =>
       RegisterViewModel(register: _register);
+
+  /// The profile route's view model: the account view or the sign-in form
+  /// (UC-003 A4), and sign out (A11).
+  AccountViewModel createAccountViewModel() =>
+      AccountViewModel(hasSession: _hasSession, signOut: _signOut);
 }

@@ -62,6 +62,12 @@ final class AuthInputMother {
     Progress(gameId: const GameId('hexa-lines'), data: {'bestScore': 500}),
   );
 
+  static Result<bool, AppFailure> sessionStored() => const Success(true);
+
+  static Result<bool, AppFailure> noSessionStored() => const Success(false);
+
+  static Result<Unit, AppFailure> signedOut() => const Success(Unit.value);
+
   static Result<O, AppFailure> failure<O>(FailureKind kind) =>
       Failure(AppFailure(kind));
 }

@@ -58,6 +58,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_errorPasswordsDoNotMatch => 'Las contraseñas no coinciden.';
 
   @override
+  String get auth_errorSignOutFailed =>
+      'No se pudo cerrar la sesión. Inténtalo de nuevo.';
+
+  @override
   String get auth_errorUnexpected => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
@@ -92,6 +96,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auth_signInTitle => 'Tu cuenta';
+
+  @override
+  String get auth_signOutAction => 'Cerrar sesión';
+
+  @override
+  String get auth_signedInStatus => 'Sesión iniciada';
 
   @override
   String get common_appTitle => 'HexaBlock Suite';

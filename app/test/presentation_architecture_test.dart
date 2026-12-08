@@ -80,6 +80,7 @@ void main() {
               .where((f) => f.path.endsWith('.dart')),
           File('lib/presentation/screens/sign_in_screen.dart'),
           File('lib/presentation/screens/register_screen.dart'),
+          File('lib/presentation/screens/account_screen.dart'),
         ];
 
         // Act
@@ -94,7 +95,8 @@ void main() {
           isEmpty,
           reason:
               'Auth presentation must go through LoginUseCase, '
-              'RegisterUseCase and SyncProgressUseCase',
+              'RegisterUseCase, SyncProgressUseCase, HasSessionUseCase '
+              'and SignOutUseCase',
         );
       },
     );

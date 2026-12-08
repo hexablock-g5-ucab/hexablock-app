@@ -183,6 +183,12 @@ abstract class AppLocalizations {
   /// **'The passwords do not match.'**
   String get auth_errorPasswordsDoNotMatch;
 
+  /// No description provided for @auth_errorSignOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign out. Try again.'**
+  String get auth_errorSignOutFailed;
+
   /// No description provided for @auth_errorUnexpected.
   ///
   /// In en, this message translates to:
@@ -248,6 +254,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account'**
   String get auth_signInTitle;
+
+  /// No description provided for @auth_signOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get auth_signOutAction;
+
+  /// No description provided for @auth_signedInStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get auth_signedInStatus;
 
   /// No description provided for @common_appTitle.
   ///

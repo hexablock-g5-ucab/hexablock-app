@@ -46,5 +46,21 @@ void main() {
         api.thenTheSignInWasLogged().thenNoLogLineContainsThePassword();
       },
     );
+
+    // A11 + logging aspect: sign out is logged and clears the session
+    test(
+      'should_log_the_sign_out_and_store_no_session_when_the_player_signs_out',
+      () async {
+        // Arrange
+        final api = await AuthCompositionTestApi().givenThePlayerIsSignedIn();
+
+        // Act
+        await api.whenThePlayerSignsOut();
+
+        // Assert
+        await api.thenNoSessionIsStored();
+        api.thenTheSignOutWasLogged().thenNoLogLineContainsTheStoredToken();
+      },
+    );
   });
 }

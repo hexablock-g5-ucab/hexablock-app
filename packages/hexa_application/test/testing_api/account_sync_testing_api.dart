@@ -23,6 +23,8 @@ final class AccountSyncTestApi {
   Result<Progress, AppFailure>? _syncProgressOutcome;
   Result<Unit, AppFailure>? _syncLeaderboardOutcome;
   Result<Leaderboard, AppFailure>? _getLeaderboardOutcome;
+  Result<bool, AppFailure>? _hasSessionOutcome;
+  Result<Unit, AppFailure>? _signOutOutcome;
 
   AccountSyncTestApi givenAuthAcceptsCredentials() {
     _auth.nextSession = AccountSyncMother.issuedSession();
@@ -41,6 +43,16 @@ final class AccountSyncTestApi {
 
   AccountSyncTestApi givenSessionStoreSaveFailsWith(FailureKind kind) {
     _sessionStore.saveFailure = AppFailure(kind);
+    return this;
+  }
+
+  AccountSyncTestApi givenSessionStoreReadFailsWith(FailureKind kind) {
+    _sessionStore.readFailure = AppFailure(kind);
+    return this;
+  }
+
+  AccountSyncTestApi givenSessionStoreClearFailsWith(FailureKind kind) {
+    _sessionStore.clearFailure = AppFailure(kind);
     return this;
   }
 
@@ -168,6 +180,77 @@ final class AccountSyncTestApi {
       _logger,
     );
     _getLeaderboardOutcome = await useCase.execute(query);
+    return this;
+  }
+
+  Future<AccountSyncTestApi> whenCheckingTheSession() async {
+    final useCase = LoggingUseCase(
+      'HasSessionUseCase',
+      HasSessionUseCase(session: _sessionStore),
+      _logger,
+    );
+    _hasSessionOutcome = await useCase.execute(Unit.value);
+    return this;
+  }
+
+  Future<AccountSyncTestApi> whenSigningOut() async {
+    final useCase = LoggingUseCase(
+      'SignOutUseCase',
+      SignOutUseCase(session: _sessionStore),
+      _logger,
+    );
+    _signOutOutcome = await useCase.execute(Unit.value);
+    return this;
+  }
+
+  AccountSyncTestApi thenTheSessionIsReportedAs({required bool signedIn}) {
+    expect(
+      _hasSessionOutcome,
+      isA<Success<bool, AppFailure>>().having(
+        (s) => s.value,
+        'signedIn',
+        signedIn,
+      ),
+    );
+    return this;
+  }
+
+  AccountSyncTestApi thenTheSessionCheckFailedWith(FailureKind expected) {
+    expect(
+      _hasSessionOutcome,
+      isA<Failure<bool, AppFailure>>().having(
+        (f) => f.error.kind,
+        'kind',
+        expected,
+      ),
+    );
+    return this;
+  }
+
+  AccountSyncTestApi thenSignOutSucceeded() {
+    expect(_signOutOutcome, isA<Success<Unit, AppFailure>>());
+    return this;
+  }
+
+  AccountSyncTestApi thenSignOutFailedWith(FailureKind expected) {
+    expect(
+      _signOutOutcome,
+      isA<Failure<Unit, AppFailure>>().having(
+        (f) => f.error.kind,
+        'kind',
+        expected,
+      ),
+    );
+    return this;
+  }
+
+  AccountSyncTestApi thenTheStoredSessionIsCleared() {
+    expect(_sessionStore.stored.isPresent, isFalse);
+    return this;
+  }
+
+  AccountSyncTestApi thenTheStoredSessionIsKept() {
+    expect(_sessionStore.stored, isA<Some<Session>>());
     return this;
   }
 
@@ -363,11 +446,17 @@ final class _FakeAuthGateway implements IAuthGateway {
 final class _FakeSessionStore implements ISessionStore {
   Optional<Session> stored = const None();
   AppFailure? saveFailure;
+  AppFailure? readFailure;
+  AppFailure? clearFailure;
   int saveCalls = 0;
   int clearCalls = 0;
 
   @override
-  Future<Result<Optional<Session>, AppFailure>> read() async => Success(stored);
+  Future<Result<Optional<Session>, AppFailure>> read() async {
+    final err = readFailure;
+    if (err != null) return Failure(err);
+    return Success(stored);
+  }
 
   @override
   Future<Result<Unit, AppFailure>> save(Session s) async {
@@ -380,6 +469,8 @@ final class _FakeSessionStore implements ISessionStore {
 
   @override
   Future<Result<Unit, AppFailure>> clear() async {
+    final err = clearFailure;
+    if (err != null) return Failure(err);
     clearCalls++;
     stored = const None();
     return const Success(Unit.value);

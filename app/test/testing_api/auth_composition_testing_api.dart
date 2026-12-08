@@ -10,6 +10,7 @@ import 'package:hexablock/composition/persistence_composition.dart';
 import '../fakes/in_memory_secret_storage.dart';
 import '../fakes/recording_transport.dart';
 import '../mothers/auth_reply_mother.dart';
+import '../mothers/session_mother.dart';
 
 /// Scenarios for the auth side of the composition root, wired to the real
 /// gateway, session store and progress store. The recording transport is
@@ -50,7 +51,17 @@ class AuthCompositionTestApi {
     return this;
   }
 
+  Future<AuthCompositionTestApi> givenThePlayerIsSignedIn() async {
+    await _network.sessionStore.save(SessionMother.stored());
+    return this;
+  }
+
   // When
+
+  Future<AuthCompositionTestApi> whenThePlayerSignsOut() async {
+    await _auth.createAccountViewModel().signOut();
+    return this;
+  }
 
   Future<AuthCompositionTestApi> whenThePlayerSignsIn() async {
     await _auth.createSignInViewModel().submit(
@@ -116,6 +127,19 @@ class AuthCompositionTestApi {
 
   AuthCompositionTestApi thenTheSignInWasLogged() {
     expect(_logLines, anyElement(contains('LoginUseCase')));
+    return this;
+  }
+
+  AuthCompositionTestApi thenTheSignOutWasLogged() {
+    expect(_logLines, anyElement(contains('SignOutUseCase')));
+    return this;
+  }
+
+  AuthCompositionTestApi thenNoLogLineContainsTheStoredToken() {
+    expect(_logLines, isNotEmpty);
+    for (final line in _logLines) {
+      expect(line, isNot(contains(SessionMother.storedToken())));
+    }
     return this;
   }
 

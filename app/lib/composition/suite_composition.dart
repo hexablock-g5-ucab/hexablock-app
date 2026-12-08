@@ -80,13 +80,15 @@ final class SuiteComposition {
         )!,
       ),
       settingsScreenBuilder: (_) => SettingsScreen(controller: settings),
-      authScreenBuilder: (context) => SignInScreen(
-        createViewModel: auth.createSignInViewModel,
+      authScreenBuilder: (context) => AccountScreen(
+        createViewModel: auth.createAccountViewModel,
+        createSignInViewModel: auth.createSignInViewModel,
         createRegisterViewModel: auth.createRegisterViewModel,
         onSignedIn: () {
           unawaited(providers.syncPendingScores());
           Navigator.of(context).pop();
         },
+        onSignedOut: () => Navigator.of(context).pop(),
       ),
       leaderboardScreenBuilder: (_) => _SuiteLeaderboard(providers: providers),
     );

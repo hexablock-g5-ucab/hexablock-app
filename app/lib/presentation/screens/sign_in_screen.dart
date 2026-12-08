@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../auth/account_view_model.dart';
 import '../auth/auth_ui_models.dart';
 import '../auth/register_view_model.dart';
 import '../auth/sign_in_view_model.dart';
 
+part 'account_screen.dart';
 part 'register_screen.dart';
 
 // Same values as the private palette in `main.dart` (D7).
@@ -100,6 +102,7 @@ class _SignInScreenState extends State<SignInScreen> {
       ),
     );
     if (!mounted || email == null) return;
+    _vm.clearErrors();
     setState(() {
       _email.text = email;
       _password.clear();
