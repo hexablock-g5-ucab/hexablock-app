@@ -279,7 +279,10 @@ Decide with the team whether the profile tooltip should follow the session.
 ### Verification
 - `dart format --output=none --set-exit-if-changed .` with 0 changed; `flutter analyze` with no issues.
 - Tests: `hexa_application` 81, `hexa_engine` 316, `hexa_infrastructure` 214 and `app` 275 passed, including the architecture tests. The new architecture test was red first on `home.dart` and `sort_levels_view_model.dart`. Mutation check: 11 of 11 killed ([AI-053](ai-log/AI-053.md)).
-- Device check: not done in this session. Still to observe: Home records and the Sort levels screen with an empty store and with saved progress.
+- Device check: done by Daniel on an Android phone (release APK from this branch):
+  - Home shows the stored Lines record and the Sort count, and the Sort levels screen shows completed, unlocked and locked levels.
+  - A Sort win updates Home without a restart.
+  - After sign out, Home shows 0 and Sort 0 of 10, with only level 1 unlocked.
 
 ### Follow-ups
 - Class-diagram PR:
