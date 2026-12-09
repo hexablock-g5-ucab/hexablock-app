@@ -205,3 +205,39 @@ Decide with the team whether the profile tooltip should follow the session.
 ## Role B (Role C review) · Tray drag-and-drop for Lines & Sort · 2026-12-08
 
 `HexBoardView` exposes optional `enableTrayDrops = false` wrapping clipped hex cells in `DragTarget<int>` (`BoardGesture(kind: GestureKind.drag, trayIndex, to)`), while `HexaLinesModule` / `LinesMoveInput` and `HexaSortModule` / `SortMoveInput` wrap occupied tray slots in `Draggable<int>` with centered floating previews and keep `InkWell` tap-to-place intact (`GestureKind.tap` + `GestureKind.drag`). Merge (`enableSwipes: true`, `enableTrayDrops: false`) is unchanged. Next: review together with `#60` and `#57`, verify on release APK, then promote `develop` -> `main` and tag `v1.0.0`.
+
+## Role D · sign out clears local data (UC-003 A11, BR-003-13) · 2026-12-08
+
+### What changed
+- Bug fixed: local progress and the score outbox belong to the device, not the player, so after A signed out, B's first sign-in uploaded A's progress into B's account (a new account showed "4 of 10 completed"), and A's pending scores would have been sent under B.
+- `SignOutUseCase` now works in this order:
+  1. With a stored session, it syncs each game's progress and pending scores (Lines, Sort, Merge).
+  2. It then saves an empty `Progress(game, {})`, the fresh-install state, for every game and drops the pending scores.
+  3. It clears the session last.
+- Failures:
+  - Only `unavailable` (offline, 5xx, 429, storage) stops it. The session, progress and queue are kept, and the account view shows the existing error banner.
+  - An expired session (401/403) or a permanent refusal still clears everything.
+  - A guest (no session) keeps their data.
+- `AuthComposition` takes the score queue and the leaderboard gateway; sign out reuses the decorated `SyncProgressUseCase` and a decorated `SyncLeaderboardUseCase`. No port, presentation class or l10n string changed.
+- `android:allowBackup="false"` in the release manifest, so a reinstall cannot restore an old database.
+- Home and the Sort levels screen already reload from the store when they reappear, so they show the cleared progress without a restart (now tested).
+
+### Files touched
+- `packages/hexa_application/lib/src/use_cases/account_sync_and_leaderboard_use_cases.dart`
+- `app/lib/composition/auth_composition.dart`, `app/lib/composition/suite_composition.dart`
+- `app/android/app/src/main/AndroidManifest.xml`
+- Tests:
+  - `hexa_application`: the use-case suite, its Testing API and `account_sync_mother.dart`.
+  - `app`: `composition/auth_composition_test.dart`, `composition/account_session_test.dart` and their Testing APIs.
+  - `app`, new files: `mothers/account_data_mother.dart`, `platform/android_manifest_test.dart` and `testing_api/android_manifest_testing_api.dart`.
+- Docs: UC-003 (A11, postcondition, BR-003-13, checks, decisions, differences 5 and 6), README status line, [AI-052](ai-log/AI-052.md), `AI_USAGE.md`, phase registry, improvement log.
+
+### Verification
+- `dart format --output=none --set-exit-if-changed .` with 0 changed; `flutter analyze` with no issues.
+- Tests: `hexa_application` 74, `hexa_engine` 315, `hexa_infrastructure` 214 and `app` 280 passed, including the architecture tests. Mutation check: 12 of 12 killed ([AI-052](ai-log/AI-052.md)).
+- Device check: pending (Daniel). Sign in as A and play, sign out, sign in as a new B: Sort shows 0 completed. Sign out in airplane mode: the banner shows and the session and records stay.
+
+### Limitations
+- With an expired session, progress made since the last successful sync is lost from the device (approved).
+- Android 12+ device-to-device transfer ignores `allowBackup`; excluding it needs `android:dataExtractionRules` (follow-up).
+- Home and `SortLevelsViewModel` still read `IProgressRepository` directly (pre-existing).
