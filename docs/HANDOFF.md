@@ -235,7 +235,12 @@ Decide with the team whether the profile tooltip should follow the session.
 ### Verification
 - `dart format --output=none --set-exit-if-changed .` with 0 changed; `flutter analyze` with no issues.
 - Tests: `hexa_application` 74, `hexa_engine` 315, `hexa_infrastructure` 214 and `app` 280 passed, including the architecture tests. Mutation check: 12 of 12 killed ([AI-052](ai-log/AI-052.md)).
-- Device check: pending (Daniel). Sign in as A and play, sign out, sign in as a new B: Sort shows 0 completed. Sign out in airplane mode: the banner shows and the session and records stay.
+- Device check: done by Daniel on an Android phone (release APK from this branch):
+  - A new account starts at 0 records and 0 of 10 Sort levels, and older accounts and completed levels come back from the server.
+  - Sign out resets Home without a restart. Offline, it shows the banner and keeps the session and progress.
+  - An offline Sort win reaches its leaderboard after resuming.
+  - The session and progress survive a restart.
+  - Lines was not played to game over.
 
 ### Limitations
 - With an expired session, progress made since the last successful sync is lost from the device (approved).
