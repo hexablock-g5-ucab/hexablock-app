@@ -1,6 +1,6 @@
 # App class model
 
-The four-layer design covers 178 classes and 384 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
+The [README](../../README.md#class-model) shows the preview, the class and relationship counts and the colour key.
 
 [Interactive HTML](class-diagram-app.html) · [Vector PDF](class-diagram-app.pdf)
 
@@ -35,6 +35,7 @@ Download the HTML from GitHub and open it locally to search classes, inspect mem
 
 **Application**
 - `UndoMoveUseCase` and `RedoMoveUseCase` check the session engine for `IUndoable` or `IRedoable`. After either one, `GameSession` calls `reconcileAfterHistoryChange()`.
+- `LoadProgressUseCase` restores each game's `IProgressModel` through `GameCatalog` without branching on `gameId`. `SortLevelsViewModel` and the `Home` screen widget (screen widgets other than `GameScreen` are omitted from the class boxes) read stored progress through `AppProviders.loadProgressUseCase` rather than `IProgressRepository`.
 
 **Modules and levels**
 - `GameModule` (application layer) has no Flutter dependency.
@@ -53,5 +54,12 @@ Download the HTML from GitHub and open it locally to search classes, inspect mem
 
 - **Clean Architecture:** [Image](clean-architecture.png) · [Editable source](clean-architecture.mmd)
 - **Extension points:** [Image](extensibility.png) · [Editable source](extensibility.mmd)
+
+## Model scope and evolution from v6.3
+
+- **Logged use-case boundary (DIP & AOP):** `HasSessionUseCase`, `SignOutUseCase` (UC-003) and `LoadProgressUseCase` (UC-004 Flow C) ensure presenters (`AccountViewModel`, `SortLevelsViewModel`) and `Home` never access `ISessionStore` or `IProgressRepository` directly; `presentation_architecture_test.dart` enforces this boundary in CI.
+- **Pure-Dart infrastructure boundaries (ADR-0005, ADR-0007):** `ISecretStorage` (`KeystoreSecretStorage`), `ISoundPlayer` (`FlutterSoundPlayer`) and `ILevelAssetLoader` (`FlutterLevelAssetLoader`) keep `packages/hexa_infrastructure` 100 % free of Flutter plugins while `app/lib/platform/` supplies the native drivers.
+- **Code-to-diagram fidelity:** every drawn class, generic parameter, visibility modifier and member signature matches `packages/*/lib` and `app/lib` (including `SortStackSource`, `HighScoreProgress.best`, `LevelProgress.completed`, `LoggingUseCase` public fields, `GameMemento` `@internal` fields and `GameViewModel --> IClock`).
+- **Intentional omissions:** passive Flutter screen widgets other than the variant-agnostic `GameScreen` (`Home`, `AccountScreen`, `SignInScreen`, `RegisterScreen`, `LeaderboardScreen`, `SortLevelsScreen`, `SettingsScreen`), immutable UI state DTOs (`AccountState`, `AuthFormState`, `LeaderboardState`, `SortLevelItem`), color palettes, headless/fallback stubs and internal HTTP JSON helpers (`ApiClient`, `ProgressWire`, `LeaderboardWire`).
 
 The standalone HTML is the editable source. Export its full SVG canvas with every relationship enabled to a single vector PDF page, append the relationship index, and export page one as PNG for the README preview.

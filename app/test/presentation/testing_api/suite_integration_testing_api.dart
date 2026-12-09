@@ -29,6 +29,12 @@ final class SuiteIntegrationTestingApi {
   late final SuiteComposition _suite;
 
   Future<SuiteIntegrationTestingApi> givenTheSuiteIsOpen() async {
+    givenTheSuiteIsConfigured();
+    await whenStartingTheSuite();
+    return this;
+  }
+
+  SuiteIntegrationTestingApi givenTheSuiteIsConfigured() {
     _tester.view.devicePixelRatio = 1;
     _tester.view.physicalSize = const Size(900, 1000);
     addTearDown(_tester.view.resetPhysicalSize);
@@ -49,11 +55,14 @@ final class SuiteIntegrationTestingApi {
       ),
     );
     addTearDown(_suite.settings.dispose);
+    return this;
+  }
+
+  Future<void> whenStartingTheSuite() async {
     await _tester.pumpWidget(
       MyApp(providers: _suite.providers, settings: _suite.settings),
     );
     await _tester.pumpAndSettle();
-    return this;
   }
 
   Future<SuiteIntegrationTestingApi> givenSettingsIsOpen() async {

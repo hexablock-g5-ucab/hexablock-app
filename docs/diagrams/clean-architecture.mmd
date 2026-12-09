@@ -1,24 +1,34 @@
+---
+title: Blue: Frameworks and drivers · Green: Interface adapters · Purple: Application · Yellow: Domain
+---
 flowchart TB
   subgraph L4["4 · Frameworks and drivers"]
-    direction TB
-    FW["Flutter · Riverpod · SQLite · HTTP"]
-    subgraph L3["3 · Interface adapters"]
-      AD["GameViewModel · DriftProgressRepository · RemoteLevelSource"]
-      subgraph L2["2 · Application"]
-        UC["ApplyMoveUseCase · SaveProgressUseCase"]
-        PORT["IProgressRepository · ILevelSource"]
-        subgraph L1["1 · Entities"]
-          E["GameEngine · HexBoard · Lines / Sort / Merge"]
-        end
-      end
-    end
+    FL["Flutter · composition roots · platform plugins"]
+    DATA["SQLite · secure storage · HTTP · audio · bundled assets"]
   end
-  FW -->|wires| AD
-  AD -->|calls| UC
-  AD -. implements .-> PORT
-  UC -->|uses| PORT
-  UC --> E
-  style L4 fill:#e9f1fa,stroke:#416890
-  style L3 fill:#e2f3ea,stroke:#36724f
-  style L2 fill:#fff4d8,stroke:#8c7028
-  style L1 fill:#f9e6df,stroke:#8e5144
+  subgraph L3["3 · Interface adapters"]
+    UI["Game, account, ranking, levels and settings presenters"]
+    INPUT["Board renderers and move inputs for Lines, Sort and Merge"]
+    IO["Drift stores · Dio gateways · level sources and parser · audio adapter"]
+  end
+  subgraph L2["2 · Application"]
+    UC["Gameplay · progress · authentication · ranking use cases"]
+    SESSION["GameSession · GameCatalog · LoggingUseCase"]
+    PORT["Ports: progress store and gateway · score queue · auth · levels · clock"]
+  end
+  subgraph L1["1 · Entities and domain"]
+    CORE["GameEngine‹TCell, TMove, TState› · HexBoard‹TCell› · HexGeometry"]
+    RULES["Lines: rules and streak scoring · Sort: cascade and goals · Merge: slide, spawn and undo"]
+  end
+  FL --> UI
+  FL -->|wires| IO
+  UI --> UC
+  FL -->|registers| INPUT
+  IO -. implements .-> PORT
+  UC --> CORE
+  UI --> SESSION
+  SESSION --> CORE
+  style L4 fill:#cfe5fa,stroke:#477caa
+  style L3 fill:#ccebd9,stroke:#39805c
+  style L2 fill:#e8d9fa,stroke:#8658ab
+  style L1 fill:#ffe8a0,stroke:#977116

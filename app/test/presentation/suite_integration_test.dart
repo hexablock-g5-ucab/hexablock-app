@@ -3,13 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'testing_api/suite_integration_testing_api.dart';
 
 void main() {
-  testWidgets('the suite starts background music on startup', (tester) async {
-    final api = await SuiteIntegrationTestingApi(tester).givenTheSuiteIsOpen();
+  testWidgets('should_start_background_music_when_the_suite_starts', (
+    tester,
+  ) async {
+    final api = SuiteIntegrationTestingApi(tester).givenTheSuiteIsConfigured();
+
+    await api.whenStartingTheSuite();
 
     api.thenMusicStartsWithTheSuite();
   });
 
-  testWidgets('Sort opens a bundled level when the API has no levels', (
+  testWidgets('should_open_the_bundled_sort_level_when_the_api_has_no_levels', (
     tester,
   ) async {
     final api = await SuiteIntegrationTestingApi(tester).givenTheSuiteIsOpen();
@@ -19,17 +23,19 @@ void main() {
     api.thenSortIsPlayableFromTheBundledLevel();
   });
 
-  testWidgets('Merge opens the registered playable variant from Home', (
-    tester,
-  ) async {
-    final api = await SuiteIntegrationTestingApi(tester).givenTheSuiteIsOpen();
+  testWidgets(
+    'should_open_playable_merge_when_the_player_selects_it_from_home',
+    (tester) async {
+      final api = await SuiteIntegrationTestingApi(tester)
+          .givenTheSuiteIsOpen();
 
-    await api.whenOpeningMerge();
+      await api.whenOpeningMerge();
 
-    api.thenMergeIsPlayable();
-  });
+      api.thenMergeIsPlayable();
+    },
+  );
 
-  testWidgets('changing the language in Settings updates the whole app', (
+  testWidgets('should_use_spanish_when_the_player_selects_it_in_settings', (
     tester,
   ) async {
     final api = await SuiteIntegrationTestingApi(tester).givenSettingsIsOpen();
@@ -39,7 +45,7 @@ void main() {
     api.thenTheAppUsesSpanish();
   });
 
-  testWidgets('muting in Settings updates the shared game audio', (
+  testWidgets('should_mute_game_audio_when_the_player_mutes_it_in_settings', (
     tester,
   ) async {
     final api = await SuiteIntegrationTestingApi(tester).givenSettingsIsOpen();
@@ -49,13 +55,14 @@ void main() {
     api.thenGameAudioIsMuted();
   });
 
-  testWidgets('Ranking offers all variants and uses the Sort level catalog', (
-    tester,
-  ) async {
-    final api = await SuiteIntegrationTestingApi(tester).givenRankingIsOpen();
+  testWidgets(
+    'should_show_the_bundled_sort_level_when_the_player_selects_sort_ranking',
+    (tester) async {
+      final api = await SuiteIntegrationTestingApi(tester).givenRankingIsOpen();
 
-    await api.whenChoosingSortRanking();
+      await api.whenChoosingSortRanking();
 
-    api.thenTheSortBoardUsesTheBundledLevel();
-  });
+      api.thenTheSortBoardUsesTheBundledLevel();
+    },
+  );
 }

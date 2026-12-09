@@ -3,17 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import '../testing_api/score_submission_testing_api.dart';
 
 void main() {
-  test('a rejected score does not block a valid score behind it', () async {
-    final api = await ScoreSubmissionTestingApi()
-        .givenAnInvalidThenValidScore();
+  test(
+    'should_submit_the_valid_score_when_a_previous_score_is_rejected',
+    () async {
+      final api = await ScoreSubmissionTestingApi()
+          .givenAnInvalidThenValidScore();
 
-    await api.whenSyncingTheOutbox();
+      await api.whenSyncingTheOutbox();
 
-    await api.thenBothScoresWereAttemptedAndTheQueueIsEmpty();
-  });
+      await api.thenBothScoresWereAttemptedAndTheQueueIsEmpty();
+    },
+  );
 
   test(
-    'a temporary server failure preserves the score for a later retry',
+    'should_keep_the_score_pending_when_the_server_is_temporarily_unavailable',
     () async {
       final api = await ScoreSubmissionTestingApi().givenATemporaryFailure();
 
@@ -23,15 +26,18 @@ void main() {
     },
   );
 
-  test('the next sync retries a score after a temporary failure', () async {
-    final api = await ScoreSubmissionTestingApi().givenAScoreToRetry();
+  test(
+    'should_submit_the_same_score_when_sync_retries_after_a_temporary_failure',
+    () async {
+      final api = await ScoreSubmissionTestingApi().givenAScoreToRetry();
 
-    await api.whenSyncingTheOutbox();
+      await api.whenSyncingTheOutbox();
 
-    await api.thenTheSameScoreWasRetriedAndTheQueueIsEmpty();
-  });
+      await api.thenTheSameScoreWasRetriedAndTheQueueIsEmpty();
+    },
+  );
 
-  test('a signed-out player keeps the score without submitting it', () async {
+  test('should_keep_the_score_pending_when_the_player_is_signed_out', () async {
     final api = await ScoreSubmissionTestingApi().givenASignedOutPendingScore();
 
     await api.whenSyncingTheOutbox();
@@ -39,11 +45,14 @@ void main() {
     await api.thenTheScoreRemainsPendingWithoutARequest();
   });
 
-  test('finishing a match submits the score from the shared queue', () async {
-    final api = await ScoreSubmissionTestingApi().givenASignedInPlayer();
+  test(
+    'should_submit_the_new_score_when_a_signed_in_player_finishes_a_match',
+    () async {
+      final api = await ScoreSubmissionTestingApi().givenASignedInPlayer();
 
-    await api.whenFinishingAMatch();
+      await api.whenFinishingAMatch();
 
-    await api.thenTheNewScoreWasSubmitted();
-  });
+      await api.thenTheNewScoreWasSubmitted();
+    },
+  );
 }

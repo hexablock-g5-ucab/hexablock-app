@@ -40,6 +40,8 @@ The workspace follows Robert C. Martin's four-layer **Clean Architecture** with 
 
 ![Clean Architecture layers and inward dependencies](docs/diagrams/clean-architecture.png)
 
+**Layer colors.** Blue for frameworks and drivers, green for interface adapters, purple for application, and yellow for the domain.
+
 [Editable source](docs/diagrams/clean-architecture.mmd)
 
 ## Generic engine & extensibility
@@ -67,13 +69,11 @@ See the step-by-step fifth-variant walkthrough in **[docs/EXTENSIBILITY.md](docs
 
 ## Class model
 
-The four-layer design covers 178 classes and 384 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
+The four-layer design covers 194 classes and 430 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
 
 [![Complete layered class diagram. Open the vector PDF](docs/diagrams/class-diagram-app-preview.png)](docs/diagrams/class-diagram-app.pdf)
 
 **[Open the complete class diagram (PDF)](docs/diagrams/class-diagram-app.pdf)** · [Interactive HTML](docs/diagrams/class-diagram-app.html) · [Model guide](docs/diagrams/README.md)
-
-Download the HTML from GitHub and open it locally to search classes, inspect members and follow relationships. The first PDF page contains the whole model; the following pages index relationships by source class.
 
 ## Design patterns, SOLID and AOP
 
@@ -96,20 +96,225 @@ Download the HTML from GitHub and open it locally to search classes, inspect mem
 | Behavioral | **State** | [SessionState](packages/hexa_application/lib/src/session/game_session.dart) (`MenuState`, `PlayingState`, `ResolvingState`, `PausedState`, `GameOverState`, `VictoryState`) | Governs legal transitions in `GameSession`, including Merge's post-2048 `VictoryState.onContinue()` transition back into endless play |
 | Behavioral | **Iterator** | [HexGeometry.line / ring](packages/hexa_engine/lib/src/geometry/hex_geometry.dart), [HexBoard.line / ring / neighborsOf](packages/hexa_engine/lib/src/board/hex_board.dart) | Lazily traverses axial lines, concentric rings and 6-direction neighborhoods via `sync*` generators without exposing `_cells` storage |
 
+#### Pattern excerpts
+
+<details>
+<summary>Abstract Factory</summary>
+
 ```dart
-// Template Method (AbstractGameRules) + Prototype RNG safety enforced by GameEngine:
-@override
-@nonVirtual
+BoardShape createBoardShape(GameSetup setup);
+
+IPieceSource<TPiece> createPieceSource(GameSetup setup);
+
+IGameRules<TCell, TMove, TState> createRules(GameSetup setup);
+
+IScoringPolicy<TState> createScoring(GameSetup setup);
+
+IProgressModel createProgressModel();
+```
+
+[Source](packages/hexa_engine/lib/src/core/variant_factory.dart)
+
+</details>
+
+<details>
+<summary>Builder</summary>
+
+```dart
+final setup = SortLevelBuilder()
+    .withLevelId(LevelId(levelId))
+    .withBoardRadius(radius)
+    .withGoal(goal)
+    .withColors(colors)
+    .withSeed(seed)
+    .build();
+```
+
+[Source](packages/hexa_infrastructure/lib/src/levels/sort_level_parser.dart)
+
+</details>
+
+<details>
+<summary>Prototype</summary>
+
+```dart
+IRandom copy() => SeededRandom(seed, cursor: _cursor);
+```
+
+[Source](packages/hexa_engine/lib/src/core/random.dart)
+
+</details>
+
+<details>
+<summary>Single-instance DI</summary>
+
+```dart
+final sharedAudio =
+    audio ??
+    AudioManager(
+      player: FlutterSoundPlayer(),
+      defaultSound: AudioManager.defaultEventSound,
+    );
+final settings = SettingsController(
+```
+
+[Source](app/lib/composition/suite_composition.dart)
+
+</details>
+
+<details>
+<summary>Decorator</summary>
+
+```dart
+final class LoggingUseCase<I, O> implements UseCase<I, O> {
+  const LoggingUseCase(this.name, this.inner, this.logger);
+
+  final String name;
+  final UseCase<I, O> inner;
+  final ILogger logger;
+```
+
+[Source](packages/hexa_application/lib/src/aspects/logging_use_case.dart)
+
+</details>
+
+<details>
+<summary>Adapter</summary>
+
+```dart
+final class DioApiGateway
+    implements IAuthGateway, IProgressGateway, ILeaderboardGateway {
+```
+
+[Source](packages/hexa_infrastructure/lib/src/network/dio_api_gateway.dart)
+
+</details>
+
+<details>
+<summary>Facade</summary>
+
+```dart
+Future<Result<MoveResult, AppFailure>> move(
+  MoveRequest<TMove> request,
+) async {
+  final result = await _move.execute(request);
+  if (result case Success(value: final moveResult)) {
+    moveResult.events.forEach(_audio.onEvent);
+  }
+  return result;
+}
+```
+
+[Source](app/lib/presentation/game/game_service_facade.dart)
+
+</details>
+
+<details>
+<summary>Composite</summary>
+
+```dart
+Piece(Map<HexCoord, TCell> offsets)
+  : _offsets = Map<HexCoord, TCell>.unmodifiable(offsets) {
+  if (_offsets.isEmpty) {
+    throw ArgumentError.value(offsets, 'offsets', 'must not be empty');
+  }
+}
+
+final Map<HexCoord, TCell> _offsets;
+```
+
+[Source](packages/hexa_engine/lib/src/pieces/piece.dart)
+
+</details>
+
+<details>
+<summary>Strategy</summary>
+
+```dart
+final result = _rules.playTurn(before, move);
+```
+
+[Source](packages/hexa_engine/lib/src/core/game_engine.dart)
+
+</details>
+
+<details>
+<summary>Template Method</summary>
+
+```dart
 TurnResult<TState> playTurn(TState state, TMove move) {
   if (!isValid(state, move)) {
-    return TurnResult<TState>(state, [MoveRejected(MoveRejected.invalidMoveReason)]);
+    return TurnResult<TState>(state, [
+      MoveRejected(MoveRejected.invalidMoveReason),
+    ]);
   }
   final events = <GameEvent>[];
   final applied = apply(state, move, events);
   final resolved = resolve(applied, events);
   return TurnResult<TState>(afterResolve(resolved, events), events);
 }
+
+/// Applies [move], which [isValid] accepted.
 ```
+
+[Source](packages/hexa_engine/lib/src/core/game_rules.dart)
+
+</details>
+
+<details>
+<summary>Observer</summary>
+
+```dart
+Stream<GameEvent> get events => _events.stream;
+```
+
+[Source](packages/hexa_engine/lib/src/core/game_engine.dart)
+
+</details>
+
+<details>
+<summary>Command and Memento</summary>
+
+```dart
+class HistoryEntry<TMove, TState> {
+  const HistoryEntry({
+    required this.command,
+    required this.before,
+    required this.after,
+  });
+
+  final MoveCommand<TMove, TState> command;
+
+  final GameMemento<TState> before;
+```
+
+[Source](packages/hexa_engine/lib/src/core/move_history.dart)
+
+</details>
+
+<details>
+<summary>State</summary>
+
+```dart
+void onPause(GameSession<TCell, TMove, TState> ctx) =>
+    ctx.transitionTo(PausedState<TCell, TMove, TState>());
+```
+
+[Source](packages/hexa_application/lib/src/session/game_session.dart)
+
+</details>
+
+<details>
+<summary>Iterator</summary>
+
+```dart
+Iterable<HexCoord> line(HexAxis axis, int value) =>
+    HexGeometry.line(shape, axis, value);
+```
+
+[Source](packages/hexa_engine/lib/src/board/hex_board.dart)
+
+</details>
 
 ### SOLID principles
 
