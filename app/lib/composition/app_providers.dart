@@ -117,6 +117,11 @@ final class AppProviders {
       audio: resolvedAudio,
       clockFactory: resolvedClockFactory,
       onScoreQueued: onScoreQueued,
+      loadProgressUseCase: decorate(
+        'LoadProgressUseCase',
+        LoadProgressUseCase(repo: resolvedProgress, catalog: catalog),
+        resolvedLogger,
+      ),
       loadLevelsUseCase: decorate(
         'LoadLevelsUseCase',
         LoadLevelsUseCase(
@@ -159,6 +164,7 @@ final class AppProviders {
     required this.audio,
     required this._clockFactory,
     this._onScoreQueued,
+    required this.loadProgressUseCase,
     required this.loadLevelsUseCase,
     required this.syncLeaderboardUseCase,
     required this.getLeaderboardUseCase,
@@ -175,6 +181,7 @@ final class AppProviders {
   final IScoreQueue scoreQueue;
   final NetworkComposition network;
   final AudioManager audio;
+  final UseCase<GameId, IProgressModel> loadProgressUseCase;
   final UseCase<GameId, List<GameSetup>> loadLevelsUseCase;
   final UseCase<GameId, Unit> syncLeaderboardUseCase;
   final UseCase<LeaderboardQuery, Leaderboard> getLeaderboardUseCase;
@@ -208,60 +215,6 @@ final class AppProviders {
     UseCase<I, O> inner,
     ILogger logger,
   ) => LoggingUseCase<I, O>(name, inner, logger);
-
-  /// Loads the persisted best score for an endless variant, defaulting to zero
-  /// when no record exists yet or storage is unavailable.
-  Future<Score> loadBestScore(GameId gameId) async {
-    final GameModule module;
-    switch (catalog.byId(gameId)) {
-      case None():
-        return const Score();
-      case Some(value: final found):
-        module = found;
-    }
-
-    switch (await progressRepository.load(gameId)) {
-      case Failure():
-        return const Score();
-      case Success(value: final stored):
-        if (stored.data.isEmpty) return const Score();
-        final model = module.createProgressModel();
-        try {
-          model.restore(stored.data);
-        } on FormatException {
-          return const Score();
-        }
-        final best = model.toJson()['bestScore'];
-        return best is int && best >= 0 ? Score(best) : const Score();
-    }
-  }
-
-  /// Loads the count of completed levels for a level-based variant (`FR-002`,
-  /// `FR-012`), defaulting to zero when none are stored yet.
-  Future<int> loadCompletedLevelCount(GameId gameId) async {
-    final GameModule module;
-    switch (catalog.byId(gameId)) {
-      case None():
-        return 0;
-      case Some(value: final found):
-        module = found;
-    }
-
-    switch (await progressRepository.load(gameId)) {
-      case Failure():
-        return 0;
-      case Success(value: final stored):
-        if (stored.data.isEmpty) return 0;
-        final model = module.createProgressModel();
-        try {
-          model.restore(stored.data);
-        } on FormatException {
-          return 0;
-        }
-        final completed = model.toJson()['completed'];
-        return completed is List ? completed.length : 0;
-    }
-  }
 
   GameServiceFacade<TMove> createFacade<TMove>({
     Map<Type, String> sounds = const <Type, String>{},

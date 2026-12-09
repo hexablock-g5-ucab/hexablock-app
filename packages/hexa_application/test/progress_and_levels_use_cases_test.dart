@@ -198,6 +198,125 @@ void main() {
     );
   });
 
+  group('UC-004 Load stored progress', () {
+    // Flow C: an endless game's stored best comes back in its own model
+    test(
+      'should_show_the_stored_best_score_when_an_endless_game_has_a_record',
+      () async {
+        // Arrange
+        final api = ProgressLevelsTestApi()
+            .givenRegisteredLinesVariant()
+            .givenStoredProgress(ProgressLevelsMother.storedLinesBestOf(300));
+
+        // Act
+        await api.whenLoadingProgressFor(ProgressLevelsMother.linesId);
+
+        // Assert
+        api
+            .thenLoadedBestScoreIs(300)
+            .thenAspectLoggedOutcome('LoadProgressUseCase', 'succeeded');
+      },
+    );
+
+    // Flow C: a level game's stored completions come back in its own model
+    test(
+      'should_show_the_completed_levels_when_a_level_game_has_progress',
+      () async {
+        // Arrange
+        final api = ProgressLevelsTestApi()
+            .givenRegisteredSortVariant()
+            .givenStoredProgress(
+              ProgressLevelsMother.storedSortCompleted(
+                ProgressLevelsMother.firstTwoSortLevels(),
+              ),
+            );
+
+        // Act
+        await api.whenLoadingProgressFor(ProgressLevelsMother.sortId);
+
+        // Assert
+        api.thenLoadedCompletedLevelsAre(
+          ProgressLevelsMother.firstTwoSortLevels(),
+        );
+      },
+    );
+
+    // A8 (BR-004-9): an empty store, the fresh-install state, gives a fresh model
+    test('should_show_a_best_of_zero_when_nothing_was_stored_yet', () async {
+      // Arrange
+      final api = ProgressLevelsTestApi().givenRegisteredLinesVariant();
+
+      // Act
+      await api.whenLoadingProgressFor(ProgressLevelsMother.linesId);
+
+      // Assert
+      api.thenLoadedBestScoreIs(0);
+    });
+
+    // A8 (BR-004-9): the same for a level game, with no completed level
+    test(
+      'should_show_no_completed_level_when_nothing_was_stored_yet',
+      () async {
+        // Arrange
+        final api = ProgressLevelsTestApi().givenRegisteredSortVariant();
+
+        // Act
+        await api.whenLoadingProgressFor(ProgressLevelsMother.sortId);
+
+        // Assert
+        api.thenLoadedCompletedLevelsAre(const <String>[]);
+      },
+    );
+
+    // A9 (BR-004-10): an unregistered game is rejected before reading the store
+    test('should_reject_the_request_without_reading_the_store_when_the_game_is_unknown', () async {
+      // Arrange
+      final api = ProgressLevelsTestApi().givenRegisteredLinesVariant();
+
+      // Act
+      await api.whenLoadingProgressFor(ProgressLevelsMother.unregisteredId);
+
+      // Assert
+      api
+          .thenLoadProgressFailedWith(FailureKind.invalidInput)
+          .thenProgressStoreWasNeverRead();
+    });
+
+    // A10 (BR-004-11): stored data the model cannot read is rejected
+    test(
+      'should_reject_the_request_when_the_stored_progress_is_corrupted',
+      () async {
+        // Arrange
+        final api = ProgressLevelsTestApi()
+            .givenRegisteredLinesVariant()
+            .givenStoredProgress(ProgressLevelsMother.corruptedLinesProgress());
+
+        // Act
+        await api.whenLoadingProgressFor(ProgressLevelsMother.linesId);
+
+        // Assert
+        api.thenLoadProgressFailedWith(FailureKind.invalidInput);
+      },
+    );
+
+    // A11 (BR-004-12): a storage failure is passed through unchanged
+    test(
+      'should_pass_the_storage_failure_through_when_the_store_is_unavailable',
+      () async {
+        // Arrange
+        final api = ProgressLevelsTestApi()
+            .givenRegisteredLinesVariant()
+            .givenProgressLoadFailsWith(FailureKind.unavailable);
+
+        // Act
+        await api.whenLoadingProgressFor(ProgressLevelsMother.linesId);
+
+        // Assert
+        api.thenLoadProgressFailedWith(FailureKind.unavailable);
+      },
+    );
+  });
+
   group('UC-004 Load variant levels and guard leaderboard contracts', () {
     // Main flow B: load levels for a level-based variant
     test(

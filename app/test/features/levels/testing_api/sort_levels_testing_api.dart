@@ -72,6 +72,20 @@ final class FlutterLevelAssetLoaderTestingApi {
   }
 }
 
+/// The real UC-004 Flow C read over the [store] fake, with Sort registered,
+/// so the levels screen shows what the store holds.
+UseCase<GameId, IProgressModel> _loadProgressFrom(IProgressRepository store) =>
+    LoadProgressUseCase(
+      repo: store,
+      catalog: GameCatalog()
+        ..register(
+          const HexaSortModule(
+            clockFactory: StopwatchClock.new,
+            levelParser: SortLevelParser(),
+          ),
+        ),
+    );
+
 /// Testing API for [SortLevelsViewModel].
 final class SortLevelsViewModelTestingApi {
   late FakeProgressRepository _progressRepo;
@@ -98,7 +112,7 @@ final class SortLevelsViewModelTestingApi {
     );
     _vm = SortLevelsViewModel(
       loadLevels: _loadLevels,
-      progressRepository: _progressRepo,
+      loadProgress: _loadProgressFrom(_progressRepo),
     );
     return this;
   }
@@ -197,7 +211,7 @@ final class SortLevelsScreenTestingApi {
         home: SortLevelsScreen(
           createViewModel: () => SortLevelsViewModel(
             loadLevels: _loadLevels,
-            progressRepository: _progressRepo,
+            loadProgress: _loadProgressFrom(_progressRepo),
           ),
           buildGameScreen: (setup, onNextLevel) {
             final id = (setup.levelId as Some<LevelId>).value.value;

@@ -124,6 +124,19 @@ void main() {
       progress.thenTheBestIs(ProgressDataMother.savedLowerBest());
     });
 
+    // FR-012, UC-004 Flow C: the restored best is readable without saving it,
+    // so Home shows it with no JSON key.
+    test('should_show_the_saved_best_when_the_progress_is_restored', () {
+      // Arrange
+      final progress = HighScoreProgressTestApi().givenANewProgress();
+
+      // Act
+      progress.whenALowerSavedBestIsRestored();
+
+      // Assert
+      progress.thenTheShownBestIs(ProgressDataMother.savedLowerBest());
+    });
+
     // FR-012, decision Q4: malformed saved data is rejected and the current
     // best is kept.
     for (final invalid in ProgressDataMother.malformed().entries) {

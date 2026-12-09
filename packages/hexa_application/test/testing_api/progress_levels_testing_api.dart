@@ -15,12 +15,18 @@ final class ProgressLevelsTestApi {
 
   Result<Unit, AppFailure>? _saveOutcome;
   Result<List<GameSetup>, AppFailure>? _levelsOutcome;
+  Result<IProgressModel, AppFailure>? _progressOutcome;
   List<LeaderboardEntry> _callerEntries = <LeaderboardEntry>[];
   Leaderboard? _leaderboard;
   ArgumentError? _entryValidationError;
 
   ProgressLevelsTestApi givenRegisteredLinesVariant() {
     _catalog.register(const LinesProgressModule());
+    return this;
+  }
+
+  ProgressLevelsTestApi givenRegisteredSortVariant() {
+    _catalog.register(const SortProgressModule());
     return this;
   }
 
@@ -66,6 +72,16 @@ final class ProgressLevelsTestApi {
       _logger,
     );
     _saveOutcome = await useCase.execute(result);
+    return this;
+  }
+
+  Future<ProgressLevelsTestApi> whenLoadingProgressFor(GameId gameId) async {
+    final useCase = LoggingUseCase(
+      'LoadProgressUseCase',
+      LoadProgressUseCase(repo: _repo, catalog: _catalog),
+      _logger,
+    );
+    _progressOutcome = await useCase.execute(gameId);
     return this;
   }
 
@@ -142,6 +158,55 @@ final class ProgressLevelsTestApi {
     return this;
   }
 
+  ProgressLevelsTestApi thenLoadedBestScoreIs(int expectedBest) {
+    expect(
+      _progressOutcome,
+      isA<Success<IProgressModel, AppFailure>>().having(
+        (s) => s.value,
+        'model',
+        isA<HighScoreProgress>().having(
+          (m) => m.best,
+          'best',
+          Score(expectedBest),
+        ),
+      ),
+    );
+    return this;
+  }
+
+  ProgressLevelsTestApi thenLoadedCompletedLevelsAre(List<String> expected) {
+    expect(
+      _progressOutcome,
+      isA<Success<IProgressModel, AppFailure>>().having(
+        (s) => s.value,
+        'model',
+        isA<LevelProgress>().having(
+          (m) => m.completed.map((id) => id.value).toSet(),
+          'completed',
+          expected.toSet(),
+        ),
+      ),
+    );
+    return this;
+  }
+
+  ProgressLevelsTestApi thenLoadProgressFailedWith(FailureKind expected) {
+    expect(
+      _progressOutcome,
+      isA<Failure<IProgressModel, AppFailure>>().having(
+        (f) => f.error.kind,
+        'kind',
+        expected,
+      ),
+    );
+    return this;
+  }
+
+  ProgressLevelsTestApi thenProgressStoreWasNeverRead() {
+    expect(_repo.loadCalls, 0);
+    return this;
+  }
+
   ProgressLevelsTestApi thenLoadedLevelsMatchCount(int expectedCount) {
     expect(
       _levelsOutcome,
@@ -199,6 +264,7 @@ final class _InMemoryProgressRepository implements IProgressRepository {
   AppFailure? loadFailure;
   AppFailure? saveFailure;
   int saveCalls = 0;
+  int loadCalls = 0;
 
   void seed(Progress progress) {
     _items[progress.gameId] = progress;
@@ -208,6 +274,7 @@ final class _InMemoryProgressRepository implements IProgressRepository {
 
   @override
   Future<Result<Progress, AppFailure>> load(GameId game) async {
+    loadCalls++;
     final failure = loadFailure;
     if (failure != null) return Failure(failure);
     return Success(
