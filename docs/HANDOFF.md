@@ -246,3 +246,46 @@ Decide with the team whether the profile tooltip should follow the session.
 - With an expired session, progress made since the last successful sync is lost from the device (approved).
 - Android 12+ device-to-device transfer ignores `allowBackup`; excluding it needs `android:dataExtractionRules` (follow-up).
 - Home and `SortLevelsViewModel` still read `IProgressRepository` directly (pre-existing).
+
+## Role D · progress reads through LoadProgressUseCase (UC-004 Flow C) · 2026-12-09
+
+### What changed
+- New `LoadProgressUseCase` (`UseCase<GameId, IProgressModel>`) in `hexa_application`:
+  - It looks up the game in `GameCatalog`, calls `createProgressModel()` and restores the stored `Progress` when it is not empty. It shares those steps with `SaveProgressUseCase`.
+  - An unknown game or corrupt data gives `invalidInput`. A storage failure passes through.
+- `AppProviders.loadProgressUseCase` is the `LoggingUseCase`-decorated instance. `loadBestScore` and `loadCompletedLevelCount` are gone.
+- Home reads through it and still branches on each module's `progressKind`: `HighScoreProgress.best` for `highScore`, the number of `LevelProgress.completed` for `levels`. A `Failure` shows the defaults.
+- `SortLevelsViewModel` takes the use case instead of `IProgressRepository`.
+- `HighScoreProgress` gained a public `best` getter.
+- Visible behaviour is unchanged: an empty store, a storage failure and corrupt data all show best score 0, 0 completed levels and only the first Sort level unlocked.
+- `presentation_architecture_test.dart` scans every file under `app/lib/presentation` and `app/lib/features` for the store and gateway ports and for the `AppProviders` accessors that hand one out.
+- UC-003 class-model difference 6 is resolved. No port, shared contract or dependency changed.
+
+### Files touched
+- `packages/hexa_engine/lib/src/progress/high_score_progress.dart`
+- `packages/hexa_application/lib/src/use_cases/progress_and_levels_use_cases.dart`
+- `app/lib/composition/app_providers.dart`, `app/lib/composition/suite_composition.dart`
+- `app/lib/presentation/screens/home.dart`, `app/lib/features/levels/sort_levels_view_model.dart`
+- Tests:
+  - `hexa_engine`: the high-score progress test and its Testing API.
+  - `hexa_application`: the progress and levels use-case test, its Testing API and Mother.
+  - `app`: `presentation_architecture_test.dart`; `composition/progress_summary_test.dart`, rewritten to cover Home, with its Testing API and Mother; the Sort levels and game view model Testing APIs.
+  - The `app` suite went from 280 to 275 tests:
+    - 11 removed from `progress_summary_test.dart`, because they called the deleted `AppProviders` methods.
+    - 6 added: 5 Home tests and 1 architecture test.
+  - [AI-053](ai-log/AI-053.md) maps each removed test to what covers it now.
+- Docs: UC-004 (Flow C, A8 to A11, acceptance checks), UC-003 difference 6, README use-case counts, [AI-053](ai-log/AI-053.md), `AI_USAGE.md`, phase registry, improvement log.
+
+### Verification
+- `dart format --output=none --set-exit-if-changed .` with 0 changed; `flutter analyze` with no issues.
+- Tests: `hexa_application` 81, `hexa_engine` 316, `hexa_infrastructure` 214 and `app` 275 passed, including the architecture tests. The new architecture test was red first on `home.dart` and `sort_levels_view_model.dart`. Mutation check: 11 of 11 killed ([AI-053](ai-log/AI-053.md)).
+- Device check: not done in this session. Still to observe: Home records and the Sort levels screen with an empty store and with saved progress.
+
+### Follow-ups
+- Class-diagram PR:
+  - Add `LoadProgressUseCase` and its relations.
+  - Add `HighScoreProgress` `+best: Score` and `AppProviders` `+loadProgressUseCase`.
+  - Decide whether to draw Home and `SortLevelsViewModel`.
+  - Also draw `GameViewModel ..> IClock` and `GameServiceFacade ..> AudioManager` (ADR-0007).
+- Home has variant-specific branches; move title, icon and card to IGameUiModule in a separate PR.
+
