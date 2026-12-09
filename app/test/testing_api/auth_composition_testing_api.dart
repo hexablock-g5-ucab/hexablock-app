@@ -9,6 +9,7 @@ import 'package:hexablock/composition/persistence_composition.dart';
 
 import '../fakes/in_memory_secret_storage.dart';
 import '../fakes/recording_transport.dart';
+import '../mothers/account_data_mother.dart';
 import '../mothers/auth_reply_mother.dart';
 import '../mothers/session_mother.dart';
 
@@ -30,14 +31,64 @@ class AuthCompositionTestApi {
   final PersistenceComposition _persistence = PersistenceComposition(
     executor: NativeDatabase.memory(),
   );
+  List<GameId> _games = AuthReplyMother.linesOnly();
+  int _requestsBeforeLastAction = 0;
   late final AuthComposition _auth = AuthComposition.from(
     _network,
     _persistence,
-    games: AuthReplyMother.linesOnly(),
+    games: _games,
     logger: DebugLogger(_logLines.add),
   );
 
   // Given
+
+  /// Signs in and out over Lines, Sort and Merge, like the suite. Call it
+  /// before anything else.
+  AuthCompositionTestApi givenEveryGameOfTheSuite() {
+    _games = AccountDataMother.everyGame();
+    return this;
+  }
+
+  /// Player A is signed in and has progress in every game on the device.
+  Future<AuthCompositionTestApi> givenPlayerAIsSignedInWithProgress() async {
+    await givenThePlayerIsSignedIn();
+    for (final progress in AccountDataMother.playerAProgress()) {
+      await _persistence.progress.save(progress);
+    }
+    return this;
+  }
+
+  /// A guest has played Lines on the device and never signed in.
+  Future<AuthCompositionTestApi> givenAGuestHasLinesProgress() async {
+    await _persistence.progress.save(AccountDataMother.guestLinesProgress());
+    return this;
+  }
+
+  /// Player A signed out while the API was reachable.
+  Future<AuthCompositionTestApi> givenPlayerASignedOut() async {
+    for (final game in _games) {
+      _transport.replyWithJson(200, AccountDataMother.playerAMergedReply(game));
+    }
+    await whenThePlayerSignsOut();
+    return this;
+  }
+
+  /// The API signs in a brand-new account B, with no progress of its own.
+  AuthCompositionTestApi givenTheApiSignsInANewAccount() {
+    _transport.replyWithJson(200, AuthReplyMother.accessToken());
+    for (final game in _games) {
+      _transport.replyWithJson(200, AccountDataMother.newAccountReply(game));
+    }
+    return this;
+  }
+
+  /// The API merges the progress that sign out sends for every game.
+  AuthCompositionTestApi givenTheApiMergesTheProgressOnSignOut() {
+    for (final game in _games) {
+      _transport.replyWithJson(200, AccountDataMother.playerAMergedReply(game));
+    }
+    return this;
+  }
 
   AuthCompositionTestApi givenTheApiAcceptsTheSignInAndMergesTheProgress() {
     _transport
@@ -64,6 +115,7 @@ class AuthCompositionTestApi {
   }
 
   Future<AuthCompositionTestApi> whenThePlayerSignsIn() async {
+    _requestsBeforeLastAction = _transport.requests.length;
     await _auth.createSignInViewModel().submit(
       email: AuthReplyMother.email(),
       password: AuthReplyMother.password(),
@@ -115,6 +167,34 @@ class AuthCompositionTestApi {
         if (header.key.toLowerCase() == 'authorization') '${header.value}',
     ];
     expect(authorization, [AuthReplyMother.issuedBearer()]);
+    return this;
+  }
+
+  /// Each progress sync of the last sign-in sent a fresh install's progress:
+  /// a best of 0, no game data and no levels (BR-003-13).
+  AuthCompositionTestApi thenNothingOfPlayerAWasUploaded() {
+    final syncs = [
+      for (final request in _transport.requests.skip(_requestsBeforeLastAction))
+        if (request.method == 'PUT') request,
+    ];
+    expect(syncs, hasLength(_games.length));
+    for (final sync in syncs) {
+      final body = sync.data as Map<String, Object?>;
+      expect(body['bestScore'], 0, reason: sync.uri.path);
+      expect(body['data'], isEmpty, reason: sync.uri.path);
+      expect(body.containsKey('levels'), isFalse, reason: sync.uri.path);
+    }
+    return this;
+  }
+
+  /// The first sign-in uploaded the guest's Lines best (UC-003 resolved
+  /// decision: sync after sign-in).
+  AuthCompositionTestApi thenTheGuestBestWasUploaded() {
+    final sync = _transport.requests.singleWhere((r) => r.method == 'PUT');
+    expect(
+      (sync.data as Map<String, Object?>)['bestScore'],
+      AccountDataMother.guestLinesBest(),
+    );
     return this;
   }
 

@@ -34,22 +34,82 @@ void main() {
       api.thenTheSignInFormIsVisible();
     });
 
-    // A11 main: sign out clears the session and returns to Home
+    // A11 main / BR-003-13: sync first, then nothing of the account stays
     testWidgets(
-      'should_clear_the_session_and_return_home_when_the_player_signs_out',
+      'should_sync_then_clear_the_progress_and_the_session_and_return_home_when_the_player_signs_out',
       (tester) async {
         // Arrange
         final api = AccountSessionTestApi(tester);
-        await api.givenThePlayerIsSignedIn();
+        await api.givenPlayerAIsSignedInWithProgress();
         await api.givenHomeIsOpen();
         await api.givenThePlayerOpenedTheProfile();
+        api.givenTheApiIsReachable();
 
         // Act
         await api.whenThePlayerTapsSignOut();
 
         // Assert
         await api.thenNoSessionIsStored();
-        api.thenHomeIsVisible().thenNothingWasSentToTheApi();
+        await api.thenNoProgressIsLeftOnTheDevice();
+        api.thenHomeIsVisible().thenEveryGameWasSyncedBeforeSigningOut();
+      },
+    );
+
+    // A11 / BR-003-13: Home's records are cleared without a restart
+    testWidgets('should_show_no_records_on_home_when_the_player_signed_out', (
+      tester,
+    ) async {
+      // Arrange
+      final api = AccountSessionTestApi(tester);
+      await api.givenPlayerAIsSignedInWithProgress();
+      await api.givenHomeIsOpen();
+      await api.givenThePlayerOpenedTheProfile();
+      api.givenTheApiIsReachable();
+
+      // Act
+      await api.whenThePlayerTapsSignOut();
+
+      // Assert
+      api.thenHomeShowsNoProgress();
+    });
+
+    // A11 / BR-003-13: Sort's level list is cleared without a restart
+    testWidgets(
+      'should_show_no_completed_sort_level_when_the_player_signed_out',
+      (tester) async {
+        // Arrange
+        final api = AccountSessionTestApi(tester);
+        await api.givenPlayerAIsSignedInWithProgress();
+        await api.givenHomeIsOpen();
+        await api.givenThePlayerOpenedTheProfile();
+        await api.givenThePlayerSignedOut();
+
+        // Act
+        await api.whenThePlayerOpensSort();
+
+        // Assert
+        api.thenNoSortLevelIsCompleted();
+      },
+    );
+
+    // A11 + A7 / BR-003-13: offline, sign out keeps everything and says so
+    testWidgets(
+      'should_keep_the_session_and_progress_and_show_the_error_when_the_api_is_down',
+      (tester) async {
+        // Arrange
+        final api = AccountSessionTestApi(tester);
+        await api.givenPlayerAIsSignedInWithProgress();
+        await api.givenHomeIsOpen();
+        await api.givenThePlayerOpenedTheProfile();
+        api.givenTheApiIsDown();
+
+        // Act
+        await api.whenThePlayerTapsSignOut();
+
+        // Assert
+        await api.thenTheSessionIsKept();
+        await api.thenPlayerAProgressIsKept();
+        api.thenTheSignOutErrorIsVisible();
       },
     );
 
