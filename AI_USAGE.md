@@ -10,7 +10,7 @@ The `harness/` workflow is adapted from the reference repositories of Group 8 (g
 
 | Tool and model | Recorded role |
 | --- | --- |
-| Claude Opus 5.5 (as reported in AI-001, AI-002, AI-050 and AI-052) | Initial analysis, repository scaffold review and tooling; Role D account session sign out (AI-050) and sign-out data scoping (AI-052) |
+| Claude Opus 5.5 (as reported in AI-001, AI-002, AI-050, AI-052 and AI-053) | Initial analysis, repository scaffold review and tooling; Role D account session sign out (AI-050), sign-out data scoping (AI-052) and progress reads through `LoadProgressUseCase` (AI-053) |
 | OpenAI Codex, GPT-6 | Class-model review, documentation and repository preparation |
 | OpenAI Codex (model not recorded) | Final shared gameplay fixes, network wiring integration and AI usage documentation (AI-027) |
 | GitHub Copilot SDK (model undisclosed) | Original core prototype, AI-006 |
@@ -76,6 +76,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-050](docs/ai-log/AI-050.md) | 2026-12-08 | Role D / UC-003 A11, FR-015 | Claude Opus 5.5 | `HasSessionUseCase`, `SignOutUseCase`, `AccountViewModel` and `AccountScreen` (account view with sign out from Home's profile), and the stale sign-in error after registering, test-first | hexa_application, app, [PR #60](https://github.com/hexablock-g5-ucab/hexablock-app/pull/60) | ~100% of new product code (~200 lines) |
 | [AI-051](docs/ai-log/AI-051.md) | 2026-12-08 | Role B / FR-004, FR-007 | Antigravity (Gemini 4 Neon, High) | `HexBoardView` optional `DragTarget<int>` cells (`enableTrayDrops`), `Draggable<int>` tray slots and `GestureKind.drag` handling in `HexaLinesModule` and `HexaSortModule` / `SortMoveInput` while keeping tap-to-place intact, test-first | app, [PR #61](https://github.com/hexablock-g5-ucab/hexablock-app/pull/61) (`AI-050` reserved by PR #60) | ~100% of changed hand-authored product code |
 | [AI-052](docs/ai-log/AI-052.md) | 2026-12-08 | Role D / UC-003 A11, BR-003-13, FR-015–017 | Claude Opus 5.5 | `SignOutUseCase` syncs progress and pending scores for Lines, Sort and Merge, then clears the device's progress, the score queue and the session (stops only on `unavailable`; a guest's data is kept), `AuthComposition` wiring and `android:allowBackup="false"`, test-first | hexa_application, app, [PR #63](https://github.com/hexablock-g5-ucab/hexablock-app/pull/63) | ~100% of changed product code (~130 lines) |
+| [AI-053](docs/ai-log/AI-053.md) | 2026-12-09 | Role D / UC-004 Flow C, UC-003 difference 6, FR-002, FR-012 | Claude Opus 5.5 | `LoadProgressUseCase` (`UseCase<GameId, IProgressModel>`) decorated in `AppProviders`; Home (by `progressKind`) and `SortLevelsViewModel` read progress through it instead of `IProgressRepository`; `HighScoreProgress.best`; architecture test forbids store and gateway ports in presentation and features, test-first | hexa_engine, hexa_application, app, PR pending | ~100% of changed product code (+88/−89 lines) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
