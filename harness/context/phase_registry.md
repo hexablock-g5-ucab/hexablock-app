@@ -38,3 +38,4 @@ type: context
 | P13-b board swipe displacement fix | 2026-12-08 | FR-003, FR-005 | JonathC-snc | fix/b-board-swipe | #59 · AI-049 | in review |
 | P09-d account session (sign out) | 2026-12-08 | UC-003 A4, A10, A11 / FR-015 | danielsaco098 | feat/d-account-session | #60 · AI-050 | in review |
 | P13-b tray drag-and-drop (Lines & Sort) | 2026-12-08 | FR-004, FR-007 | JonathC-snc | feat/b-tray-drag-and-drop | #61 · AI-051 | in review |
+| P10-d sign out local data | 2026-12-08 | UC-003 A11, BR-003-13 / FR-015, FR-016, FR-017 | danielsaco098 | fix/d-sign-out-local-data | AI-052 | in progress (12/12 mutations killed; device check pending) |
