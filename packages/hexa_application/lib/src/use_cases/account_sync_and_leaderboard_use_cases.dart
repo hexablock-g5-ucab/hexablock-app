@@ -75,15 +75,87 @@ final class HasSessionUseCase implements UseCase<Unit, bool> {
       };
 }
 
-/// Signs the player out by clearing the stored [Session]; the next
-/// synchronisation then fails with `unauthorized` (UC-003 A11, A5, A10).
+/// Signs the player out and leaves no account data on the device (UC-003
+/// A11, BR-003-13).
+///
+/// With a stored session it first syncs the progress and flushes the pending
+/// scores of every game in [_games], while the session still exists. Only
+/// `unavailable` stops it there, so nothing is lost; any other failure (an
+/// expired session, a permanent refusal) cannot be fixed by retrying, so it
+/// goes on. It then saves an empty [Progress] for each game, the state a
+/// fresh install loads, drops the queued scores and clears the session last,
+/// so a failure on the way never leaves the device signed out with the
+/// account's data. Without a stored session (a guest) it touches no data.
 final class SignOutUseCase implements UseCase<Unit, Unit> {
-  const SignOutUseCase({required this._session});
+  SignOutUseCase({
+    required this._session,
+    required this._progress,
+    required this._scores,
+    required this._syncProgress,
+    required this._syncScores,
+    required List<GameId> games,
+  }) : _games = List<GameId>.unmodifiable(games);
 
   final ISessionStore _session;
+  final IProgressRepository _progress;
+  final IScoreQueue _scores;
+  final UseCase<GameId, Progress> _syncProgress;
+  final UseCase<GameId, Unit> _syncScores;
+  final List<GameId> _games;
 
   @override
-  Future<Result<Unit, AppFailure>> execute(Unit _) => _session.clear();
+  Future<Result<Unit, AppFailure>> execute(Unit _) async {
+    switch (await _session.read()) {
+      case Failure(:final error):
+        return Failure(error);
+      case Success(value: None()):
+        return _session.clear();
+      case Success(value: Some()):
+        break;
+    }
+
+    for (final game in _games) {
+      final synced = await _syncProgress.execute(game);
+      if (synced case Failure(:final error) when _isTransient(error)) {
+        return Failure(error);
+      }
+      final flushed = await _syncScores.execute(game);
+      if (flushed case Failure(:final error) when _isTransient(error)) {
+        return Failure(error);
+      }
+    }
+
+    for (final game in _games) {
+      final cleared = await serializeGameOperation(
+        _progress,
+        game,
+        () => _progress.save(
+          Progress(gameId: game, data: const <String, Object>{}),
+        ),
+      );
+      if (cleared case Failure()) return cleared;
+
+      final dropped = await serializeGameOperation(
+        _scores,
+        game,
+        () => _dropPendingScores(game),
+      );
+      if (dropped case Failure()) return dropped;
+    }
+
+    return _session.clear();
+  }
+
+  Future<Result<Unit, AppFailure>> _dropPendingScores(GameId game) async =>
+      switch (await _scores.pending(game)) {
+        Failure(:final error) => Failure(error),
+        Success(value: final queued) => _scores.markSent([
+          for (final item in queued) item.id,
+        ]),
+      };
+
+  static bool _isTransient(AppFailure error) =>
+      error.kind == FailureKind.unavailable;
 }
 
 /// Loads device-local [Progress] for a variant, merges it monotonically on the

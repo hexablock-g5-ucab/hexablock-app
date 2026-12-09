@@ -193,13 +193,94 @@ final class AccountSyncTestApi {
     return this;
   }
 
+  /// Signs out over the three games of the catalogue, with the real progress
+  /// and score synchronisation running on the same fakes (UC-003 A11).
   Future<AccountSyncTestApi> whenSigningOut() async {
     final useCase = LoggingUseCase(
       'SignOutUseCase',
-      SignOutUseCase(session: _sessionStore),
+      SignOutUseCase(
+        session: _sessionStore,
+        progress: _progressRepo,
+        scores: _scoreQueue,
+        syncProgress: SyncProgressUseCase(
+          repo: _progressRepo,
+          gateway: _progressGateway,
+        ),
+        syncScores: SyncLeaderboardUseCase(
+          queue: _scoreQueue,
+          gateway: _leaderboardGateway,
+        ),
+        games: AccountSyncMother.everyGame(),
+      ),
       _logger,
     );
     _signOutOutcome = await useCase.execute(Unit.value);
+    return this;
+  }
+
+  AccountSyncTestApi givenPlayerAProgressInEveryGame() {
+    AccountSyncMother.playerAProgressInEveryGame().forEach(_progressRepo.seed);
+    return this;
+  }
+
+  AccountSyncTestApi givenPlayerAPendingScores() =>
+      givenQueuedScores(AccountSyncMother.playerAPendingScores());
+
+  /// The device storage fails when sign out empties a game's progress.
+  AccountSyncTestApi givenTheProgressCannotBeCleared() {
+    _progressRepo.failSavesOfEmptyProgress = true;
+    return this;
+  }
+
+  /// The queue answers the synchronisation of every game, then fails when
+  /// sign out reads it again to empty it.
+  AccountSyncTestApi givenTheQueueCannotBeReadOnceSynced() {
+    _scoreQueue.pendingCallsBeforeFailure =
+        AccountSyncMother.everyGame().length;
+    return this;
+  }
+
+  AccountSyncTestApi thenEveryGameProgressWasSentToTheServer() {
+    expect(
+      {for (final p in _progressGateway.sent) p.gameId: p.data},
+      {
+        for (final p in AccountSyncMother.playerAProgressInEveryGame())
+          p.gameId: p.data,
+      },
+    );
+    return this;
+  }
+
+  AccountSyncTestApi thenNothingWasSentToTheServer() {
+    expect(_progressGateway.sent, isEmpty);
+    expect(_leaderboardGateway.submitCalls, 0);
+    return this;
+  }
+
+  AccountSyncTestApi thenEveryGameProgressIsEmpty() {
+    for (final game in AccountSyncMother.everyGame()) {
+      expect(_progressRepo.storedFor(game)?.data, isEmpty, reason: '$game');
+    }
+    return this;
+  }
+
+  AccountSyncTestApi thenPlayerAProgressIsKept() {
+    for (final p in AccountSyncMother.playerAProgressInEveryGame()) {
+      expect(_progressRepo.storedFor(p.gameId)?.data, p.data);
+    }
+    return this;
+  }
+
+  AccountSyncTestApi thenThePendingScoreQueueIsEmpty() {
+    expect(_scoreQueue.items, isEmpty);
+    return this;
+  }
+
+  AccountSyncTestApi thenPlayerAPendingScoresAreKept() {
+    expect(
+      _scoreQueue.items.length,
+      AccountSyncMother.playerAPendingScores().length,
+    );
     return this;
   }
 
@@ -480,6 +561,7 @@ final class _FakeSessionStore implements ISessionStore {
 final class _FakeProgressRepository implements IProgressRepository {
   final Map<GameId, Progress> _items = <GameId, Progress>{};
   int saveCalls = 0;
+  bool failSavesOfEmptyProgress = false;
 
   void seed(Progress p) {
     _items[p.gameId] = p;
@@ -494,6 +576,9 @@ final class _FakeProgressRepository implements IProgressRepository {
 
   @override
   Future<Result<Unit, AppFailure>> save(Progress p) async {
+    if (failSavesOfEmptyProgress && p.data.isEmpty) {
+      return const Failure(AppFailure(FailureKind.unavailable));
+    }
     saveCalls++;
     _items[p.gameId] = p;
     return const Success(Unit.value);
@@ -504,9 +589,11 @@ final class _FakeProgressGateway implements IProgressGateway {
   Progress? mergedResponse;
   Future<void> Function()? onSync;
   AppFailure? failure;
+  final List<Progress> sent = <Progress>[];
 
   @override
   Future<Result<Progress, AppFailure>> sync(Progress p) async {
+    sent.add(p);
     await onSync?.call();
     final err = failure;
     if (err != null) return Failure(err);
@@ -516,6 +603,8 @@ final class _FakeProgressGateway implements IProgressGateway {
 
 final class _FakeScoreQueue implements IScoreQueue {
   AppFailure? markSentFailure;
+  int? pendingCallsBeforeFailure;
+  int _pendingCalls = 0;
   final List<QueuedScore> items = <QueuedScore>[];
   int _nextId = 1;
 
@@ -530,12 +619,18 @@ final class _FakeScoreQueue implements IScoreQueue {
   }
 
   @override
-  Future<Result<List<QueuedScore>, AppFailure>> pending(GameId game) async =>
-      Success(
-        List<QueuedScore>.unmodifiable(
-          items.where((q) => q.entry.gameId == game),
-        ),
-      );
+  Future<Result<List<QueuedScore>, AppFailure>> pending(GameId game) async {
+    _pendingCalls++;
+    if (pendingCallsBeforeFailure case final limit?
+        when _pendingCalls > limit) {
+      return const Failure(AppFailure(FailureKind.unavailable));
+    }
+    return Success(
+      List<QueuedScore>.unmodifiable(
+        items.where((q) => q.entry.gameId == game),
+      ),
+    );
+  }
 
   @override
   Future<Result<Unit, AppFailure>> markSent(List<QueueId> ids) async {

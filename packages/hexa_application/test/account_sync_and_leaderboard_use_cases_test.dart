@@ -251,10 +251,13 @@ void main() {
       api.thenTheSessionCheckFailedWith(FailureKind.unavailable);
     });
 
-    // A11: signing out clears the stored session
-    test('should_clear_the_stored_session_when_the_player_signs_out', () async {
+    // A11 main / BR-003-13: sync first, then nothing of the account stays
+    test('should_sync_then_clear_every_game_the_queue_and_the_session_when_the_player_signs_out', () async {
       // Arrange
-      final api = AccountSyncTestApi().givenExistingStoredSession();
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores();
 
       // Act
       await api.whenSigningOut();
@@ -262,20 +265,206 @@ void main() {
       // Assert
       api
           .thenSignOutSucceeded()
+          .thenEveryGameProgressWasSentToTheServer()
+          .thenLeaderboardSubmitCallsCountIs(2)
+          .thenEveryGameProgressIsEmpty()
+          .thenThePendingScoreQueueIsEmpty()
           .thenTheStoredSessionIsCleared()
           .thenAspectLogged('SignOutUseCase', 'succeeded');
     });
 
-    // A11 boundary: signing out with nothing stored still succeeds
-    test('should_sign_out_when_no_session_is_stored', () async {
+    // A11 + A7 / BR-003-13: progress cannot reach the server, nothing is lost
+    test('should_keep_the_session_progress_and_queue_when_progress_cannot_reach_the_server', () async {
       // Arrange
-      final api = AccountSyncTestApi();
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores()
+          .givenProgressGatewayFailsWith(FailureKind.unavailable);
 
       // Act
       await api.whenSigningOut();
 
       // Assert
-      api.thenSignOutSucceeded().thenTheStoredSessionIsCleared();
+      api
+          .thenSignOutFailedWith(FailureKind.unavailable)
+          .thenTheStoredSessionIsKept()
+          .thenPlayerAProgressIsKept()
+          .thenPlayerAPendingScoresAreKept();
+    });
+
+    // A11 + A7 / BR-003-13: a pending score cannot reach the server
+    test('should_keep_the_session_progress_and_queue_when_a_score_cannot_reach_the_server', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores()
+          .givenLeaderboardSubmitFailsOnCall(1, FailureKind.unavailable);
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutFailedWith(FailureKind.unavailable)
+          .thenTheStoredSessionIsKept()
+          .thenPlayerAProgressIsKept()
+          .thenPlayerAPendingScoresAreKept();
+    });
+
+    // A11 + A6 / BR-003-13: an expired session still signs out
+    test('should_clear_every_game_the_queue_and_the_session_when_the_session_expired', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores()
+          .givenProgressGatewayFailsWith(FailureKind.unauthorized);
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutSucceeded()
+          .thenEveryGameProgressIsEmpty()
+          .thenThePendingScoreQueueIsEmpty()
+          .thenTheStoredSessionIsCleared();
+    });
+
+    // A11 + A6 / BR-003-13: an expired session while sending the scores
+    test('should_clear_every_game_the_queue_and_the_session_when_the_scores_are_refused_as_expired', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores()
+          .givenLeaderboardSubmitFailsOnCall(1, FailureKind.unauthorized);
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutSucceeded()
+          .thenEveryGameProgressIsEmpty()
+          .thenThePendingScoreQueueIsEmpty()
+          .thenTheStoredSessionIsCleared();
+    });
+
+    // A11 + A3 / BR-003-13: a permanent refusal does not block sign out
+    test('should_clear_every_game_the_queue_and_the_session_when_the_server_refuses_the_progress', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores()
+          .givenProgressGatewayFailsWith(FailureKind.invalidInput);
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutSucceeded()
+          .thenEveryGameProgressIsEmpty()
+          .thenThePendingScoreQueueIsEmpty()
+          .thenTheStoredSessionIsCleared();
+    });
+
+    // A11 guest / BR-003-13: with no account on the device nothing is touched
+    test(
+      'should_keep_the_guest_progress_and_queue_when_no_session_is_stored',
+      () async {
+        // Arrange
+        final api = AccountSyncTestApi()
+            .givenPlayerAProgressInEveryGame()
+            .givenPlayerAPendingScores();
+
+        // Act
+        await api.whenSigningOut();
+
+        // Assert
+        api
+            .thenSignOutSucceeded()
+            .thenTheStoredSessionIsCleared()
+            .thenNothingWasSentToTheServer()
+            .thenPlayerAProgressIsKept()
+            .thenPlayerAPendingScoresAreKept();
+      },
+    );
+
+    // A11 + A10: the session cannot be read, so nothing is sent or cleared
+    test('should_report_unavailable_and_change_nothing_when_the_session_cannot_be_read', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenPlayerAPendingScores()
+          .givenSessionStoreReadFailsWith(FailureKind.unavailable);
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutFailedWith(FailureKind.unavailable)
+          .thenNothingWasSentToTheServer()
+          .thenTheStoredSessionIsKept()
+          .thenPlayerAProgressIsKept()
+          .thenPlayerAPendingScoresAreKept();
+    });
+
+    // A11 + A10 / BR-003-13: the device cannot empty a game's progress
+    test('should_report_unavailable_and_keep_the_session_when_progress_cannot_be_cleared', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenTheProgressCannotBeCleared();
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutFailedWith(FailureKind.unavailable)
+          .thenTheStoredSessionIsKept();
+    });
+
+    // A11 + A10 / BR-003-13: the device cannot read the queue to empty it
+    test('should_report_unavailable_and_keep_the_session_when_the_queue_cannot_be_read', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenTheQueueCannotBeReadOnceSynced();
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutFailedWith(FailureKind.unavailable)
+          .thenTheStoredSessionIsKept();
+    });
+
+    // A11 + A10 / BR-003-13: the device cannot drop the queued scores
+    test('should_report_unavailable_and_keep_the_session_when_the_queue_cannot_be_emptied', () async {
+      // Arrange
+      final api = AccountSyncTestApi()
+          .givenExistingStoredSession()
+          .givenPlayerAProgressInEveryGame()
+          .givenQueueAcknowledgementFailsWith(FailureKind.unavailable);
+
+      // Act
+      await api.whenSigningOut();
+
+      // Assert
+      api
+          .thenSignOutFailedWith(FailureKind.unavailable)
+          .thenTheStoredSessionIsKept();
     });
 
     // A10: clearing the device storage fails

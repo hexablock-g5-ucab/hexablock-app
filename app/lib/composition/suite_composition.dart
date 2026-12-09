@@ -40,6 +40,8 @@ final class SuiteComposition {
       session: network.sessionStore,
       progress: progress,
       progressGateway: network.progress,
+      scores: scores,
+      leaderboard: network.leaderboard,
       games: providers.catalog.all().map((module) => module.id).toList(),
     );
     final sharedAudio =

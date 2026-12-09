@@ -8,7 +8,30 @@ final class AccountSyncMother {
 
   static const GameId linesId = GameId('hexa-lines');
   static const GameId mergeId = GameId('hexa-merge');
+  static const GameId sortId = GameId('hexa-sort');
   static const GameId blankId = GameId('  ');
+
+  /// The three games of the catalogue, in the order the suite registers them.
+  static List<GameId> everyGame() => const <GameId>[linesId, sortId, mergeId];
+
+  /// Player A's progress on the device: a best in each endless game and two
+  /// completed Sort levels (UC-003 A11).
+  static List<Progress> playerAProgressInEveryGame() => <Progress>[
+    Progress(gameId: linesId, data: <String, Object>{'bestScore': 300}),
+    Progress(
+      gameId: sortId,
+      data: <String, Object>{
+        'completed': <String>['sort-001', 'sort-002'],
+      },
+    ),
+    Progress(gameId: mergeId, data: <String, Object>{'bestScore': 512}),
+  ];
+
+  /// Player A's finished games still waiting to be submitted.
+  static List<ScoreEntry> playerAPendingScores() => <ScoreEntry>[
+    linesScoreOf(300),
+    mergeScoreOf(512),
+  ];
 
   static LoginRequest validLogin() => LoginRequest(
     email: EmailAddress('player@ucab.edu.ve'),

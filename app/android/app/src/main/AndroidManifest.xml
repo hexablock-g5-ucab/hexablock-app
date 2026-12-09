@@ -2,7 +2,11 @@
     <!-- The release build reaches the HexaBlock API (UC-003). Only the debug
          and profile manifests declared it before. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- No Auto Backup (UC-003 BR-003-13): a restored backup could bring
+         back the progress database of an account that signed out, and
+         flutter_secure_storage recommends disabling it. -->
     <application
+        android:allowBackup="false"
         android:label="hexablock"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
