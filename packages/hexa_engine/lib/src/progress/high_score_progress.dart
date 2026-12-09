@@ -9,6 +9,9 @@ class HighScoreProgress implements IProgressModel {
 
   Score _best = const Score();
 
+  /// The best score reached so far, as the player sees it.
+  Score get best => _best;
+
   /// Raises the best when [result] scored strictly more.
   @override
   ProgressDelta record(GameResult result) {

@@ -22,16 +22,16 @@ final class SortLevelItem {
 }
 
 /// Coordinates level catalog loading and progressive unlocking via
-/// [LoadLevelsUseCase], [IProgressRepository], and [LevelProgress].
+/// [LoadLevelsUseCase], [LoadProgressUseCase] and [LevelProgress].
 class SortLevelsViewModel extends ChangeNotifier {
   SortLevelsViewModel({
     required this._loadLevels,
-    required this._progressRepository,
+    required this._loadProgress,
     this.gameId = HexaSortFactory.gameId,
   });
 
   final UseCase<GameId, List<GameSetup>> _loadLevels;
-  final IProgressRepository _progressRepository;
+  final UseCase<GameId, IProgressModel> _loadProgress;
   final GameId gameId;
 
   bool _isLoading = false;
@@ -68,19 +68,19 @@ class SortLevelsViewModel extends ChangeNotifier {
     final levelIds = <LevelId>[
       for (var i = 0; i < setups.length; i++) _levelIdOf(setups[i], i + 1),
     ];
+    // An empty store, unreadable data or a store failure leave no completed
+    // level, so only the first level is playable (UC-004 A8, A10, A11).
+    final completed = switch (await _loadProgress.execute(gameId)) {
+      Success(value: LevelProgress(:final completed)) => completed,
+      _ => const <LevelId>{},
+    };
     final progress = levelIds.isEmpty
-        ? LevelProgress()
-        : LevelProgress(firstLevelId: levelIds.first, levelOrder: levelIds);
-
-    final storedResult = await _progressRepository.load(gameId);
-    if (storedResult case Success(value: final stored)
-        when stored.data.isNotEmpty) {
-      try {
-        progress.restore(stored.data);
-      } on FormatException {
-        // Ignore corrupted stored progress so level 1 stays safely playable.
-      }
-    }
+        ? LevelProgress(completed: completed)
+        : LevelProgress(
+            completed: completed,
+            firstLevelId: levelIds.first,
+            levelOrder: levelIds,
+          );
 
     _items = List<SortLevelItem>.unmodifiable([
       for (var i = 0; i < setups.length; i++)

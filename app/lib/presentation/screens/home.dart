@@ -36,12 +36,21 @@ class _HomeState extends State<_Home> {
     final nextBest = <GameId, Score>{};
     final nextCompleted = <GameId, int>{};
     for (final module in modules) {
-      if (module.progressKind == ProgressKind.highScore) {
-        nextBest[module.id] = await providers.loadBestScore(module.id);
-      } else {
-        nextCompleted[module.id] = await providers.loadCompletedLevelCount(
-          module.id,
-        );
+      // Each module's declared progressKind says which record Home shows, so
+      // a new variant needs no change here (UC-004 Flow C). Any other model
+      // or a failure shows the defaults.
+      final loaded = await providers.loadProgressUseCase.execute(module.id);
+      switch (module.progressKind) {
+        case ProgressKind.highScore:
+          nextBest[module.id] = switch (loaded) {
+            Success(value: HighScoreProgress(:final best)) => best,
+            _ => const Score(),
+          };
+        case ProgressKind.levels:
+          nextCompleted[module.id] = switch (loaded) {
+            Success(value: LevelProgress(:final completed)) => completed.length,
+            _ => 0,
+          };
       }
     }
     if (!mounted || !identical(providers, widget.providers)) return;

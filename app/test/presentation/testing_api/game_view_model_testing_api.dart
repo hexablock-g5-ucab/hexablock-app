@@ -158,7 +158,12 @@ final class GameViewModelTestApi {
   }
 
   Future<GameViewModelTestApi> whenLoadingLinesBestScore() async {
-    _loadedBestScore = await _providers.loadBestScore(HexaLinesFactory.gameId);
+    _loadedBestScore = switch (await _providers.loadProgressUseCase.execute(
+      HexaLinesFactory.gameId,
+    )) {
+      Success(value: HighScoreProgress(:final best)) => best,
+      _ => const Score(),
+    };
     return this;
   }
 

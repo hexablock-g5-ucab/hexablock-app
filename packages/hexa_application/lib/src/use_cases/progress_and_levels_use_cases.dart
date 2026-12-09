@@ -45,21 +45,12 @@ final class SaveProgressUseCase implements UseCase<GameResult, Unit> {
     GameResult r,
     GameModule module,
   ) async {
-    final Progress stored;
-    switch (await _repo.load(r.gameId)) {
+    final IProgressModel model;
+    switch (await _loadStoredModel(_repo, module)) {
       case Failure(:final error):
         return Failure(error);
-      case Success(value: final loaded):
-        stored = loaded;
-    }
-
-    final model = module.createProgressModel();
-    if (stored.data.isNotEmpty) {
-      try {
-        model.restore(stored.data);
-      } on FormatException {
-        return const Failure(AppFailure(FailureKind.invalidInput));
-      }
+      case Success(value: final restored):
+        model = restored;
     }
 
     final delta = model.record(r);
@@ -82,6 +73,49 @@ final class SaveProgressUseCase implements UseCase<GameResult, Unit> {
       ),
     );
   }
+}
+
+/// Reads a variant's stored [Progress] into the variant's own [IProgressModel]
+/// (UC-004 Flow C, FR-002, FR-012).
+final class LoadProgressUseCase implements UseCase<GameId, IProgressModel> {
+  const LoadProgressUseCase({required this._repo, required this._catalog});
+
+  final IProgressRepository _repo;
+  final GameCatalog _catalog;
+
+  @override
+  Future<Result<IProgressModel, AppFailure>> execute(GameId game) async =>
+      switch (_catalog.byId(game)) {
+        None() => const Failure(AppFailure(FailureKind.invalidInput)),
+        Some(value: final module) => _loadStoredModel(_repo, module),
+      };
+}
+
+/// Restores the stored [Progress] of [module]'s game into a fresh model from
+/// `createProgressModel()` (UC-004 Flow A steps 2-3, Flow C). Empty data, the
+/// fresh-install state, keeps the fresh model; data the model cannot read is
+/// `invalidInput`; a storage failure passes through.
+Future<Result<IProgressModel, AppFailure>> _loadStoredModel(
+  IProgressRepository repo,
+  GameModule module,
+) async {
+  final Progress stored;
+  switch (await repo.load(module.id)) {
+    case Failure(:final error):
+      return Failure(error);
+    case Success(value: final loaded):
+      stored = loaded;
+  }
+
+  final model = module.createProgressModel();
+  if (stored.data.isNotEmpty) {
+    try {
+      model.restore(stored.data);
+    } on FormatException {
+      return const Failure(AppFailure(FailureKind.invalidInput));
+    }
+  }
+  return Success(model);
 }
 
 /// Loads playable [GameSetup] definitions for a level-based variant from

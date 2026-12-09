@@ -72,7 +72,7 @@ final class SuiteComposition {
       levelSelectScreenBuilder: (_, providers, gameId) => SortLevelsScreen(
         createViewModel: () => SortLevelsViewModel(
           loadLevels: providers.loadLevelsUseCase,
-          progressRepository: providers.progressRepository,
+          loadProgress: providers.loadProgressUseCase,
           gameId: gameId,
         ),
         buildGameScreen: (setup, onNextLevel) => providers.buildGameScreen(

@@ -2,7 +2,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 /// Object Mother encapsulating aggregate roots, value objects and inputs for
-/// [SaveProgressUseCase] and [LoadLevelsUseCase] (UC-004).
+/// [SaveProgressUseCase], [LoadProgressUseCase] and [LoadLevelsUseCase]
+/// (UC-004).
 final class ProgressLevelsMother {
   const ProgressLevelsMother._();
 
@@ -13,6 +14,14 @@ final class ProgressLevelsMother {
 
   static Progress storedLinesBestOf(int points) =>
       Progress(gameId: linesId, data: <String, Object>{'bestScore': points});
+
+  static Progress storedSortCompleted(List<String> levelIds) =>
+      Progress(gameId: sortId, data: <String, Object>{'completed': levelIds});
+
+  static List<String> firstTwoSortLevels() => const <String>[
+    'sort-001',
+    'sort-002',
+  ];
 
   static Progress corruptedLinesProgress() =>
       Progress(gameId: linesId, data: const <String, Object>{'bestScore': -99});
@@ -61,6 +70,36 @@ final class ProgressLevelsMother {
     LeaderboardEntry(displayName: 'Ana', score: Score(920)),
     LeaderboardEntry(displayName: 'Luis', score: Score(640)),
   ];
+}
+
+/// Sort registered only for its progress model: these tests never play it.
+final class SortProgressModule implements GameModule {
+  const SortProgressModule();
+
+  static const HexaSortFactory _factory = HexaSortFactory();
+
+  @override
+  GameId get id => _factory.id;
+
+  @override
+  String get name => 'Hexa Sort';
+
+  @override
+  ProgressKind get progressKind => ProgressKind.levels;
+
+  @override
+  int get defaultBoardRadius => 2;
+
+  @override
+  Optional<ILevelParser> get levelParser => const None();
+
+  @override
+  IProgressModel createProgressModel() => _factory.createProgressModel();
+
+  @override
+  GameSession<Object, dynamic, GameState<Object>> createSession(
+    GameSetup setup,
+  ) => throw UnsupportedError('Progress fixture does not play a game');
 }
 
 final class LinesProgressModule implements GameModule {

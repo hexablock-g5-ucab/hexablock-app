@@ -1,97 +1,122 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_infrastructure/hexa_infrastructure.dart';
 import 'package:hexablock/composition/app_providers.dart';
+import 'package:hexablock/features/sort/hexa_sort_module.dart';
+import 'package:hexablock/l10n/app_localizations.dart';
+import 'package:hexablock/main.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../mothers/progress_summary_mother.dart';
+import '../presentation/mothers/view_model_mother.dart';
 import '../presentation/testing_api/game_view_model_testing_api.dart';
 
-class ProgressSummaryTestApi {
-  final _repo = TestProgressRepository();
-  final _modules = <GameModule>[];
-  GameId _game = ProgressSummaryMother.lines;
-  int? _summary;
+/// Scenarios for Home's records (UC-004 Flow C): Lines shows its best score
+/// and Sort its completed levels, read from the store through the decorated
+/// `LoadProgressUseCase`.
+final class ProgressSummaryTestApi {
+  ProgressSummaryTestApi(this._tester);
 
-  ProgressSummaryTestApi givenUnknownGame() {
-    _game = ProgressSummaryMother.unknown;
+  final WidgetTester _tester;
+  final TestProgressRepository _repo = TestProgressRepository();
+  final RecordingLogger _logger = ViewModelMother.recordingLogger();
+  late AppProviders _providers;
+
+  static const _linesBest = Key('lines-best-score');
+  static const _sortProgress = Key('progress-summary-hexa-sort');
+
+  // Given
+
+  ProgressSummaryTestApi givenSavedProgressInEveryGame() {
+    _repo
+      ..seed(ProgressSummaryMother.linesBest())
+      ..seed(ProgressSummaryMother.sortCompleted());
     return this;
   }
 
-  ProgressSummaryTestApi givenStorageUnavailable() {
+  ProgressSummaryTestApi givenCorruptedProgressInEveryGame() {
+    _repo
+      ..seed(ProgressSummaryMother.linesCorrupted())
+      ..seed(ProgressSummaryMother.sortCorrupted());
+    return this;
+  }
+
+  ProgressSummaryTestApi givenTheStoreIsUnavailable() {
+    givenSavedProgressInEveryGame();
     _repo.loadFailure = const AppFailure(FailureKind.unavailable);
     return this;
   }
 
-  ProgressSummaryTestApi givenStoredValue(String key, Object value) {
-    _repo.seed(ProgressSummaryMother.stored(_game, key, value));
+  // When
+
+  Future<ProgressSummaryTestApi> whenHomeOpens() async {
+    _providers = AppProviders(
+      progressRepository: _repo,
+      logger: _logger,
+      audio: AudioManager(),
+      variants: const [
+        VariantRegistration<PlaceStack>(
+          module: HexaSortModule(
+            clockFactory: StopwatchClock.new,
+            levelParser: SortLevelParser(),
+          ),
+          uiModule: HexaSortModule(
+            clockFactory: StopwatchClock.new,
+            levelParser: SortLevelParser(),
+          ),
+        ),
+      ],
+    );
+    _tester.view.devicePixelRatio = 1;
+    _tester.view.physicalSize = const Size(900, 1000);
+    addTearDown(_tester.view.resetPhysicalSize);
+    addTearDown(_tester.view.resetDevicePixelRatio);
+    await _tester.pumpWidget(MyApp(providers: _providers));
+    await _tester.pumpAndSettle();
     return this;
   }
 
-  ProgressSummaryTestApi givenModelSummary(String key, Object value) {
-    givenStoredValue(key, value);
-    _modules.removeWhere((module) => module.id == _game);
-    _modules.add(_SummaryModule(_game, _RawSummaryModel({key: value})));
+  // Then
+
+  ProgressSummaryTestApi thenHomeShowsTheStoredRecords() {
+    final text = _text();
+    expect(
+      _textOf(_linesBest),
+      text.common_bestScore(ProgressSummaryMother.storedLinesBest()),
+    );
+    expect(
+      _textOf(_sortProgress),
+      text.common_levelsProgress(
+        ProgressSummaryMother.storedSortLevels().length,
+      ),
+    );
     return this;
   }
 
-  AppProviders _providers() =>
-      AppProviders(progressRepository: _repo, extraModules: _modules);
-
-  Future<ProgressSummaryTestApi> whenReadingBestScore() async {
-    _summary = (await _providers().loadBestScore(_game)).value;
+  /// The fresh-install defaults: a best of 0 and no completed level.
+  ProgressSummaryTestApi thenHomeShowsTheDefaults() {
+    final text = _text();
+    expect(_textOf(_linesBest), text.common_bestScore(0));
+    expect(_textOf(_sortProgress), text.common_levelsProgress(0));
     return this;
   }
 
-  ProgressSummaryTestApi givenSortModule() {
-    _game = ProgressSummaryMother.sort;
-    _modules.add(_SummaryModule(_game, LevelProgress()));
+  /// One logged read per game in the catalogue.
+  ProgressSummaryTestApi thenEveryReadWasLogged() {
+    expect(
+      _logger.entries.where(
+        (line) => line.startsWith('LoadProgressUseCase succeeded in '),
+      ),
+      hasLength(_providers.catalog.all().length),
+    );
     return this;
   }
 
-  Future<ProgressSummaryTestApi> whenReadingCompletedLevelCount() async {
-    _summary = await _providers().loadCompletedLevelCount(_game);
-    return this;
-  }
+  // Helpers
 
-  void thenTheSummaryIs(int value) => expect(_summary, value);
-}
+  AppLocalizations _text() =>
+      AppLocalizations.of(_tester.element(find.byKey(_linesBest)))!;
 
-class _SummaryModule implements GameModule {
-  const _SummaryModule(this.id, this._model);
-
-  @override
-  final GameId id;
-  final IProgressModel _model;
-
-  @override
-  String get name => id.value;
-
-  @override
-  ProgressKind get progressKind => ProgressKind.highScore;
-
-  @override
-  int get defaultBoardRadius => 4;
-
-  @override
-  Optional<ILevelParser> get levelParser => const None();
-
-  @override
-  IProgressModel createProgressModel() => _model;
-
-  @override
-  GameSession<Object, dynamic, GameState<Object>> createSession(
-    GameSetup setup,
-  ) => throw UnsupportedError('Summary fixture does not play a game');
-}
-
-class _RawSummaryModel extends HighScoreProgress {
-  _RawSummaryModel(this._data);
-
-  final Map<String, Object> _data;
-
-  @override
-  void restore(Map<String, Object> data) {}
-
-  @override
-  Map<String, Object> toJson() => _data;
+  String? _textOf(Key key) => (_tester.widget(find.byKey(key)) as Text).data;
 }

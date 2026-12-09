@@ -164,6 +164,43 @@ void main() {
       );
     });
 
+    // AGENTS.md, UC-003 difference 6 (resolved in P11-d), UC-004 Flow C: the
+    // presentation reaches the stores and gateways only through use cases
+    // decorated with LoggingUseCase, never through a port or an AppProviders
+    // accessor that hands one out
+    test(
+      'should_keep_presentation_and_features_free_of_store_and_gateway_ports',
+      () {
+        // Arrange
+        final forbidden = RegExp(
+          r'\b(IProgressRepository|IScoreQueue|ISessionStore|IAuthGateway|IProgressGateway|ILeaderboardGateway'
+          r'|progressRepository|scoreQueue|sessionStore|loadBestScore|loadCompletedLevelCount)\b',
+        );
+        final files = [
+          for (final dir in ['lib/presentation', 'lib/features'])
+            ...Directory(dir)
+                .listSync(recursive: true)
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.dart')),
+        ];
+
+        // Act
+        final offenders = [
+          for (final file in files)
+            if (forbidden.hasMatch(file.readAsStringSync())) file.path,
+        ];
+
+        // Assert
+        expect(
+          offenders,
+          isEmpty,
+          reason:
+              'Presentation and features must read and write the stores '
+              'through LoggingUseCase-decorated use cases, not ports',
+        );
+      },
+    );
+
     // UC-005 / FR-017: the leaderboard reaches the API only through
     // GetLeaderboardUseCase, and never sends pending scores (D8)
     test(

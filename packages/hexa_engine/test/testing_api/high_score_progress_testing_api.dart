@@ -6,7 +6,7 @@ import '../mothers/progress_data_mother.dart';
 
 /// Scenarios for the best-score progress of the endless modes.
 class HighScoreProgressTestApi {
-  IProgressModel _progress = HighScoreProgress();
+  HighScoreProgress _progress = HighScoreProgress();
   ProgressDelta? _delta;
   Map<String, Object>? _saved;
   FormatException? _rejection;
@@ -85,6 +85,12 @@ class HighScoreProgressTestApi {
   /// The progress now saves exactly this best.
   HighScoreProgressTestApi thenTheBestIs(int best) {
     expect(_progress.toJson(), {ProgressDataMother.bestScoreKey(): best});
+    return this;
+  }
+
+  /// The best the progress shows to the player, read without saving it.
+  HighScoreProgressTestApi thenTheShownBestIs(int best) {
+    expect(_progress.best, Score(best));
     return this;
   }
 
