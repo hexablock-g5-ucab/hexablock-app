@@ -11,11 +11,8 @@ import 'composition/persistence_composition.dart';
 import 'composition/suite_composition.dart';
 import 'features/settings/settings_controller.dart';
 import 'l10n/l10n.dart';
-import 'presentation/game/hexa_lines_module.dart';
-import 'presentation/screens/game_screen.dart';
 
 part 'presentation/screens/home.dart';
-part 'presentation/screens/lines.dart';
 
 const _paper = Color(0xfff7f4e9);
 const _ink = Color(0xff1e2928);
