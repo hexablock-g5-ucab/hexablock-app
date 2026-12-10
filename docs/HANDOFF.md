@@ -292,3 +292,24 @@ Decide with the team whether the profile tooltip should follow the session.
   - Also draw `GameViewModel ..> IClock` and `GameServiceFacade ..> AudioManager` (ADR-0007).
 - Home has variant-specific branches; move title, icon and card to IGameUiModule in a separate PR.
 
+## Role D · Home opens Lines directly (generic path) · 2026-12-10
+
+### What changed
+- Home no longer branches on `HexaLinesFactory.gameId` in `_openVariant`. Lines opens the game through `providers.buildGameScreen`, the same path as Merge. Sort keeps the level list through its `progressKind`.
+- Removed the Lines-only guide screen `_Lines` (`app/lib/presentation/screens/lines.dart`) and its `part` line in `main.dart`.
+- Removed the l10n keys used only by that screen (`lines_guideTitle`, `lines_guideGoal`, `lines_guideInstructions`, `lines_guideUnavailable`) from both ARB files and regenerated the localizations. `lines_play` (Sort levels screen) and `lines_title` stay.
+- Removed `docs/screenshots/lines-guide.png` and its link in the README. [AI-047](ai-log/AI-047.md) still names the file in a list of renders; it is a historical record and is unchanged.
+- `app/test/widget_test.dart`: the guide test became `should_open_the_lines_game_when_the_lines_card_is_tapped_<language>`; the back test and the three match tests start from the Lines card, with their assertions unchanged.
+- No change to `hexa_engine`, `hexa_application`, `hexa_infrastructure`, `IGameUiModule`, `GameModule` or the class diagram (`_Lines` was never drawn).
+
+### Verification
+- See [AI-055](ai-log/AI-055.md) for the format, analyze and test results and the mutation check.
+- Device check: done by Daniel on a Samsung SM G991B (Android 15, API 35) with `flutter run` on this branch. All five checks passed:
+  - Tapping the Lines card on Home opens the game directly, with no guide.
+  - One Back from the game returns to Home.
+  - After a short Lines match played to defeat, Home shows the best score.
+  - Sort still opens its level list and Merge still opens the game directly.
+  - After switching the language in Settings, Lines still opens directly.
+
+### Follow-ups
+- Home's other variant-specific branches (card artwork, test keys, title and icon fallbacks) are unchanged and remain the follow-up listed in AI-053.
