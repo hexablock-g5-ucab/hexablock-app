@@ -447,30 +447,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 line cleared} other{{count} lines cleared}}'**
   String lines_cleared(int count);
 
-  /// No description provided for @lines_guideGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete lines in three directions'**
-  String get lines_guideGoal;
-
-  /// No description provided for @lines_guideInstructions.
-  ///
-  /// In en, this message translates to:
-  /// **'Rotate a piece from the tray and place it in an empty space. Fill a line from edge to edge to clear its tiles.'**
-  String get lines_guideInstructions;
-
-  /// No description provided for @lines_guideTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How to play'**
-  String get lines_guideTitle;
-
-  /// No description provided for @lines_guideUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Gameplay coming soon.'**
-  String get lines_guideUnavailable;
-
   /// No description provided for @lines_invalidPlacement.
   ///
   /// In en, this message translates to:

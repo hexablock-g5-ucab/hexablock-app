@@ -14,7 +14,7 @@ HexaBlock Suite is a Flutter / Dart 3 puzzle application built on **one generic 
 | :---: | :---: | :---: | :---: |
 | ![Home game selector](docs/screenshots/home-en.png) | ![Hexa Lines gameplay](docs/screenshots/lines-gameplay.png) | ![Hexa Sort gameplay](docs/screenshots/sort-gameplay.png) | ![Hexa Merge gameplay](docs/screenshots/merge-gameplay.png) |
 
-Additional UI views: [Home in Spanish](docs/screenshots/home-es.png) · [Hexa Lines guide](docs/screenshots/lines-guide.png) · [Hexa Sort level selector](docs/screenshots/sort-levels.png)
+Additional UI views: [Home in Spanish](docs/screenshots/home-es.png) · [Hexa Sort level selector](docs/screenshots/sort-levels.png)
 
 ## Getting started
 

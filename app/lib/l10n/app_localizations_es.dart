@@ -220,19 +220,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get lines_guideGoal => 'Completa líneas en tres direcciones';
-
-  @override
-  String get lines_guideInstructions =>
-      'Gira una pieza de la bandeja y colócala en un espacio libre. Cuando llenas una línea de borde a borde, sus fichas desaparecen.';
-
-  @override
-  String get lines_guideTitle => 'Cómo jugar';
-
-  @override
-  String get lines_guideUnavailable => 'Partida próximamente disponible.';
-
-  @override
   String get lines_invalidPlacement =>
       'La pieza no cabe aquí. Prueba otra casilla o gírala.';
 

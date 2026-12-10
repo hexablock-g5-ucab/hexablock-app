@@ -215,19 +215,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lines_guideGoal => 'Complete lines in three directions';
-
-  @override
-  String get lines_guideInstructions =>
-      'Rotate a piece from the tray and place it in an empty space. Fill a line from edge to edge to clear its tiles.';
-
-  @override
-  String get lines_guideTitle => 'How to play';
-
-  @override
-  String get lines_guideUnavailable => 'Gameplay coming soon.';
-
-  @override
   String get lines_invalidPlacement =>
       'The piece does not fit here. Try another cell or rotate it.';
 

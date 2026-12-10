@@ -107,10 +107,6 @@
       "count": {"type": "int"}
     }
   },
-  "lines_guideGoal": "Complete lines in three directions",
-  "lines_guideInstructions": "Rotate a piece from the tray and place it in an empty space. Fill a line from edge to edge to clear its tiles.",
-  "lines_guideTitle": "How to play",
-  "lines_guideUnavailable": "Gameplay coming soon.",
   "lines_invalidPlacement": "The piece does not fit here. Try another cell or rotate it.",
   "lines_placeHint": "Choose a piece, then tap a cell.",
   "lines_play": "Play",
