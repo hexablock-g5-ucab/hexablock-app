@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'presentation/mothers/view_model_mother.dart';
 
 void main() {
-  for (final (language, menuTitle, guideTitle) in const [
-    ('en', 'Choose a game', 'How to play'),
-    ('es', 'Elige un juego', 'Cómo jugar'),
+  for (final (language, menuTitle) in const [
+    ('en', 'Choose a game'),
+    ('es', 'Elige un juego'),
   ]) {
     Future<void> openMenu(WidgetTester tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(language)];
@@ -22,7 +22,7 @@ void main() {
     }
 
     testWidgets(
-      'should_open_the_lines_guide_when_the_lines_card_is_tapped_$language',
+      'should_open_the_lines_game_when_the_lines_card_is_tapped_$language',
       (tester) async {
         // Arrange
         await openMenu(tester);
@@ -32,7 +32,7 @@ void main() {
         await tester.tap(lines);
         await tester.pumpAndSettle();
         // Assert
-        expect(find.text(guideTitle), findsOneWidget);
+        expect(find.byKey(const Key('lines-score')), findsOneWidget);
       },
     );
     testWidgets('should_return_to_the_menu_when_back_is_tapped_$language', (
@@ -49,7 +49,7 @@ void main() {
       await tester.pumpAndSettle();
       // Assert
       expect(find.text(menuTitle), findsOneWidget);
-      expect(find.text(guideTitle), findsNothing);
+      expect(find.byKey(const Key('lines-score')), findsNothing);
     });
   }
   testWidgets('should_consume_selected_piece_when_placed_at_board_center', (
@@ -62,10 +62,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.byKey(const Key('open-lines')));
-    await tester.pumpAndSettle();
-    final start = find.byKey(const Key('lines-play'));
-    await tester.ensureVisible(start);
-    await tester.tap(start);
     await tester.pumpAndSettle();
     final slot = find.byKey(const Key('lines-slot-0'));
     await tester.ensureVisible(slot);
@@ -107,10 +103,6 @@ void main() {
 
       await tester.tap(find.byKey(const Key('open-lines')));
       await tester.pumpAndSettle();
-      final start = find.byKey(const Key('lines-play'));
-      await tester.ensureVisible(start);
-      await tester.tap(start);
-      await tester.pumpAndSettle();
 
       final slot = find.byKey(const Key('lines-slot-0'));
       await tester.ensureVisible(slot);
@@ -121,8 +113,6 @@ void main() {
 
       // Act
       await tester.tap(center);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -144,10 +134,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.byKey(const Key('open-lines')));
-    await tester.pumpAndSettle();
-    final start = find.byKey(const Key('lines-play'));
-    await tester.ensureVisible(start);
-    await tester.tap(start);
     await tester.pumpAndSettle();
     final slot = find.byKey(const Key('lines-slot-0'));
     final center = find.byKey(const Key('lines-cell-0-0'));

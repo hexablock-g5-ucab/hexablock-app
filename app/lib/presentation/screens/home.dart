@@ -70,16 +70,6 @@ class _HomeState extends State<_Home> {
   }
 
   Future<void> _openVariant(GameModule module) async {
-    if (module.id == HexaLinesFactory.gameId) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => _Lines(providers: widget.providers),
-        ),
-      );
-      await _refreshProgressSummaries();
-      return;
-    }
-
     if (module.progressKind == ProgressKind.levels) {
       final levelBuilder = widget.providers.levelSelectScreenBuilder;
       if (levelBuilder == null) return;
