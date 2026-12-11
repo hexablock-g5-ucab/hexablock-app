@@ -41,3 +41,4 @@ type: context
 | P10-d sign out local data | 2026-12-08 | UC-003 A11, BR-003-13 / FR-015, FR-016, FR-017 | danielsaco098 | fix/d-sign-out-local-data | #63 · AI-052 | in review (12/12 mutations killed; device check done) |
 | P11-d load progress use case | 2026-12-09 | UC-004 Flow C, UC-003 difference 6 / FR-002, FR-012 | danielsaco098 | refactor/d-load-progress-use-case | #65 · AI-053 | in review (11/11 mutations killed; device check done) |
 | P12-d open Lines directly | 2026-12-10 | UC-002 / FR-004, FR-014 | danielsaco098 | refactor/d-open-lines-directly | #67 · AI-055 | in review (mutation check: 7 Lines tests failed; device check done) |
+| P14-b delivery documentation alignment | 2026-12-10 | Delivery docs | JonathC-snc | docs/b-delivery-doc-fixes | Pending · AI-056 | in review (docs only) |

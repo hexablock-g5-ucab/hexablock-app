@@ -313,3 +313,15 @@ Decide with the team whether the profile tooltip should follow the session.
 
 ### Follow-ups
 - Home's other variant-specific branches (card artwork, test keys, title and icon fallbacks) are unchanged and remain the follow-up listed in AI-053.
+
+## Role B · Delivery documentation alignment · 2026-12-10
+
+### What changed
+- `docs/EXTENSIBILITY.md`: removed `"a state serializer"` from step 4 (`IStateSerializer` was retired in v6.3).
+- `docs/RULES.md`: replaced `(exact scoring formula pending UC-002)` in the section 5 edge-cases table with the implemented `UC-002` formula.
+- `docs/diagrams/class-diagram-app.html`: replaced the leftover `"Riverpod"` mention in the *Criterios de diseño* sidebar note with `SuiteComposition` / `AppProviders`.
+- `README.md`: updated the AI log range from `AI-001.md`..`AI-047.md` to `AI-001.md`..`AI-056.md`.
+- Recorded [AI-056](ai-log/AI-056.md) in `AI_USAGE.md` and `harness/context/phase_registry.md`.
+
+### Verification
+- Documentation-only diff (`git diff --stat`), local links verified, and zero remaining mentions of `state serializer`, `pending UC-002` or `Riverpod` in `docs/` and `README.md`.
