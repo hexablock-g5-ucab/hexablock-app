@@ -15,5 +15,5 @@ dependencies:
 dev_dependencies:
   build_runner: ^2.17.1 # ADR-0006, generates app_database.g.dart
   drift_dev: ^2.35.3 # ADR-0006
-  sqlite3: ^3.9.2 # ADR-0006, shared in-memory handle for restart tests
+  sqlite3: ^3.9.3 # ADR-0006, shared in-memory handle for restart tests
   test: ^1.25.0
