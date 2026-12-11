@@ -103,7 +103,7 @@ Model reference: [Class Model — Merge](diagrams/README.md#design-contracts) ·
 | **Sort** | Tie: existing 3 blue vs newly placed 3 blue | Existing stack transfers into newly placed stack (`ExistingToPlacedPolicy`) |
 | **Sort** | Stack hits 10 red on top of 2 green chips | All 12 chips are removed; `cleared` records `+10 red, +2 green` |
 | **Sort** | Multi-neighbor cascade after a stack clears | FIFO queue re-scans modified stacks' neighbors clockwise (`NE → E → SE → SW → W → NW`) |
-| **Lines** | Piece closes 2 intersecting lines (`q` and `r`) | Shared cell removed once; multi-line `×1.5` combo applies (exact scoring formula pending `UC-002`); `streak` advances `+1` |
+| **Lines** | Piece closes 2 intersecting lines (`q` and `r`) | Shared cell removed once; `10` per placed cell + `10` per distinct cleared cell with `×1.5` extra-line combo and `streak` multiplier ([UC-002](specs/use-cases/UC-002-lines-placement.md#scoring)); `streak` advances `+1` |
 | **Lines** | Consecutive clearing turns 3, 4, 5, 6, then dry turn | Streak multipliers: `×1` (turn 3), `×2` (4), `×4` (5), `×5` (6); dry turn resets `streak = 0` (`×1` next clear) |
 | **Merge** | Line of `2, 2, 4` slid toward `4` vs `2, 2, 2` | `2, 2, 4 → 4, 4`; `2, 2, 2 → 4, 2` (edge pair merges first) |
 | **Merge** | Reach `2048` vs Slide → Undo → Repeat (fixed seed) | Emits `TargetReached` once while `evaluate()` stays `ongoing`; undo restores score + `IRandom` cursor for identical replay |
