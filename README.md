@@ -376,4 +376,4 @@ Tests follow AAA, `should_<result>_when_<condition>` naming, Testing APIs under 
 
 ## AI usage, contributing and license
 
-Significant AI assistance, prompts, defect corrections and the team's critical evaluation are documented in **[AI_USAGE.md](AI_USAGE.md)** and `docs/ai-log/AI-001.md`..`AI-047.md`. Follow **[CONTRIBUTING.md](CONTRIBUTING.md)** for English Conventional Commits (enforced by `commitlint`), feature branches targeting `develop`, CI gates and peer review. Released under the **[MIT License](LICENSE)**.
+Significant AI assistance, prompts, defect corrections and the team's critical evaluation are documented in **[AI_USAGE.md](AI_USAGE.md)** and `docs/ai-log/AI-001.md`..`AI-056.md`. Follow **[CONTRIBUTING.md](CONTRIBUTING.md)** for English Conventional Commits (enforced by `commitlint`), feature branches targeting `develop`, CI gates and peer review. Released under the **[MIT License](LICENSE)**.
