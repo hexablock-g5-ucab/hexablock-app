@@ -140,6 +140,12 @@ final class HexaLinesModule
   }
 
   @override
+  Widget buildPreview() => HexBoardView.preview(const LinesCellRenderer(), {
+    for (var q = -2; q <= 2; q++)
+      (q, 0): q == 2 ? TileColor.red : TileColor.green,
+  });
+
+  @override
   Widget buildBoard(GameViewModel<PlacePiece> vm) {
     final ended = vm.state.outcome == GameOutcome.defeat || vm.state.isVictory;
     final typedCells = [
