@@ -16,6 +16,8 @@ abstract interface class IGameUiModule<TMove> {
 
   Widget? buildHeader(BuildContext context, GameViewModel<TMove> vm);
 
+  Widget? buildPreview();
+
   Widget buildBoard(GameViewModel<TMove> vm);
 
   IMoveInput<TMove> createMoveInput();
@@ -30,6 +32,9 @@ abstract interface class IGameUiModule<TMove> {
 /// reified `TMove` parameter.
 abstract mixin class TypedGameUiScreenMixin<TMove>
     implements IGameUiModule<TMove> {
+  @override
+  Widget? buildPreview() => null;
+
   Widget buildScreenWith({
     required GameViewModel<M> Function<M>(IGameUiModule<M> module)
     createViewModel,

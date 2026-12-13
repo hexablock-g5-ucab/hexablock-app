@@ -204,7 +204,13 @@ class _HomeState extends State<_Home> {
                       Flexible(
                         flex: 4,
                         fit: FlexFit.tight,
-                        child: _BoardPrint(module.id),
+                        child: SizedBox(
+                          height: 124,
+                          child:
+                              widget.providers.uiModules[module.id]
+                                  ?.buildPreview() ??
+                              const Icon(Icons.hexagon_outlined, color: _mint),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
