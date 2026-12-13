@@ -69,7 +69,7 @@ See the step-by-step fifth-variant walkthrough in **[docs/EXTENSIBILITY.md](docs
 
 ## Class model
 
-The four-layer design covers 194 classes and 430 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
+The four-layer design covers 198 classes and 446 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
 
 [![Complete layered class diagram. Open the vector PDF](docs/diagrams/class-diagram-app-preview.png)](docs/diagrams/class-diagram-app.pdf)
 

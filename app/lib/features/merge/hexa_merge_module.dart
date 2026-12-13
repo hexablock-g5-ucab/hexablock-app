@@ -140,6 +140,20 @@ final class HexaMergeModule
     );
   }
 
+  static const _numbers = {
+    (-1, 0): 2,
+    (0, 0): 16,
+    (1, 0): 8,
+    (0, -1): 4,
+    (1, -1): 8,
+    (-1, 1): 4,
+    (0, 1): 2,
+  };
+  @override
+  Widget buildPreview() => HexBoardView.preview(const MergeCellRenderer(), {
+    for (final entry in _numbers.entries) entry.key: MergeTile(entry.value),
+  });
+
   @override
   Widget buildBoard(GameViewModel<Slide> vm) {
     final ended = vm.state.outcome == GameOutcome.defeat || vm.state.isVictory;

@@ -124,6 +124,24 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
     );
   }
 
+  static final _stacks = {
+    (-1, 0): ColorStack([TileColor.red, TileColor.yellow, TileColor.yellow]),
+    (0, -1): ColorStack([TileColor.blue, TileColor.blue, TileColor.red]),
+    (0, 0): ColorStack([
+      TileColor.green,
+      TileColor.yellow,
+      TileColor.yellow,
+      TileColor.yellow,
+    ]),
+    (1, 0): ColorStack([TileColor.purple, TileColor.blue, TileColor.blue]),
+    (-1, 1): ColorStack([TileColor.yellow, TileColor.green, TileColor.green]),
+    (0, 1): ColorStack([TileColor.red, TileColor.purple, TileColor.purple]),
+  };
+
+  @override
+  Widget buildPreview() =>
+      HexBoardView.preview(const SortCellRenderer(), _stacks);
+
   @override
   Widget buildBoard(GameViewModel<PlaceStack> vm) {
     final ended = vm.state.outcome == GameOutcome.defeat || vm.state.isVictory;

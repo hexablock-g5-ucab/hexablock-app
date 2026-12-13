@@ -36,6 +36,26 @@ class HexBoardView<TCell extends Object> extends StatefulWidget {
     this.emptyColor = const Color(0xff336360),
   });
 
+  /// Non-interactive miniature for a game card.
+  factory HexBoardView.preview(
+    CellRenderer<TCell> renderer,
+    Map<(int, int), TCell> tiles,
+  ) {
+    return HexBoardView<TCell>(
+      renderer: renderer,
+      cells: [
+        for (final coord in HexagonShape(2).cells)
+          CellVM<TCell>(
+            coord: coord,
+            content: switch (tiles[(coord.q, coord.r)]) {
+              final value? => Some<TCell>(value),
+              null => None<TCell>(),
+            },
+          ),
+      ],
+    );
+  }
+
   final List<CellVM<TCell>> cells;
   final CellRenderer<TCell> renderer;
   final void Function(BoardGesture)? onGesture;

@@ -120,6 +120,9 @@ final class DefeatAfterOneTurnLinesModule
       null;
 
   @override
+  Widget? buildPreview() => null;
+
+  @override
   Widget buildBoard(GameViewModel<PlacePiece> vm) =>
       const HexaLinesModule().buildBoard(vm);
 
@@ -230,6 +233,9 @@ final class TestLinesUiModule implements GameModule, IGameUiModule<PlacePiece> {
   @override
   Widget? buildHeader(BuildContext context, GameViewModel<PlacePiece> vm) =>
       null;
+
+  @override
+  Widget? buildPreview() => null;
 
   @override
   Widget buildBoard(GameViewModel<PlacePiece> vm) => const SizedBox.shrink();
