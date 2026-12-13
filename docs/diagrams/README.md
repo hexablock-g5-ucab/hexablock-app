@@ -39,7 +39,7 @@ Download the HTML from GitHub and open it locally to search classes, inspect mem
 
 **Modules and levels**
 - `GameModule` (application layer) has no Flutter dependency.
-- Each game also provides an `IGameUiModule` (adapter layer). It supplies `buildBoard` (a typed `HexBoardView<TCell>` with its `CellRenderer<TCell>`), its `IMoveInput`, its extra controls and its sounds.
+- Each game also provides an `IGameUiModule` (adapter layer). Home requests a card miniature through `buildPreview()` and falls back to a generic icon when it returns null. Each module supplies `buildBoard` (a typed `HexBoardView<TCell>` with its `CellRenderer<TCell>`), its `IMoveInput`, its extra controls and its sounds.
 - Levels are parsed by the `ILevelParser` of each game. `SortLevelParser` directs `SortLevelBuilder`.
 - Remote levels are read when reachable, with bundled levels as the offline fallback.
 
