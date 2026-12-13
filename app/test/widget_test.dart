@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock/composition/app_providers.dart';
 import 'package:hexablock/main.dart';
+import 'package:hexablock/presentation/game/hex_board_view.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'presentation/mothers/view_model_mother.dart';
@@ -143,7 +145,26 @@ void main() {
     // Act
     final from = tester.getCenter(slot);
     final to = tester.getCenter(center);
-    await tester.dragFrom(from, to - from);
+    final piece = tester.widget<HexBoardView<TileColor>>(
+      find.descendant(of: slot, matching: find.byType(HexBoardView<TileColor>)),
+    );
+    final drag = await tester.startGesture(from);
+    await drag.moveBy(const Offset(0, -30));
+    await tester.pump();
+    await drag.moveTo(to);
+    await tester.pump();
+    for (final cell in piece.cells) {
+      expect(
+        find.byKey(ValueKey('preview-${cell.coord.q}-${cell.coord.r}')),
+        findsOneWidget,
+      );
+    }
+    await drag.moveTo(from);
+    await tester.pump();
+    expect(find.byKey(const Key('preview-0-0')), findsNothing);
+    await drag.moveTo(to);
+    await tester.pump();
+    await drag.up();
     await tester.pumpAndSettle();
 
     // Assert

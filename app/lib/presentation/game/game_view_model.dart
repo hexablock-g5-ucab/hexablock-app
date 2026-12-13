@@ -34,6 +34,11 @@ class GameViewModel<TMove> extends ChangeNotifier {
 
   IMoveInput<TMove> get input => _input;
 
+  // Immutable input for the presentation of the latest successful turn.
+  ({GameState<Object> before, TMove move, List<GameEvent> events})? _visualTurn;
+  ({GameState<Object> before, TMove move, List<GameEvent> events})?
+  get visualTurn => _visualTurn;
+
   UiState get state => _state;
 
   List<CellVM<Object>> get board => _board;
@@ -109,6 +114,7 @@ class GameViewModel<TMove> extends ChangeNotifier {
       return;
     }
 
+    final before = session.engine.state;
     final result = await _facade.move(
       MoveRequest<TMove>(session: session, move: move),
     );
@@ -126,6 +132,7 @@ class GameViewModel<TMove> extends ChangeNotifier {
         onAnimationsDone();
         _input.reset();
         _syncFromSession(lastEvents: moveResult.events);
+        _visualTurn = (before: before, move: move, events: moveResult.events);
         final finish = _recordTerminalResultIfNeeded();
         notifyListeners();
         await finish;
@@ -229,6 +236,7 @@ class GameViewModel<TMove> extends ChangeNotifier {
   }
 
   void _syncFromSession({List<GameEvent> lastEvents = const <GameEvent>[]}) {
+    _visualTurn = null;
     final session = _session;
     if (session == null) return;
     final engine = session.engine;
