@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../presentation/game/game_ui_models.dart';
 import '../../presentation/game/game_ui_module.dart';
 import '../../presentation/game/game_view_model.dart';
+import '../../presentation/game/game_notice.dart';
 import '../../presentation/game/hex_board_view.dart';
 import 'merge_cell_renderer.dart';
 import 'merge_move_input.dart';
@@ -158,6 +159,7 @@ final class HexaMergeModule
       enableSwipes: true,
       cellKeyPrefix: 'merge-cell',
       cellLabel: (context, c) => context.l10n.merge_cell(c.q, c.r),
+      motion: _motion(vm),
       onGesture: ended ? null : vm.onGesture,
     );
   }
@@ -196,8 +198,9 @@ final class HexaMergeModule
             ),
           ),
         const SizedBox(height: 8),
-        Semantics(
-          liveRegion: true,
+        GameNotice(
+          warning: vm.state.moveRejected || vm.state.gestureIgnored,
+          positive: feedback != null,
           child: Text(
             feedback ?? text.merge_swipeHint,
             key: const Key('merge-feedback'),
@@ -240,4 +243,70 @@ class _DirectionButton extends StatelessWidget {
       icon: Icon(icon),
     ),
   );
+}
+
+BoardMotion? _motion(GameViewModel<Slide> vm) {
+  final turn = vm.visualTurn;
+  if (turn == null) return null;
+  final before = turn.before as MergeState;
+  final after = vm.gameState as MergeState;
+  final direction = turn.move.direction;
+  final paths = <HexCoord, HexCoord>{};
+  final arrivals = <HexCoord, int>{};
+  // Read each lane from its leading edge. A newly spawned tile trails
+  // the occupied destinations, so it has no source in the previous frame.
+  for (final edge in before.board.shape.cells) {
+    if (before.board.shape.contains(edge.neighbor(direction))) continue;
+    var target = edge;
+    var source = edge;
+    var collected = 0;
+    while (before.board.shape.contains(source)) {
+      final tile = before.board[source];
+      if (tile != null) {
+        final destination = after.board[target];
+        if (destination == null) return null;
+        paths[source] = target;
+        arrivals[target] = (arrivals[target] ?? 0) + 1;
+        collected += tile.value;
+        if (collected == destination.value) {
+          target = target - direction.delta;
+          collected = 0;
+        }
+      }
+      source = source - direction.delta;
+    }
+  }
+  return BoardMotion(before, 260, (layer, t) {
+    const renderer = MergeCellRenderer();
+    final travel = Curves.easeOutCubic.transform((t / .68).clamp(0.0, 1.0));
+    final settle = ((t - .68) / .32).clamp(0.0, 1.0);
+    for (final coord in after.board.cells.keys) {
+      layer.clear(coord);
+    }
+    if (t < .68) {
+      for (final path in paths.entries) {
+        layer.tile(
+          renderer,
+          path.key,
+          before.board[path.key]!,
+          to: path.value,
+          travel: travel,
+        );
+      }
+    } else {
+      for (final entry in after.board.cells.entries) {
+        final count = arrivals[entry.key] ?? 0;
+        final pulse = count == 2 ? 4 * settle * (1 - settle) : 0.0;
+        layer.tile(
+          renderer,
+          entry.key,
+          entry.value,
+          scale: count == 0
+              ? Curves.easeOutBack.transform(settle)
+              : 1 + .11 * pulse,
+          flash: .24 * pulse,
+        );
+      }
+    }
+  });
 }

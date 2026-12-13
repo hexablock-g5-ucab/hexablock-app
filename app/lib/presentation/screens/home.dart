@@ -122,12 +122,6 @@ class _HomeState extends State<_Home> {
         ),
       };
 
-  IconData _iconFor(GameId id) {
-    if (id == _sortId) return Icons.layers_outlined;
-    if (id == _mergeId) return Icons.filter_2_outlined;
-    return Icons.hexagon_outlined;
-  }
-
   @override
   Widget build(BuildContext context) {
     final text = context.l10n;
@@ -191,107 +185,61 @@ class _HomeState extends State<_Home> {
           ),
           const SizedBox(height: 12),
           for (final module in catalogModules) ...[
-            if (module.id == HexaLinesFactory.gameId)
-              Material(
-                color: _field,
-                borderRadius: BorderRadius.circular(14),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  key: _openKeyFor(module.id),
-                  onTap: () => _openVariant(module),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+            Material(
+              color: _field,
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: _openKeyFor(module.id),
+                onTap: _canOpenVariant(module)
+                    ? () => _openVariant(module)
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  child: Row(
                     children: [
-                      const _BoardPrint(),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 8, 18, 18),
-                        child: Row(
+                      Flexible(
+                        flex: 4,
+                        fit: FlexFit.tight,
+                        child: _BoardPrint(module.id),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _titleFor(context, module),
-                                    style: const TextStyle(
-                                      fontSize: 32,
-                                      color: _paper,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -1,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _summaryTextFor(context, module),
-                                    key: _summaryKeyFor(module.id),
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      color: _mint,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
+                            Text(
+                              _titleFor(context, module),
+                              style: const TextStyle(
+                                fontSize: 26,
+                                color: _paper,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.7,
                               ),
                             ),
-                            const Icon(Icons.arrow_forward, color: _mint),
+                            const SizedBox(height: 4),
+                            Text(
+                              _summaryTextFor(context, module),
+                              key: _summaryKeyFor(module.id),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: _mint,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                       ),
+                      const Icon(Icons.arrow_forward, color: _mint),
                     ],
                   ),
                 ),
-              )
-            else
-              Material(
-                color: _field,
-                borderRadius: BorderRadius.circular(14),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  key: _openKeyFor(module.id),
-                  onTap: _canOpenVariant(module)
-                      ? () => _openVariant(module)
-                      : null,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(_iconFor(module.id), color: _mint, size: 28),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _titleFor(context, module),
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  color: _paper,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.6,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _summaryTextFor(context, module),
-                                key: _summaryKeyFor(module.id),
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: _mint,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.arrow_forward, color: _mint),
-                      ],
-                    ),
-                  ),
-                ),
               ),
+            ),
             const SizedBox(height: 12),
           ],
           for (final (key, title, icon) in comingSoonPlaceholders)
