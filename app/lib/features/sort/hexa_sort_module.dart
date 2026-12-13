@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../presentation/game/game_ui_models.dart';
 import '../../presentation/game/game_ui_module.dart';
 import '../../presentation/game/game_view_model.dart';
+import '../../presentation/game/game_notice.dart';
 import '../../presentation/game/hex_board_view.dart';
 import 'sort_cell_renderer.dart';
 import 'sort_move_input.dart';
@@ -23,8 +24,6 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
   final HexaSortFactory _factory;
   final IClock Function() _clockFactory;
   final ILevelParser? _levelParser;
-
-  static const Color _mint = Color(0xffd9f599);
 
   @override
   GameId get id => _factory.id;
@@ -144,6 +143,7 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
       enableTrayDrops: true,
       cellKeyPrefix: 'sort-cell',
       cellLabel: (context, c) => context.l10n.sort_cell(c.q, c.r),
+      motion: _motion(vm),
       onGesture: ended ? null : vm.onGesture,
     );
   }
@@ -187,8 +187,9 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
           ],
         ),
         const SizedBox(height: 8),
-        Semantics(
-          liveRegion: true,
+        GameNotice(
+          warning: ui.moveRejected || ui.gestureIgnored,
+          positive: feedback != null,
           child: Text(
             feedback ?? text.sort_placeHint,
             key: const Key('sort-feedback'),
@@ -221,8 +222,8 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
               moveInput.selectSlot(index, isFreshMatch: isFreshMatch);
               vm.notifyControlsChanged();
             },
-      child: ColoredBox(
-        color: selected ? _mint : const Color(0xffdddacf),
+      child: TrayFrame(
+        selected: selected,
         child: SizedBox(
           height: 80,
           child: stack == null ? null : _buildTrayPreview(stack),
@@ -259,4 +260,87 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
     ],
     renderer: const SortCellRenderer(),
   );
+}
+
+BoardMotion? _motion(GameViewModel<PlaceStack> vm) {
+  final turn = vm.visualTurn;
+  if (turn == null) return null;
+  final before = turn.before as SortState;
+  final move = turn.move;
+  final placed = before.tray[move.trayIndex]!;
+  final steps = turn.events
+      .where((e) => e is StackTransferred || e is StackCompleted)
+      .toList();
+  final affected = {move.coord};
+  for (final step in steps) {
+    if (step is StackTransferred) affected.addAll([step.from, step.to]);
+    if (step is StackCompleted) affected.add(step.coord);
+  }
+  return BoardMotion(before, (160 + steps.length * 170).clamp(160, 740), (
+    layer,
+    t,
+  ) {
+    const renderer = SortCellRenderer();
+    final stacks = {...before.board.cells, move.coord: placed};
+    for (final coord in affected) {
+      layer.clear(coord);
+    }
+    final time = t * (steps.length + 1);
+    final phase = Curves.easeInOut.transform(time % 1);
+    for (final (index, event) in steps.indexed) {
+      if (time < index + 1) break;
+      final active = time < index + 2;
+      if (event is StackTransferred) {
+        final from = stacks.remove(event.from);
+        if (from == null) continue;
+        final remaining = from.chips.length - event.count;
+        if (remaining > 0) {
+          stacks[event.from] = ColorStack(from.chips.take(remaining).toList());
+        }
+        final chips = List.filled(event.count, event.color);
+        if (active) {
+          for (final entry in stacks.entries) {
+            if (affected.contains(entry.key)) {
+              layer.tile(renderer, entry.key, entry.value);
+            }
+          }
+          layer.tile(
+            renderer,
+            event.from,
+            ColorStack(chips),
+            to: event.to,
+            travel: phase,
+            scale: 1 - .32 * 4 * phase * (1 - phase),
+            flash: .16 * phase,
+          );
+          return;
+        }
+        stacks[event.to] = ColorStack([...?stacks[event.to]?.chips, ...chips]);
+      } else if (event is StackCompleted) {
+        final completed = stacks.remove(event.coord);
+        if (active && completed != null) {
+          layer.tile(
+            renderer,
+            event.coord,
+            completed,
+            scale: 1 - phase * phase,
+            flash: .65 * phase,
+          );
+        }
+      }
+    }
+    for (final coord in affected) {
+      final stack = stacks[coord];
+      if (stack != null) {
+        layer.tile(
+          renderer,
+          coord,
+          stack,
+          scale: coord == move.coord && time < 1
+              ? Curves.easeOutBack.transform(time)
+              : 1,
+        );
+      }
+    }
+  });
 }

@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import 'game_notice.dart';
 import 'game_ui_models.dart';
 import 'game_ui_module.dart';
 import 'game_view_model.dart';
@@ -85,8 +86,6 @@ final class HexaLinesModule
 
   final HexaLinesFactory _factory;
 
-  static const Color _mint = Color(0xffd9f599);
-
   @override
   GameId get id => _factory.id;
 
@@ -157,8 +156,26 @@ final class HexaLinesModule
       cells: typedCells,
       renderer: const LinesCellRenderer(),
       enableTrayDrops: true,
+      dropPreview: (slot, anchor) {
+        final state = vm.gameState;
+        if (state is! LinesState) return null;
+        final move = vm.input.toMove(
+          BoardGesture(kind: GestureKind.drag, trayIndex: slot, to: anchor),
+          vm.state,
+        );
+        if (move == null) return null;
+        final piece = state.tray[move.trayIndex];
+        if (piece == null) return null;
+        final coords = piece
+            .rotated(move.rotation)
+            .placedAt(move.anchor)
+            .keys
+            .toSet();
+        return (coords: coords, valid: coords.every(state.board.isFree));
+      },
       cellKeyPrefix: 'lines-cell',
       cellLabel: (context, c) => context.l10n.lines_cell(c.q, c.r),
+      motion: _motion(vm),
       onGesture: ended ? null : vm.onGesture,
     );
   }
@@ -209,8 +226,9 @@ final class HexaLinesModule
                 },
           child: Text(text.lines_rotate),
         ),
-        Semantics(
-          liveRegion: true,
+        GameNotice(
+          warning: ui.moveRejected || ui.gestureIgnored,
+          positive: feedback != null,
           child: Text(feedback ?? text.lines_placeHint),
         ),
       ],
@@ -240,8 +258,8 @@ final class HexaLinesModule
               moveInput.selectSlot(index);
               vm.notifyControlsChanged();
             },
-      child: ColoredBox(
-        color: selected ? _mint : const Color(0xffdddacf),
+      child: TrayFrame(
+        selected: selected,
         child: SizedBox(
           height: 68,
           child: piece == null
@@ -266,7 +284,10 @@ final class HexaLinesModule
           width: 96,
           height: 96,
           child: IgnorePointer(
-            child: _buildTrayPreview(piece.rotated(selected ? rotation : 0)),
+            child: Opacity(
+              opacity: .45,
+              child: _buildTrayPreview(piece.rotated(selected ? rotation : 0)),
+            ),
           ),
         ),
       ),
@@ -288,4 +309,62 @@ final class HexaLinesModule
       renderer: const LinesCellRenderer(),
     );
   }
+}
+
+BoardMotion? _motion(GameViewModel<PlacePiece> vm) {
+  final turn = vm.visualTurn;
+  if (turn == null) return null;
+  final before = turn.before as LinesState;
+  final move = turn.move;
+  final placed = before.tray[move.trayIndex]!
+      .rotated(move.rotation)
+      .placedAt(move.anchor);
+  final lines = turn.events.whereType<LinesCleared>().expand(
+    (event) => event.lines,
+  );
+  final wave = <HexCoord, double>{};
+  for (final line in lines) {
+    for (final coord in before.board.shape.cells) {
+      final axis = switch (line.axis) {
+        HexAxis.q => coord.q,
+        HexAxis.r => coord.r,
+        HexAxis.s => coord.s,
+      };
+      if (axis == line.value) {
+        final distance = (coord - move.anchor);
+        wave[coord] =
+            (distance.q.abs() + distance.r.abs() + distance.s.abs()) / 2;
+      }
+    }
+  }
+  return BoardMotion(before, wave.isEmpty ? 170 : 490, (layer, t) {
+    const renderer = LinesCellRenderer();
+    for (final entry in placed.entries) {
+      if (wave.containsKey(entry.key)) continue;
+      layer.clear(entry.key);
+      layer.tile(
+        renderer,
+        entry.key,
+        entry.value,
+        scale: Curves.easeOutBack.transform((t * 2).clamp(0.0, 1.0)),
+      );
+    }
+    for (final entry in wave.entries) {
+      final coord = entry.key;
+      final color = placed[coord] ?? before.board[coord];
+      if (color == null) continue;
+      final phase = ((t - .045 * entry.value) / .64).clamp(0.0, 1.0);
+      final glow = 1 - (phase * 3 - 1).abs().clamp(0.0, 1.0);
+      layer.tile(
+        renderer,
+        coord,
+        color,
+        scale:
+            1 +
+            .08 * glow -
+            Curves.easeIn.transform(((phase - .3) / .7).clamp(0.0, 1.0)),
+        flash: .72 * glow,
+      );
+    }
+  });
 }

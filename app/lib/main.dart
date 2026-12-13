@@ -9,7 +9,9 @@ import 'composition/app_providers.dart';
 import 'composition/network_composition.dart';
 import 'composition/persistence_composition.dart';
 import 'composition/suite_composition.dart';
+import 'features/merge/merge_cell_renderer.dart';
 import 'features/settings/settings_controller.dart';
+import 'features/sort/sort_cell_renderer.dart';
 import 'l10n/l10n.dart';
 
 part 'presentation/screens/home.dart';
@@ -116,21 +118,45 @@ class _PageBody extends StatelessWidget {
   );
 }
 
-/// Decorative axial-grid print. The raised tiles trace a complete row.
+/// Miniature boards use the same tiles as the playable variants.
 class _BoardPrint extends StatelessWidget {
-  const _BoardPrint();
+  const _BoardPrint(this.id);
+  final GameId id;
 
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 155, child: CustomPaint(painter: _TilePrint()));
+      SizedBox(height: 124, child: CustomPaint(painter: _TilePrint(id)));
 }
 
 class _TilePrint extends CustomPainter {
-  const _TilePrint();
+  const _TilePrint(this.id);
+  final GameId id;
+  static const numbers = {
+    (-1, 0): 2,
+    (0, 0): 16,
+    (1, 0): 8,
+    (0, -1): 4,
+    (1, -1): 8,
+    (-1, 1): 4,
+    (0, 1): 2,
+  };
+  static final stacks = {
+    (-1, 0): ColorStack([TileColor.red, TileColor.yellow, TileColor.yellow]),
+    (0, -1): ColorStack([TileColor.blue, TileColor.blue, TileColor.red]),
+    (0, 0): ColorStack([
+      TileColor.green,
+      TileColor.yellow,
+      TileColor.yellow,
+      TileColor.yellow,
+    ]),
+    (1, 0): ColorStack([TileColor.purple, TileColor.blue, TileColor.blue]),
+    (-1, 1): ColorStack([TileColor.yellow, TileColor.green, TileColor.green]),
+    (0, 1): ColorStack([TileColor.red, TileColor.purple, TileColor.purple]),
+  };
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = math.min(size.height / 8.6, size.width / 12);
+    final radius = math.min(size.height / 8.6, size.width / 9);
     final origin = Offset(size.width / 2, size.height / 2);
     final fill = Paint();
     for (var r = -2; r <= 2; r++) {
@@ -155,14 +181,36 @@ class _TilePrint extends CustomPainter {
           tile.shift(const Offset(0, 4)),
           fill..color = const Color(0xff092b2b),
         );
-        fill.color = r == 0
+        fill.color = id == HexaLinesFactory.gameId && r == 0
             ? (q == 2 ? _orange : _mint)
             : const Color(0xff336360);
         canvas.drawPath(tile, fill);
+        final value = numbers[(q, r)];
+        final stack = stacks[(q, r)];
+        final bounds = tile.getBounds();
+        canvas.save();
+        canvas.clipPath(tile);
+        canvas.translate(bounds.left, bounds.top);
+        if (id == _HomeState._mergeId && value != null) {
+          const MergeCellRenderer().paint(
+            canvas,
+            HexCoord(q, r),
+            MergeTile(value),
+            bounds.size,
+          );
+        } else if (id == _HomeState._sortId && stack != null) {
+          const SortCellRenderer().paint(
+            canvas,
+            HexCoord(q, r),
+            stack,
+            bounds.size,
+          );
+        }
+        canvas.restore();
       }
     }
   }
 
   @override
-  bool shouldRepaint(_TilePrint oldDelegate) => false;
+  bool shouldRepaint(_TilePrint oldDelegate) => oldDelegate.id != id;
 }
