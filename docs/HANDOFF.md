@@ -325,3 +325,7 @@ Decide with the team whether the profile tooltip should follow the session.
 
 ### Verification
 - Documentation-only diff (`git diff --stat`), local links verified, and zero remaining mentions of `state serializer`, `pending UC-002` or `Riverpod` in `docs/` and `README.md`.
+
+## 1.0.2 visual release review
+
+Build the PR head with `HEXABLOCK_PREVIEW=true` for a separate Android installation. The first candidate APK predates the compact controls and restored board width. Check both themes, rotate a Lines piece, confirm the Sort goal ring and level stars, and try a Merge swipe and undo. Open Settings through a signed-in account and verify language and mute changes. See [AI-059](ai-log/AI-059.md) for test scope and limitations.
