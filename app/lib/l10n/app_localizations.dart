@@ -297,6 +297,12 @@ abstract class AppLocalizations {
   /// **'Continue playing'**
   String get common_continue;
 
+  /// No description provided for @common_darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get common_darkMode;
+
   /// No description provided for @common_defeatTitle.
   ///
   /// In en, this message translates to:
@@ -368,6 +374,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} completed'**
   String common_levelsProgress(int count);
+
+  /// No description provided for @common_lightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light mode'**
+  String get common_lightMode;
 
   /// No description provided for @common_nextLevel.
   ///
