@@ -37,9 +37,10 @@ final class MergeCellRenderer implements CellRenderer<MergeTile> {
       text: TextSpan(
         text: label,
         style: TextStyle(
+          fontFamily: 'Roboto',
           color: MergePalette.foregroundOf(cell.value),
           fontSize: math.max(10.0, minDim * scale),
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w900,
         ),
       ),
       textDirection: TextDirection.ltr,

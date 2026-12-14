@@ -15,7 +15,10 @@ jobs:
         with: {channel: stable, cache: true}
       - run: flutter pub get
       - run: cd app && flutter build apk --release
+        env:
+          HEXABLOCK_PREVIEW: ${{ contains(github.ref_name, '-rc.') }}
       - uses: softprops/action-gh-release@v3
         with:
           files: app/build/app/outputs/flutter-apk/app-release.apk
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-rc.') }}

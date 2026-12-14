@@ -10,9 +10,6 @@ class SettingsScreen extends StatelessWidget {
 
   final SettingsController controller;
 
-  static const Color _cardSurface = Color(0xffefeae0);
-  static const Color _mint = Color(0xffd9f599);
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
@@ -30,7 +27,7 @@ class SettingsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
                 children: [
                   Card(
-                    color: _cardSurface,
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
                     margin: EdgeInsets.zero,
                     child: SwitchListTile(
                       key: const Key('settings-mute-switch'),
@@ -46,7 +43,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Card(
-                    color: _cardSurface,
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
                     margin: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -66,14 +63,18 @@ class SettingsScreen extends StatelessWidget {
                                 key: const Key('settings-lang-system'),
                                 label: Text(text.common_languageSystem),
                                 selected: activeCode == null,
-                                selectedColor: _mint,
+                                selectedColor: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
                                 onSelected: (_) => controller.setLocale(null),
                               ),
                               ChoiceChip(
                                 key: const Key('settings-lang-es'),
                                 label: Text(text.common_languageSpanish),
                                 selected: activeCode == 'es',
-                                selectedColor: _mint,
+                                selectedColor: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
                                 onSelected: (_) =>
                                     controller.setLocale(const Locale('es')),
                               ),
@@ -81,7 +82,9 @@ class SettingsScreen extends StatelessWidget {
                                 key: const Key('settings-lang-en'),
                                 label: Text(text.common_languageEnglish),
                                 selected: activeCode == 'en',
-                                selectedColor: _mint,
+                                selectedColor: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
                                 onSelected: (_) =>
                                     controller.setLocale(const Locale('en')),
                               ),

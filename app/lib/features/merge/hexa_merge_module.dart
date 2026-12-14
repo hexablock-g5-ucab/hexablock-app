@@ -250,7 +250,11 @@ class _DirectionButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: label,
     button: true,
-    child: IconButton.outlined(
+    child: IconButton.filledTonal(
+      style: IconButton.styleFrom(
+        minimumSize: const Size(48, 44),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       key: ValueKey('merge-dir-${direction.name}'),
       tooltip: label,
       onPressed: onPressed,

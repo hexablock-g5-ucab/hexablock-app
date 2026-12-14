@@ -1,8 +1,9 @@
 part of '../../main.dart';
 
 class _Home extends StatefulWidget {
-  const _Home({required this.providers});
+  const _Home({required this.changeTheme, required this.providers});
 
+  final ValueChanged<bool> changeTheme;
   final AppProviders providers;
 
   @override
@@ -136,10 +137,27 @@ class _HomeState extends State<_Home> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+        leading: const Icon(Icons.hive_rounded, size: 34),
         elevation: 0,
         actions: [
+          IconButton(
+            key: const Key('theme-toggle'),
+            tooltip: Theme.of(context).brightness == Brightness.dark
+                ? (Localizations.localeOf(context).languageCode == 'es'
+                      ? 'Modo claro'
+                      : 'Light mode')
+                : (Localizations.localeOf(context).languageCode == 'es'
+                      ? 'Modo oscuro'
+                      : 'Dark mode'),
+            onPressed: () => widget.changeTheme(
+              Theme.of(context).brightness != Brightness.dark,
+            ),
+            icon: Icon(
+              Theme.of(context).brightness == Brightness.dark
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
+            ),
+          ),
           if (widget.providers.leaderboardScreenBuilder != null)
             IconButton(
               key: const Key('home-leaderboard'),
@@ -174,21 +192,18 @@ class _HomeState extends State<_Home> {
               fontWeight: FontWeight.w900,
               fontSize: 46,
               letterSpacing: -2.8,
-              color: _ink,
             ),
           ),
-          const Divider(color: _ink),
-          const SizedBox(height: 18),
+
+          const SizedBox(height: 6),
           Text(
             text.common_chooseGame,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 12),
-          for (final module in catalogModules) ...[
-            Material(
-              color: _field,
-              borderRadius: BorderRadius.circular(18),
-              clipBehavior: Clip.antiAlias,
+          const SizedBox(height: 16),
+          for (final (index, module) in catalogModules.indexed) ...[
+            VariantPanel(
+              index: index,
               child: InkWell(
                 key: _openKeyFor(module.id),
                 onTap: _canOpenVariant(module)
@@ -205,11 +220,17 @@ class _HomeState extends State<_Home> {
                         flex: 4,
                         fit: FlexFit.tight,
                         child: SizedBox(
-                          height: 124,
-                          child:
-                              widget.providers.uiModules[module.id]
-                                  ?.buildPreview() ??
-                              const Icon(Icons.hexagon_outlined, color: _mint),
+                          height: (MediaQuery.sizeOf(context).height * .19)
+                              .clamp(118.0, 164.0),
+                          child: BoardPreview(
+                            child:
+                                widget.providers.uiModules[module.id]
+                                    ?.buildPreview() ??
+                                const Icon(
+                                  Icons.hexagon_outlined,
+                                  color: _mint,
+                                ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -221,7 +242,7 @@ class _HomeState extends State<_Home> {
                             Text(
                               _titleFor(context, module),
                               style: const TextStyle(
-                                fontSize: 26,
+                                fontSize: 24,
                                 color: _paper,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -.7,
@@ -240,13 +261,20 @@ class _HomeState extends State<_Home> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward, color: _mint),
+                      const CircleAvatar(
+                        radius: 17,
+                        backgroundColor: Color(0x26ffffff),
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
           ],
           for (final (key, title, icon) in comingSoonPlaceholders)
             ListTile(
