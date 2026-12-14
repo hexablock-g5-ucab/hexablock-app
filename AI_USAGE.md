@@ -86,6 +86,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-055](docs/ai-log/AI-055.md) | 2026-12-10 | Role D / UC-002, UC-004, FR-004, FR-014 | Claude Sonnet 5.5 | Home opens Lines through the generic `buildGameScreen` path like Merge: the Lines-only guide screen (`_Lines`), its `part` line, four l10n keys and the guide screenshot are removed, and the widget tests start the match from the Lines card | app, docs, [PR #67](https://github.com/hexablock-g5-ucab/hexablock-app/pull/67) | ~100% of the change, all removals (-76 product lines, +0) |
 | [AI-056](docs/ai-log/AI-056.md) | 2026-12-10 | Role B / Delivery documentation | Antigravity (Gemini 4 Neon, Medium) | Remove stale `state serializer` (`EXTENSIBILITY.md`), `pending UC-002` (`RULES.md`) and `Riverpod` (`class-diagram-app.html` sidebar) mentions and update `README.md` AI-log range to `AI-056` | docs, README.md, [PR #69](https://github.com/hexablock-g5-ucab/hexablock-app/pull/69) | N/A (documentation only) |
 | [AI-057](docs/ai-log/AI-057.md) | 2026-12-13 | App presentation | OpenAI Codex | Animate board changes, illustrate game cards and preview Lines drops | app/lib, app/test/widget_test.dart | AI-assisted UI and widget test |
+| [AI-058](docs/ai-log/AI-058.md) | 2026-12-13 | Defense documentation | OpenAI Codex | Check the README against the assignment, clarify the walkthroughs and refresh the screenshots | README.md, docs/screenshots | N/A (documentation) |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 
