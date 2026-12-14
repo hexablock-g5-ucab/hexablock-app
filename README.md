@@ -10,6 +10,8 @@ HexaBlock Suite is a Flutter / Dart 3 puzzle application built on **one generic 
 
 ## Screenshots
 
+Rendered from the Flutter app in a phone-sized viewport.
+
 | Home & game selector | Hexa Lines | Hexa Sort (10 levels) | Hexa Merge (1-move undo) |
 | :---: | :---: | :---: | :---: |
 | ![Home game selector](docs/screenshots/home-en.png) | ![Hexa Lines gameplay](docs/screenshots/lines-gameplay.png) | ![Hexa Sort gameplay](docs/screenshots/sort-gameplay.png) | ![Hexa Merge gameplay](docs/screenshots/merge-gameplay.png) |
@@ -18,16 +20,27 @@ Additional UI views: [Home in Spanish](docs/screenshots/home-es.png) · [Hexa So
 
 ## Getting started
 
-Use Flutter stable with Dart 3.14 or a compatible later Dart 3 release, Node.js with npm for Git hooks, and an Android emulator or connected device. From the client checkout:
+To play on Android, download `app-release.apk` from the [GitHub releases page](https://github.com/hexablock-g5-ucab/hexablock-app/releases/latest) and install it on a device.
+
+To run from source, install Flutter stable with Dart 3.14 or a compatible later Dart 3 release, the Android SDK and the NDK version requested by Gradle. Start an emulator or connect a device with USB debugging enabled. Run `flutter doctor` to check the toolchain. Node.js and npm are used to install the repository's Git hooks.
 
 ```sh
+git clone https://github.com/hexablock-g5-ucab/hexablock-app.git
+cd hexablock-app
 npm ci
 flutter pub get
 cd app
-flutter run
+flutter devices
+flutter run -d DEVICE_ID
 ```
 
-By default the app connects to the deployed API (`https://hexablock-api-production.up.railway.app`) and falls back to the 10 bundled Sort levels when offline. Pass `--dart-define=API_BASE_URL=<url>` to target another server; see [app/README.md](app/README.md#api-address).
+Replace `DEVICE_ID` with the Android device ID reported by `flutter devices`. By default the app connects to the deployed API and falls back to the 10 bundled Sort levels when offline. Pass `--dart-define=API_BASE_URL=<url>` to target another server. See [app/README.md](app/README.md#api-address).
+
+### Verify a score on the Android release
+
+1. Register a test account and sign in. Finish a Lines match or complete a Sort level.
+2. Open the leaderboard again or query the public API for the same game and level. For Sort's first level, use [the sort-001 leaderboard](https://hexablock-api-production.up.railway.app/games/hexa-sort/leaderboard?levelId=sort-001).
+3. To check the offline flow, finish another match while disconnected. Restore connectivity, background and resume the app, then query the leaderboard again. The leaderboard shows each player's best entry, so a lower score can be stored without changing their rank.
 
 ## Architecture
 
@@ -61,7 +74,7 @@ Import `package:hexa_engine/hexa_engine.dart` for axial coordinates (`q, r, s = 
 - **`TPiece` on `GameVariantFactory<TCell, TMove, TState, TPiece>`** ([variant_factory.dart](packages/hexa_engine/lib/src/core/variant_factory.dart)): decouples what a source deals (`Piece<TileColor>` in Lines) from what a single board cell stores (`TileColor`), while tying each factory's `IPieceSource<TPiece>` to its rules at compile time.
 - **`T extends Mergeable<T>`** ([SlideMergeResolver](packages/hexa_engine/lib/src/core/mergeable.dart)): placed **only** on the slide-collision resolver rather than on `HexBoard<TCell>`, so Lines and Sort cells never implement unused fusion methods (ISP).
 
-See the step-by-step fifth-variant walkthrough in **[docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md)** and the extension diagram below:
+For a fourth variant such as Hexa Fill, implement typed rules and a factory, then register the variant's game and UI module in [SuiteComposition](app/lib/composition/suite_composition.dart). To expose Fill on the leaderboard or give it downloadable levels, wire the corresponding selector and API registration. See the step-by-step [extensibility guide](docs/EXTENSIBILITY.md).
 
 ![Variant extension diagram](docs/diagrams/extensibility.png)
 
@@ -75,6 +88,12 @@ The four-layer design covers 198 classes and 446 relationships. Yellow identifie
 
 **[Open the complete class diagram (PDF)](docs/diagrams/class-diagram-app.pdf)** · [Interactive HTML](docs/diagrams/class-diagram-app.html) · [Model guide](docs/diagrams/README.md)
 
+### Follow a match through the model
+
+1. **Start.** [StartGameUseCase](packages/hexa_application/lib/src/use_cases/gameplay_use_cases.dart) finds the registered `GameModule` in `GameCatalog`. For Lines, the module asks `HexaLinesFactory` for rules, scoring and initial state, constructs `GameEngine` and wraps it in `GameSession`. The use case starts the session.
+2. **Play.** The UI converts a gesture into a typed move. `GameViewModel` calls `GameServiceFacade`, which invokes `ApplyMoveUseCase`. `GameSession` checks whether its current state permits play. `GameEngine` asks the supplied rules to validate and resolve the move, then calculates points through `IScoringPolicy`. A rejected move leaves the previous state and score intact.
+3. **Finish.** [SaveProgressUseCase](packages/hexa_application/lib/src/use_cases/progress_and_levels_use_cases.dart) updates local progress when it changes and queues the finished score. In Lines, `LoadProgressUseCase` reads the saved record for Home. [SyncLeaderboardUseCase](packages/hexa_application/lib/src/use_cases/account_sync_and_leaderboard_use_cases.dart) sends queued scores separately from the account progress sync.
+
 ## Design patterns, SOLID and AOP
 
 ### Design patterns (GoF)
@@ -83,15 +102,13 @@ The four-layer design covers 198 classes and 446 relationships. Yellow identifie
 | --- | --- | --- | --- |
 | Creational | **Abstract Factory** *(mandatory)* | [GameVariantFactory](packages/hexa_engine/lib/src/core/variant_factory.dart) → [HexaLinesFactory](packages/hexa_engine/lib/src/variants/lines/lines_setup.dart), [HexaSortFactory](packages/hexa_engine/lib/src/variants/sort/sort_setup.dart), [HexaMergeFactory](packages/hexa_engine/lib/src/variants/merge/merge_setup.dart) | Produces a coherent family of board shape, piece source, rules, scoring policy, progress model and initial state per variant |
 | Creational | **Builder** | [ILevelBuilder](packages/hexa_engine/lib/src/core/level_builder.dart) → [SortLevelBuilder](packages/hexa_engine/lib/src/variants/sort/sort_setup.dart) (directed by [SortLevelParser](packages/hexa_infrastructure/lib/src/levels/sort_level_parser.dart)) | Assembles and validates `GameSetup` instances step by step (radius, palette, seed and `ScoreGoal` / `ColorsClearedGoal`) from JSON envelopes |
-| Creational | **Prototype** | [IRandom.copy](packages/hexa_engine/lib/src/core/random.dart), [Piece.rotated](packages/hexa_engine/lib/src/pieces/piece.dart), [HexBoard.put/remove](packages/hexa_engine/lib/src/board/hex_board.dart) | Clones RNG cursors, rotated polyhexes and immutable board states so rejected moves and previews never mutate live match state |
-| Creational | **Single-instance DI** | [SuiteComposition](app/lib/composition/suite_composition.dart), [PersistenceComposition](app/lib/composition/persistence_composition.dart), [NetworkComposition](app/lib/composition/network_composition.dart) | Shares one `AudioManager`, one Drift database (`hexablock.sqlite`) and one `LocalSessionStore` across the application lifecycle without global static state |
+| Creational | **Prototype** | [IRandom.copy](packages/hexa_engine/lib/src/core/random.dart) | Creates an independent generator at the same position so a turn can draw random values while preserving the generator in the previous snapshot |
 | Structural | **Decorator** | [LinesStreakBonus](packages/hexa_engine/lib/src/variants/lines/lines_setup.dart) (`IScoringPolicy`), [LoggingUseCase](packages/hexa_application/lib/src/aspects/logging_use_case.dart) (`UseCase`), [FallbackLevelSource](packages/hexa_infrastructure/lib/src/levels/fallback_level_source.dart) (`ILevelSource`) | Layers streak multipliers onto base combo scoring, cross-cutting telemetry onto use cases, and offline bundled fallback onto remote levels |
 | Structural | **Adapter** | [DioApiGateway](packages/hexa_infrastructure/lib/src/network/dio_api_gateway.dart), [DriftProgressRepository](packages/hexa_infrastructure/lib/src/persistence/drift_progress_repository.dart), [DriftScoreQueue](packages/hexa_infrastructure/lib/src/persistence/drift_score_queue.dart), [KeystoreSecretStorage](app/lib/platform/keystore_secret_storage.dart), [FlutterSoundPlayer](app/lib/platform/flutter_sound_player.dart), [FlutterLevelAssetLoader](app/lib/platform/flutter_level_asset_loader.dart) | Wraps Dio, Drift/SQLite, Android Keystore, `audioplayers` and Flutter's `AssetBundle` behind inner-layer ports |
 | Structural | **Facade** | [GameServiceFacade](app/lib/presentation/game/game_service_facade.dart) | Simplifies start, move, undo, redo, finish/outbox trigger and event-driven audio behind one presentation entry point for `GameViewModel` |
-| Structural | **Composite** | [Piece<TCell>](packages/hexa_engine/lib/src/pieces/piece.dart), [HexagonShape](packages/hexa_engine/lib/src/geometry/hex_geometry.dart) | Represents polyhex pieces and boards as compositions of axial `HexCoord` cells transformed uniformly under translation and 60° rotation |
 | Behavioral | **Strategy** *(mandatory)* | [IGameRules](packages/hexa_engine/lib/src/core/game_rules.dart), [IScoringPolicy](packages/hexa_engine/lib/src/scoring/scoring_policy.dart), [IPieceSource](packages/hexa_engine/lib/src/pieces/piece_source.dart), [IProgressModel](packages/hexa_engine/lib/src/progress/progress_model.dart), [ITransferDirectionPolicy](packages/hexa_engine/lib/src/variants/sort/cascade_transfer_resolver.dart), [CellRenderer](app/lib/presentation/game/hex_board_view.dart), [IMoveInput](app/lib/presentation/game/game_ui_module.dart) | Swaps turn rules, scoring formulas, piece generators, progress models, Sort tie-breaking, cell painting and gesture mapping without branching on `gameId` |
 | Behavioral | **Template Method** | [AbstractGameRules.playTurn](packages/hexa_engine/lib/src/core/game_rules.dart) | Fixes the invariant turn skeleton (`isValid` → `apply` → `resolve` → `afterResolve`) while variants override only the individual steps |
-| Behavioral | **Observer** | [GameEngine.events](packages/hexa_engine/lib/src/core/game_engine.dart) (`Stream<GameEvent>`), [AudioManager.onEvent](packages/hexa_infrastructure/lib/src/audio/audio_manager.dart), `ChangeNotifier` ViewModels | Broadcasts typed domain events (`PiecePlaced`, `LinesCleared`, `StackTransferred`, `StackCompleted`, `TilesMerged`, `TargetReached`, `GameEnded`) to UI and audio subscribers |
+| Behavioral | **Observer** | [GameEngine.events](packages/hexa_engine/lib/src/core/game_engine.dart) (`Stream<GameEvent>`), `ChangeNotifier` ViewModels | Exposes typed events through a broadcast stream and lets widgets observe view-model changes. The gameplay facade forwards returned turn events to [AudioManager](packages/hexa_infrastructure/lib/src/audio/audio_manager.dart) |
 | Behavioral | **Command & Memento** | [MoveCommand](packages/hexa_engine/lib/src/core/move_history.dart), [GameMemento](packages/hexa_engine/lib/src/core/move_history.dart), [MoveHistory](packages/hexa_engine/lib/src/core/move_history.dart) in [UndoableGameEngine](packages/hexa_engine/lib/src/core/undoable_game_engine.dart) | Encapsulates each accepted move alongside opaque `before`/`after` snapshots (board, score, turn and RNG cursor) for deterministic 1-move undo in Merge |
 | Behavioral | **State** | [SessionState](packages/hexa_application/lib/src/session/game_session.dart) (`MenuState`, `PlayingState`, `ResolvingState`, `PausedState`, `GameOverState`, `VictoryState`) | Governs legal transitions in `GameSession`, including Merge's post-2048 `VictoryState.onContinue()` transition back into endless play |
 | Behavioral | **Iterator** | [HexGeometry.line / ring](packages/hexa_engine/lib/src/geometry/hex_geometry.dart), [HexBoard.line / ring / neighborsOf](packages/hexa_engine/lib/src/board/hex_board.dart) | Lazily traverses axial lines, concentric rings and 6-direction neighborhoods via `sync*` generators without exposing `_cells` storage |
@@ -210,7 +227,7 @@ Future<Result<MoveResult, AppFailure>> move(
 </details>
 
 <details>
-<summary>Composite</summary>
+<summary>Piece composition</summary>
 
 ```dart
 Piece(Map<HexCoord, TCell> offsets)
@@ -322,7 +339,7 @@ Iterable<HexCoord> line(HexAxis axis, int value) =>
 | --- | --- | --- |
 | **SRP** | [HexGeometry](packages/hexa_engine/lib/src/geometry/hex_geometry.dart) owns axial math; [LineClearResolver](packages/hexa_engine/lib/src/variants/lines/line_clear_resolver.dart), [CascadeTransferResolver](packages/hexa_engine/lib/src/variants/sort/cascade_transfer_resolver.dart) and [SlideMergeResolver](packages/hexa_engine/lib/src/core/mergeable.dart) own resolution; [HexBoardView](app/lib/presentation/game/hex_board_view.dart) owns rendering; [DriftProgressRepository](packages/hexa_infrastructure/lib/src/persistence/drift_progress_repository.dart) owns SQLite persistence | Each responsibility has isolated unit tests ([line_clear_resolver_test.dart](packages/hexa_engine/test/line_clear_resolver_test.dart), [slide_merge_resolver_test.dart](packages/hexa_engine/test/slide_merge_resolver_test.dart), [drift_progress_repository_test.dart](packages/hexa_infrastructure/test/persistence/drift_progress_repository_test.dart)) |
 | **OCP** | [GameCatalog](packages/hexa_application/lib/src/session/game_catalog.dart), [GameScreen](app/lib/presentation/screens/game_screen.dart) and [Home](app/lib/presentation/screens/home.dart) discover variants from registered `GameModule` + `IGameUiModule` pairs without `switch (gameId)` game logic | [game_engine_test.dart](packages/hexa_engine/test/game_engine_test.dart) runs the engine with a fake test cell; [presentation_architecture_test.dart](app/test/presentation_architecture_test.dart) bans variant types from shared screens |
-| **LSP** | `HexaLinesRules`, `HexaSortRules` and `HexaMergeRules` honour [IGameRules](packages/hexa_engine/lib/src/core/game_rules.dart): invalid moves emit `MoveRejected` and leave board, score, history and `IRandom.cursor` intact | `GameEngine.play` asserts `before.random.cursor == cursorBefore` on every turn across all variants ([undoable_game_engine_test.dart](packages/hexa_engine/test/undoable_game_engine_test.dart)) |
+| **LSP** | `HexaLinesRules`, `HexaSortRules` and `HexaMergeRules` honour [IGameRules](packages/hexa_engine/lib/src/core/game_rules.dart): invalid moves emit `MoveRejected` and leave board, score, history and `IRandom.cursor` intact | `GameEngine.play` throws `StateError` if rules advance the previous state's generator ([undoable_game_engine_test.dart](packages/hexa_engine/test/undoable_game_engine_test.dart)) |
 | **ISP** | [IUndoable](packages/hexa_engine/lib/src/core/undo_capabilities.dart) and [IRedoable](packages/hexa_engine/lib/src/core/undo_capabilities.dart) are segregated from `GameEngine`, and [Mergeable<T>](packages/hexa_engine/lib/src/core/mergeable.dart) is segregated from `HexBoard<TCell>` | Merge uses `UndoableGameEngine` while Lines and Sort run on `GameEngine` without stubbed undo methods |
 | **DIP** | All 14 use cases in `hexa_application` depend exclusively on abstract ports (`IProgressRepository`, `IScoreQueue`, `ILevelSource`, `IAuthGateway`, `IProgressGateway`, `ILeaderboardGateway`, `ISessionStore`, `IClock`, `ISeedProvider`, `ILogger`) | [packages/hexa_application/test/architecture_test.dart](packages/hexa_application/test/architecture_test.dart) fails CI if Layer 2 imports anything outside `hexa_engine` |
 
@@ -374,6 +391,14 @@ PowerShell (Windows):
 
 Tests follow AAA, `should_<result>_when_<condition>` naming, Testing APIs under `test/testing_api/` and Object Mothers under `test/mothers/` ([testing rules](harness/rules/testing.md)). [CI](.github/workflows/ci.yml) executes format, analyzer and all package + widget suites on every pull request, and the [release workflow](.github/workflows/release.yml) builds and attaches `app-release.apk` on `v*` version tags.
 
-## AI usage, contributing and license
+## AI usage
 
-Significant AI assistance, prompts, defect corrections and the team's critical evaluation are documented in **[AI_USAGE.md](AI_USAGE.md)** and `docs/ai-log/AI-001.md`..`AI-056.md`. Follow **[CONTRIBUTING.md](CONTRIBUTING.md)** for English Conventional Commits (enforced by `commitlint`), feature branches targeting `develop`, CI gates and peer review. Released under the **[MIT License](LICENSE)**.
+[AI_USAGE.md](AI_USAGE.md) lists the tools, tasks, prompts, review and changes made by the team. The individual records and test evidence are in [docs/ai-log](docs/ai-log). For example, [AI-021](docs/ai-log/AI-021.md) documents a missing turn counter in an earlier undo implementation and the tests used to verify restoration.
+
+## Contributing
+
+Use English Conventional Commits, branch from `develop` and send a pull request to `develop` for CI and peer review. See the [contributing guide](CONTRIBUTING.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
