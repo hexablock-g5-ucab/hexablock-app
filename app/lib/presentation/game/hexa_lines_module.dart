@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../prism.dart';
 import 'game_notice.dart';
 import 'game_ui_models.dart';
 import 'game_ui_module.dart';
@@ -136,24 +137,11 @@ final class HexaLinesModule
   Widget? buildHeader(BuildContext context, GameViewModel<PlacePiece> vm) {
     final gameState = vm.gameState;
     final streak = gameState is LinesState ? gameState.streak : 0;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Icon(
-            Icons.local_fire_department_rounded,
-            size: 20,
-            color: streak > 0
-                ? const Color(0xffff8656)
-                : Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            context.l10n.lines_streak(streak),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
+    return GameStat(
+      Icons.local_fire_department_rounded,
+      context.l10n.lines_streak(streak),
+      style: scoreStyle(context),
+      color: const Color(0xffff7949),
     );
   }
 
@@ -241,15 +229,29 @@ final class HexaLinesModule
               ),
           ],
         ),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.rotate_right_rounded),
-          onPressed: selectedSlot == null
-              ? null
-              : () {
-                  moveInput.rotateClockwise();
-                  vm.notifyControlsChanged();
-                },
-          label: Text(text.lines_rotate),
+        Center(
+          child: FilledButton.tonalIcon(
+            style: FilledButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+            ),
+            icon: TweenAnimationBuilder<double>(
+              key: ValueKey(rotation),
+              tween: Tween(begin: -1.047, end: 0),
+              duration: motionTime(context, 240),
+              curve: Curves.easeOutCubic,
+              builder: (context, angle, child) =>
+                  Transform.rotate(angle: angle, child: child),
+              child: const Icon(Icons.rotate_right_rounded, size: 20),
+            ),
+            onPressed: selectedSlot == null
+                ? null
+                : () {
+                    moveInput.rotateClockwise();
+                    vm.notifyControlsChanged();
+                  },
+            label: Text(text.lines_rotate),
+          ),
         ),
         GameNotice(
           warning: ui.moveRejected || ui.gestureIgnored,

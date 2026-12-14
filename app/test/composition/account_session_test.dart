@@ -20,6 +20,22 @@ void main() {
       api.thenTheAccountViewIsVisible();
     });
 
+    testWidgets('should_open_settings_from_the_signed_in_profile', (
+      tester,
+    ) async {
+      // Arrange
+      final api = AccountSessionTestApi(tester);
+      await api.givenThePlayerIsSignedIn();
+      await api.givenHomeIsOpen();
+      await api.givenThePlayerOpenedTheProfile();
+
+      // Act
+      await api.whenOpeningAccountSettings();
+
+      // Assert
+      api.thenSettingsAreVisible();
+    });
+
     // A4: without a session the profile keeps the sign-in form
     testWidgets('should_open_the_sign_in_form_when_the_player_is_signed_out', (
       tester,
