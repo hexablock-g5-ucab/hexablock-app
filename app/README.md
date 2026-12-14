@@ -4,6 +4,8 @@ From the repository root, run `flutter pub get`. Then run `flutter run` and `flu
 from `app/`.
 
 - [SuiteComposition](lib/composition/suite_composition.dart) and [AppProviders](lib/composition/app_providers.dart) register **Hexa Lines**, **Hexa Sort** and **Hexa Merge**, decorate all application use cases with `LoggingUseCase`, start shared background audio and connect Settings, Auth and Ranking.
+- [Theme and game indicators](lib/presentation/prism.dart) define the light and dark palettes, animated score and goal ring. Home follows the system theme until the player switches it for the session.
+- [Sort levels](lib/features/levels/sort_levels_screen.dart) show completion stars, the playable level and locked levels. Signed-in players can also open [Settings](lib/features/settings/settings_screen.dart) from their account.
 - [GameScreen](lib/presentation/screens/game_screen.dart) hosts the shared gameplay screen across all variants.
 - [HexBoardView](lib/presentation/game/hex_board_view.dart) renders the shared axial board with per-variant `CellRenderer<TCell>` strategies.
 - [Localization](lib/l10n/) contains the English and Spanish catalogs, switchable live in Settings (`SettingsController`).
