@@ -40,6 +40,20 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('should_localize_theme_toggle_in_$language', (tester) async {
+      await openMenu(tester);
+      expect(
+        find.byTooltip(language == 'es' ? 'Modo oscuro' : 'Dark mode'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('theme-toggle')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byTooltip(language == 'es' ? 'Modo claro' : 'Light mode'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets(
       'should_open_the_lines_game_when_the_lines_card_is_tapped_$language',
       (tester) async {

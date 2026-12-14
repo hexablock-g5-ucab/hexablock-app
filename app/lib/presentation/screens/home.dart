@@ -143,12 +143,8 @@ class _HomeState extends State<_Home> {
           IconButton(
             key: const Key('theme-toggle'),
             tooltip: Theme.of(context).brightness == Brightness.dark
-                ? (Localizations.localeOf(context).languageCode == 'es'
-                      ? 'Modo claro'
-                      : 'Light mode')
-                : (Localizations.localeOf(context).languageCode == 'es'
-                      ? 'Modo oscuro'
-                      : 'Dark mode'),
+                ? text.common_lightMode
+                : text.common_darkMode,
             onPressed: () => widget.changeTheme(
               Theme.of(context).brightness != Brightness.dark,
             ),

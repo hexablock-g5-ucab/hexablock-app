@@ -41,6 +41,7 @@
   "common_chooseGame": "Choose a game",
   "common_comingSoon": "Coming soon",
   "common_continue": "Continue playing",
+  "common_darkMode": "Dark mode",
   "common_defeatTitle": "Game Over",
   "common_languageEnglish": "English",
   "common_languageLabel": "Language",
@@ -75,6 +76,7 @@
       }
     }
   },
+  "common_lightMode": "Light mode",
   "common_nextLevel": "Next level",
   "common_retry": "Retry",
   "common_saveFailed": "Could not save the match. Try again.",
