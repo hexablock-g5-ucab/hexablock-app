@@ -33,7 +33,7 @@ class HexBoardView<TCell extends Object> extends StatefulWidget {
     this.enableTrayDrops = false,
     this.cellKeyPrefix,
     this.cellLabel,
-    this.emptyColor = const Color(0xff336360),
+    this.emptyColor = const Color(0xff303d63),
   });
 
   /// Non-interactive miniature for a game card.
@@ -385,8 +385,10 @@ final class _CellPainter<TCell extends Object> extends CustomPainter {
     switch (cell.content) {
       case Some(value: final content):
         renderer.paint(canvas, cell.coord, content, size);
+        _paintDepth(canvas, size);
       case None():
         canvas.drawRect(Offset.zero & size, Paint()..color = emptyColor);
+        _paintDepth(canvas, size, empty: true);
     }
   }
 
@@ -445,6 +447,62 @@ final class HexLayout {
   }
 }
 
+// Light from the upper left. The lower lip stays inside the hit polygon.
+void _paintDepth(Canvas canvas, Size size, {bool empty = false}) {
+  final rect = Offset.zero & size;
+  final path = const _HexTileClipper().getClip(size);
+  final depth = size.height * (empty ? .065 : .105);
+  final face = path.shift(Offset(0, -depth));
+  final paint = Paint();
+  canvas.save();
+  canvas.clipPath(path);
+  canvas.drawRect(
+    rect,
+    paint
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: empty
+            ? const [Color(0x77050e26), Color(0x06050e26), Color(0x153587eb)]
+            : const [Color(0x88ffffff), Color(0x08ffffff), Color(0x280a1647)],
+      ).createShader(rect),
+  );
+  paint.shader = null;
+  if (!empty) {
+    canvas.save();
+    canvas.clipRect(rect);
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(rect)
+        ..addPath(face, Offset.zero),
+      paint..color = const Color(0x6208133b),
+    );
+    canvas.restore();
+    canvas.drawPath(
+      face,
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width * .034
+        ..color = const Color(0x51ffffff),
+    );
+  }
+  canvas.drawPath(
+    path,
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * .06
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: empty
+            ? const [Color(0x6606122b), Color(0x407091ca)]
+            : const [Color(0xcfffffff), Color(0x18ffffff)],
+      ).createShader(rect),
+  );
+  canvas.restore();
+}
+
 class _HexTileClipper extends CustomClipper<Path> {
   const _HexTileClipper();
 
@@ -474,27 +532,43 @@ class TrayFrame extends StatelessWidget {
         : const Duration(milliseconds: 150),
     curve: Curves.easeOut,
     decoration: BoxDecoration(
-      color: selected ? const Color(0xff123e3d) : const Color(0xffdddacf),
-      borderRadius: BorderRadius.circular(14),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: selected
+            ? const [Color(0xff5851cf), Color(0xff1e2659)]
+            : [
+                Theme.of(context).colorScheme.surfaceContainerHigh,
+                Theme.of(context).colorScheme.surfaceContainerHighest,
+              ],
+      ),
+      borderRadius: BorderRadius.circular(18),
       boxShadow: [
         if (selected)
           const BoxShadow(
-            color: Color(0x40123e3d),
+            color: Color(0x665959ee),
             blurRadius: 8,
             offset: Offset(0, 3),
           ),
       ],
     ),
     foregroundDecoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       border: Border.all(
-        color: selected ? const Color(0xffd9f599) : const Color(0x22123e3d),
+        color: selected ? const Color(0xff69eadf) : const Color(0x406b79b8),
         width: selected ? 3 : 1,
       ),
     ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: child,
+    child: AnimatedScale(
+      scale: selected ? 1.065 : 1,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 230),
+      curve: Curves.easeOutBack,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: child,
+      ),
     ),
   );
 }
@@ -566,6 +640,7 @@ class TileLayer {
     _canvas.translate(-_size.width / 2, -_size.height / 2);
     _canvas.clipPath(_hex);
     renderer.paint(_canvas, from, content, _size);
+    _paintDepth(_canvas, _size);
     if (flash > 0) {
       _canvas.drawPath(
         _hex,

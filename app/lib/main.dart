@@ -10,13 +10,13 @@ import 'composition/persistence_composition.dart';
 import 'composition/suite_composition.dart';
 import 'features/settings/settings_controller.dart';
 import 'l10n/l10n.dart';
+import 'presentation/prism.dart';
 
 part 'presentation/screens/home.dart';
 
-const _paper = Color(0xfff7f4e9);
-const _ink = Color(0xff1e2928);
-const _mint = Color(0xffd9f599);
-const _field = Color(0xff123e3d);
+const _paper = Colors.white;
+
+const _mint = Color(0xffe0faff);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +52,9 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  ThemeMode _mode = ThemeMode.system;
+  void _changeTheme(bool dark) =>
+      setState(() => _mode = dark ? ThemeMode.dark : ThemeMode.light);
   late final AppProviders _fallbackProviders = AppProviders();
   late final AppLifecycleListener _lifecycle;
 
@@ -84,13 +87,12 @@ class _MyAppState extends State<MyApp> {
         supportedLocales: appSupportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: _field),
-          scaffoldBackgroundColor: _paper,
-        ),
+        theme: prismTheme(Brightness.light),
+        darkTheme: prismTheme(Brightness.dark),
+        themeMode: _mode,
         home: child,
       ),
-      child: _Home(providers: resolvedProviders),
+      child: _Home(providers: resolvedProviders, changeTheme: _changeTheme),
     );
   }
 }
@@ -106,7 +108,7 @@ class _PageBody extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 26),
           children: children,
         ),
       ),

@@ -7,15 +7,6 @@ import '../../l10n/l10n.dart';
 import '../leaderboard/leaderboard_ui_models.dart';
 import '../leaderboard/leaderboard_view_model.dart';
 
-// Same values as the private palette in `main.dart` (D11).
-const _paper = Color(0xfff7f4e9);
-const _ink = Color(0xff1e2928);
-const _mint = Color(0xffd9f599);
-const _field = Color(0xff123e3d);
-const _banner = Color(0xffefeae0);
-const _alert = Color(0xffb3261e);
-const _rule = Color(0xffcccfc3);
-
 /// One localized text per leaderboard error (FR-014, D4).
 extension LeaderboardMessages on AppLocalizations {
   String leaderboardError(LeaderboardError error) => switch (error) {
@@ -65,17 +56,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     final text = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         title: Text(
           text.common_leaderboardTitle,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
         bottom: TabBar(
           controller: _tabs,
-          labelColor: _ink,
-          unselectedLabelColor: _ink.withValues(alpha: 0.6),
-          indicatorColor: _field,
+          labelColor: Theme.of(context).colorScheme.onSurface,
+          unselectedLabelColor: Theme.of(context).colorScheme.onSurface
+              .withValues(alpha: 0.6),
+          indicatorColor: Theme.of(context).colorScheme.primary,
           onTap: (index) => unawaited(_vm.selectGame(index)),
           tabs: [
             for (final game in _vm.games)
@@ -108,10 +100,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                       ),
                     Expanded(
                       child: switch (state.status) {
-                        LeaderboardStatus.loading => const Center(
+                        LeaderboardStatus.loading => Center(
                           child: CircularProgressIndicator(
                             key: Key('leaderboard-loading'),
-                            color: _field,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                         LeaderboardStatus.empty => _EmptyBoard(
@@ -163,7 +155,7 @@ class _LevelPicker extends StatelessWidget {
               key: Key('leaderboard-level-${level.value}'),
               label: Text(context.l10n.common_leaderboardLevelLabel(index + 1)),
               selected: level == selected,
-              selectedColor: _mint,
+              selectedColor: Theme.of(context).colorScheme.primaryContainer,
               onSelected: (_) => onSelected(level),
             ),
           ),
@@ -181,7 +173,8 @@ class _RankedRows extends StatelessWidget {
   Widget build(BuildContext context) => ListView.separated(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
     itemCount: rows.length,
-    separatorBuilder: (_, _) => const Divider(height: 1, color: _rule),
+    separatorBuilder: (_, _) =>
+        Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
     itemBuilder: (context, index) => _RankedRow(row: rows[index]),
   );
 }
@@ -209,12 +202,17 @@ class _RankedRow extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: row.rank == 1 ? _mint : _banner,
+              color: row.rank == 1
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : Theme.of(context).colorScheme.surfaceContainerHigh,
               shape: BoxShape.circle,
             ),
             child: Text(
               '${row.rank}',
-              style: const TextStyle(fontWeight: FontWeight.w800, color: _ink),
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -224,16 +222,19 @@ class _RankedRow extends StatelessWidget {
               key: Key('leaderboard-row-name-${row.rank}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 17, color: _ink),
+              style: TextStyle(
+                fontSize: 17,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
           const SizedBox(width: 12),
           Text(
             '${row.score}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: _field,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ],
@@ -255,12 +256,20 @@ class _EmptyBoard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.leaderboard_outlined, size: 48, color: _field),
+          Icon(
+            Icons.leaderboard_outlined,
+            size: 48,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           const SizedBox(height: 12),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, color: _ink, height: 1.4),
+            style: TextStyle(
+              fontSize: 17,
+              color: Theme.of(context).colorScheme.onSurface,
+              height: 1.4,
+            ),
           ),
         ],
       ),
@@ -285,21 +294,24 @@ class _FailedBoard extends StatelessWidget {
     children: [
       Material(
         key: const Key('leaderboard-error'),
-        color: _banner,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline, color: _alert),
+              Icon(
+                Icons.error_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    color: _ink,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.35,
                   ),
                 ),
@@ -312,8 +324,8 @@ class _FailedBoard extends StatelessWidget {
       FilledButton(
         key: const Key('leaderboard-retry'),
         style: FilledButton.styleFrom(
-          backgroundColor: _field,
-          foregroundColor: _paper,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.surface,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -322,7 +334,7 @@ class _FailedBoard extends StatelessWidget {
         onPressed: onRetry,
         child: Text(
           retryLabel,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
     ],

@@ -8,6 +8,23 @@ import 'package:material_ui/material_ui.dart';
 import 'presentation/mothers/view_model_mother.dart';
 
 void main() {
+  testWidgets(
+    'should_keep_dark_mode_when_opening_lines_after_switching_theme',
+    (tester) async {
+      // Arrange
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      // Act
+      await tester.tap(find.byKey(const Key('theme-toggle')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-lines')));
+      await tester.pumpAndSettle();
+      // Assert
+      final context = tester.element(find.byKey(const Key('lines-score')));
+      expect(Theme.of(context).brightness, Brightness.dark);
+    },
+  );
+
   for (final (language, menuTitle) in const [
     ('en', 'Choose a game'),
     ('es', 'Elige un juego'),
