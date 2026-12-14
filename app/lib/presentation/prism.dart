@@ -171,45 +171,101 @@ class AwardStar extends StatelessWidget {
   );
 }
 
+TextStyle scoreStyle(BuildContext context) => TextStyle(
+  fontWeight: FontWeight.w900,
+  fontSize: 20,
+  letterSpacing: -.5,
+  color: Theme.of(context).colorScheme.onSurface,
+);
+
 class ScorePanel extends StatelessWidget {
   const ScorePanel({super.key, required this.score, required this.child});
   final int score;
   final Widget child;
   @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    key: ValueKey(score),
+    duration: motionTime(context, 360),
+    tween: Tween(begin: .86, end: 1),
+    curve: Curves.easeOutBack,
+    builder: (context, t, child) => Transform.scale(scale: t, child: child),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.emoji_events_rounded,
+          size: 28,
+          color: Color(0xffffb328),
+          shadows: [Shadow(color: Color(0xffb66916), offset: Offset(0, 1.5))],
+        ),
+        const SizedBox(width: 7),
+        Flexible(child: child),
+      ],
+    ),
+  );
+}
+
+class GameStat extends StatelessWidget {
+  const GameStat(
+    this.icon,
+    this.label, {
+    super.key,
+    this.color,
+    this.progress,
+    this.style,
+  });
+  final TextStyle? style;
+  final IconData icon;
+  final String label;
+  final Color? color;
+  final double? progress;
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          colors: [scheme.primaryContainer, scheme.secondaryContainer],
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.emoji_events_rounded,
-            color: scheme.onPrimaryContainer,
-            size: 26,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TweenAnimationBuilder<double>(
-              key: ValueKey(score),
-              duration: motionTime(context, 380),
-              tween: Tween(begin: .84, end: 1),
-              curve: Curves.easeOutBack,
-              builder: (context, t, child) => Transform.scale(
-                scale: t,
-                alignment: Alignment.centerLeft,
-                child: child,
+    final accent = color ?? scheme.primary;
+    final glyph = Icon(icon, size: progress == null ? 21 : 15, color: accent);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (progress == null)
+          glyph
+        else
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.square(
+                dimension: 28,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: progress!),
+                  duration: motionTime(context, 420),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, _) => CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 3,
+                    strokeCap: StrokeCap.round,
+                    color: accent,
+                    backgroundColor: accent.withValues(alpha: .17),
+                  ),
+                ),
               ),
-              child: child,
-            ),
+              glyph,
+            ],
           ),
-        ],
-      ),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            label,
+            style:
+                style ??
+                TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
+          ),
+        ),
+      ],
     );
   }
 }

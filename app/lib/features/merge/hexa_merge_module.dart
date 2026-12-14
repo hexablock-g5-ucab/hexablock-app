@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../presentation/prism.dart';
 import '../../presentation/game/game_ui_models.dart';
 import '../../presentation/game/game_ui_module.dart';
 import '../../presentation/game/game_view_model.dart';
@@ -115,28 +116,28 @@ final class HexaMergeModule
     final gameState = vm.gameState;
     if (gameState is! MergeState) return null;
     final text = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Wrap(
-        key: const Key('merge-header'),
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          Chip(
-            key: const Key('merge-target'),
-            label: Text(text.merge_targetLabel(gameState.target)),
+    return Wrap(
+      key: const Key('merge-header'),
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        GameStat(
+          Icons.flag_rounded,
+          text.merge_targetLabel(gameState.target),
+          key: const Key('merge-target'),
+        ),
+        GameStat(
+          Icons.layers_rounded,
+          text.merge_bestTile(gameState.maxTile),
+          key: const Key('merge-best-tile'),
+        ),
+        if (gameState.targetReached)
+          GameStat(
+            Icons.verified_rounded,
+            text.merge_targetReached(gameState.target),
+            key: const Key('merge-target-reached'),
           ),
-          Chip(
-            key: const Key('merge-best-tile'),
-            label: Text(text.merge_bestTile(gameState.maxTile)),
-          ),
-          if (gameState.targetReached)
-            Chip(
-              key: const Key('merge-target-reached'),
-              label: Text(text.merge_targetReached(gameState.target)),
-            ),
-        ],
-      ),
+      ],
     );
   }
 

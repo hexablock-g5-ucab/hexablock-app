@@ -83,6 +83,7 @@ final class SuiteComposition {
       ),
       settingsScreenBuilder: (_) => SettingsScreen(controller: settings),
       authScreenBuilder: (context) => AccountScreen(
+        settingsBuilder: (_) => SettingsScreen(controller: settings),
         createViewModel: auth.createAccountViewModel,
         createSignInViewModel: auth.createSignInViewModel,
         createRegisterViewModel: auth.createRegisterViewModel,

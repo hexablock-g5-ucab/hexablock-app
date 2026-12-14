@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../presentation/prism.dart';
 import '../../presentation/game/game_ui_models.dart';
 import '../../presentation/game/game_ui_module.dart';
 import '../../presentation/game/game_view_model.dart';
@@ -84,55 +85,39 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
     final goal = gameState.goal;
     final progress = goal.progress(gameState);
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return switch (goal) {
+      ScoreGoal(:final target) => GameStat(
+        Icons.flag_rounded,
+        text.sort_scoreGoal(gameState.points, target),
+        progress: progress,
+        key: const Key('sort-goal'),
+      ),
+      ColorsClearedGoal(:final required) => Wrap(
+        key: const Key('sort-goal'),
+        spacing: 12,
+        runSpacing: 6,
         children: [
-          switch (goal) {
-            ScoreGoal(:final target) => Text(
-              text.sort_scoreGoal(gameState.points, target),
-              key: const Key('sort-goal'),
+          for (final entry in required.entries)
+            GameStat(
+              Icons.hexagon_rounded,
+              text.sort_colorProgress(
+                SortPalette.labelOf(entry.key, text),
+                gameState.cleared[entry.key] ?? 0,
+                entry.value,
+              ),
+              color: SortPalette.colorOf(entry.key),
+              key: ValueKey('sort-goal-${entry.key.name}'),
+              progress: entry.value > 0
+                  ? ((gameState.cleared[entry.key] ?? 0) / entry.value).clamp(
+                      0.0,
+                      1.0,
+                    )
+                  : 0,
             ),
-            ColorsClearedGoal(:final required) => Wrap(
-              key: const Key('sort-goal'),
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                for (final entry in required.entries)
-                  Chip(
-                    key: ValueKey('sort-goal-${entry.key.name}'),
-                    avatar: CircleAvatar(
-                      backgroundColor: SortPalette.colorOf(entry.key),
-                    ),
-                    label: Text(
-                      text.sort_colorProgress(
-                        SortPalette.labelOf(entry.key, text),
-                        gameState.cleared[entry.key] ?? 0,
-                        entry.value,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            _ => const SizedBox.shrink(key: Key('sort-goal')),
-          },
-          const SizedBox(height: 6),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: progress),
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) => LinearProgressIndicator(
-              value: value,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
         ],
       ),
-    );
+      _ => const SizedBox.shrink(key: Key('sort-goal')),
+    };
   }
 
   static final _stacks = {

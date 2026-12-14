@@ -110,22 +110,23 @@ class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 6, 18, 26),
                   children: [
-                    ScorePanel(
-                      score: ui.score.value,
-                      child: Text(
-                        text.common_score(ui.score.value),
-                        key: widget.uiModule.scoreKey,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 22,
-                          letterSpacing: -.5,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onPrimaryContainer,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        ScorePanel(
+                          score: ui.score.value,
+                          child: Text(
+                            text.common_score(ui.score.value),
+                            key: widget.uiModule.scoreKey,
+                            style: scoreStyle(context),
+                          ),
                         ),
-                      ),
+                        ?header,
+                      ],
                     ),
-                    ?header,
                     const SizedBox(height: 12),
                     DecoratedBox(
                       decoration: BoxDecoration(
