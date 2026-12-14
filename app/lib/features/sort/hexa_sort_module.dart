@@ -118,7 +118,18 @@ final class HexaSortModule implements GameModule, IGameUiModule<PlaceStack> {
             _ => const SizedBox.shrink(key: Key('sort-goal')),
           },
           const SizedBox(height: 6),
-          LinearProgressIndicator(value: progress),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: progress),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
         ],
       ),
     );

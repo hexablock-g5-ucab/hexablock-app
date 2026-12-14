@@ -14,9 +14,9 @@ final class SortCellRenderer implements CellRenderer<ColorStack> {
   /// Number displayed in the badge: the top-color run that triggers clears.
   static int badgeCountFor(ColorStack cell) => cell.topRun;
 
-  static const Color _tileBase = Color(0xff184b49);
-  static const Color _divider = Color(0xff123e3d);
-  static const Color _badgeFill = Color(0xcc123e3d);
+  static const Color _tileBase = Color(0xff202944);
+  static const Color _divider = Color(0x88414e70);
+  static const Color _badgeFill = Color(0xeb131939);
 
   @override
   void paint(
@@ -62,6 +62,7 @@ final class SortCellRenderer implements CellRenderer<ColorStack> {
       text: TextSpan(
         text: '$count',
         style: TextStyle(
+          fontFamily: 'Roboto',
           color: const Color(0xfff7f4e9),
           fontSize: math.max(10.0, badgeRadius * 1.05),
           fontWeight: FontWeight.bold,
