@@ -24,11 +24,11 @@ final class LinesCellRenderer implements CellRenderer<TileColor> {
   ]) => canvas.drawRect(Offset.zero & size, Paint()..color = _colorOf(cell));
 
   static Color _colorOf(TileColor color) => switch (color) {
-    TileColor.red => const Color(0xffea826f),
-    TileColor.blue => const Color(0xff8bd2ea),
-    TileColor.green => const Color(0xffd9f599),
-    TileColor.yellow => const Color(0xffffcf68),
-    TileColor.purple => const Color(0xffcbb4ec),
+    TileColor.red => const Color(0xffff6479),
+    TileColor.blue => const Color(0xff49caff),
+    TileColor.green => const Color(0xff4ce3a6),
+    TileColor.yellow => const Color(0xffffcb47),
+    TileColor.purple => const Color(0xffb494ff),
   };
 }
 
@@ -136,7 +136,25 @@ final class HexaLinesModule
   Widget? buildHeader(BuildContext context, GameViewModel<PlacePiece> vm) {
     final gameState = vm.gameState;
     final streak = gameState is LinesState ? gameState.streak : 0;
-    return Text(context.l10n.lines_streak(streak));
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Icon(
+            Icons.local_fire_department_rounded,
+            size: 20,
+            color: streak > 0
+                ? const Color(0xffff8656)
+                : Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            context.l10n.lines_streak(streak),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -223,14 +241,15 @@ final class HexaLinesModule
               ),
           ],
         ),
-        OutlinedButton(
+        OutlinedButton.icon(
+          icon: const Icon(Icons.rotate_right_rounded),
           onPressed: selectedSlot == null
               ? null
               : () {
                   moveInput.rotateClockwise();
                   vm.notifyControlsChanged();
                 },
-          child: Text(text.lines_rotate),
+          label: Text(text.lines_rotate),
         ),
         GameNotice(
           warning: ui.moveRejected || ui.gestureIgnored,

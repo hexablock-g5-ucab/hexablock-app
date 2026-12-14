@@ -87,6 +87,7 @@ Record additional tools when they are actually used. If the interface does not i
 | [AI-056](docs/ai-log/AI-056.md) | 2026-12-10 | Role B / Delivery documentation | Antigravity (Gemini 4 Neon, Medium) | Remove stale `state serializer` (`EXTENSIBILITY.md`), `pending UC-002` (`RULES.md`) and `Riverpod` (`class-diagram-app.html` sidebar) mentions and update `README.md` AI-log range to `AI-056` | docs, README.md, [PR #69](https://github.com/hexablock-g5-ucab/hexablock-app/pull/69) | N/A (documentation only) |
 | [AI-057](docs/ai-log/AI-057.md) | 2026-12-13 | App presentation | OpenAI Codex | Animate board changes, illustrate game cards and preview Lines drops | app/lib, app/test/widget_test.dart | AI-assisted UI and widget test |
 | [AI-058](docs/ai-log/AI-058.md) | 2026-12-13 | Defense documentation | OpenAI Codex | Check the README against the assignment, clarify the walkthroughs and refresh the screenshots | README.md, docs/screenshots | N/A (documentation) |
+| [AI-059](docs/ai-log/AI-059.md) | 2026-12-13 | Visual preview | OpenAI Codex | Refresh the three games, themes and animated feedback | app, release workflow | Widget tests and visual review |
 
 ## Entry template (copy to `docs/ai-log/AI-xxx.md`)
 

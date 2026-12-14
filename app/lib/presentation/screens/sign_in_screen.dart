@@ -12,9 +12,9 @@ part 'register_screen.dart';
 // Same values as the private palette in `main.dart` (D7).
 const _paper = Color(0xfff7f4e9);
 const _ink = Color(0xff1e2928);
-const _mint = Color(0xffd9f599);
-const _field = Color(0xff123e3d);
-const _banner = Color(0xffefeae0);
+const _mint = Color(0xffd7eaff);
+const _field = Color(0xff5145cd);
+const _banner = Color(0xffffe6e6);
 const _alert = Color(0xffb3261e);
 
 /// One localized text per field error, form error and notice (FR-014, D4).
@@ -119,7 +119,7 @@ class _SignInScreenState extends State<SignInScreen> {
       final notice = _notice;
       final formError = form.formError;
       return Scaffold(
-        appBar: AppBar(backgroundColor: _paper, foregroundColor: _ink),
+        appBar: AppBar(),
         body: _AuthPage(
           children: [
             _AuthTitle(text.auth_signInTitle),
@@ -230,7 +230,6 @@ class _AuthTitle extends StatelessWidget {
     style: const TextStyle(
       fontSize: 40,
       fontWeight: FontWeight.w800,
-      color: _ink,
       letterSpacing: -1.8,
     ),
   );

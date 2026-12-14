@@ -2,6 +2,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../presentation/prism.dart';
 import 'sort_levels_view_model.dart';
 
 /// Displays Hexa Sort levels with progressive lock/completion state and opens
@@ -23,10 +24,6 @@ class SortLevelsScreen extends StatefulWidget {
 
 class _SortLevelsScreenState extends State<SortLevelsScreen> {
   late final SortLevelsViewModel _vm;
-
-  static const Color _cardUnlocked = Color(0xffefeae0);
-  static const Color _cardCompleted = Color(0xffd9f599);
-  static const Color _cardLocked = Color(0xffdddacf);
 
   @override
   void initState() {
@@ -119,6 +116,22 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(
+                        begin: 0,
+                        end: _vm.items.isEmpty
+                            ? 0
+                            : _vm.completedCount / _vm.items.length,
+                      ),
+                      duration: motionTime(context, 650),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => LinearProgressIndicator(
+                        value: value,
+                        minHeight: 9,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -128,7 +141,7 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            childAspectRatio: 1.5,
+                            mainAxisExtent: 114,
                           ),
                       itemBuilder: (context, index) =>
                           _buildLevelCard(context, _vm.items[index]),
@@ -145,11 +158,17 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
 
   Widget _buildLevelCard(BuildContext context, SortLevelItem item) {
     final text = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
     final cardColor = item.isCompleted
-        ? _cardCompleted
-        : (item.isUnlocked ? _cardUnlocked : _cardLocked);
+        ? scheme.tertiaryContainer
+        : (item.isUnlocked
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHigh);
     return Card(
       color: cardColor,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      elevation: item.isUnlocked ? 3 : 0,
       margin: EdgeInsets.zero,
       child: InkWell(
         key: ValueKey('sort-level-${item.levelId.value}'),
@@ -163,15 +182,17 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    text.sort_levelLabel(item.order),
-                    style: Theme.of(context).textTheme.titleMedium,
+                  Expanded(
+                    child: Text(
+                      text.sort_levelLabel(item.order),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w900),
+                    ),
                   ),
                   if (item.isCompleted)
-                    Icon(
-                      Icons.check_circle,
+                    AwardStar(
                       key: ValueKey('sort-level-done-${item.levelId.value}'),
-                      size: 20,
+                      size: 28,
                     )
                   else if (!item.isUnlocked)
                     Icon(

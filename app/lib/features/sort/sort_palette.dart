@@ -6,11 +6,11 @@ import '../../l10n/l10n.dart';
 /// Color and localized label mapping for Hexa Sort stacks.
 abstract final class SortPalette {
   static Color colorOf(TileColor color) => switch (color) {
-    TileColor.red => const Color(0xffea826f),
-    TileColor.blue => const Color(0xff8bd2ea),
-    TileColor.green => const Color(0xff67c27c),
-    TileColor.yellow => const Color(0xffffcf68),
-    TileColor.purple => const Color(0xffcbb4ec),
+    TileColor.red => const Color(0xffff6479),
+    TileColor.blue => const Color(0xff49caff),
+    TileColor.green => const Color(0xff4ce3a6),
+    TileColor.yellow => const Color(0xffffcb47),
+    TileColor.purple => const Color(0xffb494ff),
   };
 
   static String labelOf(TileColor color, AppLocalizations text) =>
