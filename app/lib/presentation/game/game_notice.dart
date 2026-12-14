@@ -13,24 +13,25 @@ class GameNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final (background, border, ink, icon) = warning
         ? (
-            const Color(0xffffe9dc),
-            const Color(0xffe99c73),
-            const Color(0xff82381c),
+            scheme.errorContainer,
+            scheme.error,
+            scheme.onErrorContainer,
             Icons.error_outline,
           )
         : positive
         ? (
-            const Color(0xffe6f7bd),
-            const Color(0xff9bc85a),
-            const Color(0xff214a26),
+            scheme.tertiaryContainer,
+            scheme.tertiary,
+            scheme.onTertiaryContainer,
             Icons.check_circle_outline,
           )
         : (
-            const Color(0xffe4efeb),
-            const Color(0xff9fbfb6),
-            const Color(0xff164d46),
+            scheme.surfaceContainerHigh,
+            scheme.outlineVariant,
+            scheme.onSurface,
             Icons.info_outline,
           );
     return Semantics(

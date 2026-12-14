@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../game/game_view_model.dart';
+import '../prism.dart';
 import '../game/game_ui_module.dart';
 
 /// Shared gameplay screen delegating title, header, board rendering and
@@ -29,8 +30,6 @@ class GameScreen<TMove> extends StatefulWidget {
 class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
   late final GameViewModel<TMove> _vm;
   bool _advancing = false;
-
-  static const Color _field = Color(0xff123e3d);
 
   @override
   void initState() {
@@ -109,17 +108,49 @@ class _GameScreenState<TMove> extends State<GameScreen<TMove>> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 26),
                   children: [
-                    Text(
-                      text.common_score(ui.score.value),
-                      key: widget.uiModule.scoreKey,
-                      style: Theme.of(context).textTheme.headlineMedium,
+                    ScorePanel(
+                      score: ui.score.value,
+                      child: Text(
+                        text.common_score(ui.score.value),
+                        key: widget.uiModule.scoreKey,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 22,
+                          letterSpacing: -.5,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onPrimaryContainer,
+                        ),
+                      ),
                     ),
                     ?header,
                     const SizedBox(height: 12),
-                    ColoredBox(
-                      color: _field,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: const RadialGradient(
+                          center: Alignment(-.3, -.5),
+                          radius: 1.15,
+                          colors: [
+                            Color(0xff37466d),
+                            Color(0xff141c39),
+                            Color(0xff090e22),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: const Color(0x557687be),
+                          width: 1.5,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x33071438),
+                            blurRadius: 16,
+                            offset: Offset(0, 7),
+                          ),
+                        ],
+                      ),
                       child: AspectRatio(
                         aspectRatio: 1,
                         child: widget.uiModule.buildBoard(_vm),
@@ -194,13 +225,15 @@ class _OutcomeBanner extends StatelessWidget {
     final text = context.l10n;
     return Card(
       key: panelKey,
-      color: const Color(0xffefeae0),
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (panelKey == const Key('victory-panel'))
+              const AwardStar(size: 52),
             Text(title, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(text.common_score(score)),
