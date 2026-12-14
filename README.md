@@ -10,17 +10,23 @@ HexaBlock Suite is a Flutter / Dart 3 puzzle application built on **one generic 
 
 ## Screenshots
 
-Rendered from the Flutter app in a phone-sized viewport.
+**Version 1.0.2** adds light and dark themes. Tap the sun or moon on Home to switch during a session. The board keeps its full width on short screens. Scroll down to reach the tray when needed.
 
 | Home & game selector | Hexa Lines | Hexa Sort (10 levels) | Hexa Merge (1-move undo) |
 | :---: | :---: | :---: | :---: |
 | ![Home game selector](docs/screenshots/home-en.png) | ![Hexa Lines gameplay](docs/screenshots/lines-gameplay.png) | ![Hexa Sort gameplay](docs/screenshots/sort-gameplay.png) | ![Hexa Merge gameplay](docs/screenshots/merge-gameplay.png) |
 
-Additional UI views: [Home in Spanish](docs/screenshots/home-es.png) · [Hexa Sort level selector](docs/screenshots/sort-levels.png)
+| Home in Spanish | Sort level path | Signed-in account | Audio and language |
+| :---: | :---: | :---: | :---: |
+| ![Light theme with the three games](docs/screenshots/home-es.png) | ![Stars mark completed levels along the Sort path](docs/screenshots/sort-levels.png) | ![Signed-in profile with a shortcut to Settings](docs/screenshots/account.png) | ![Mute switch and language options](docs/screenshots/settings.png) |
+
+Flutter rendered these screens at 390 × 844 logical pixels using a simulated session and sample progress. Each star marks one completed level. The ring next to a goal shows progress during play.
 
 ## Getting started
 
 To play on Android, download `app-release.apk` from the [GitHub releases page](https://github.com/hexablock-g5-ucab/hexablock-app/releases/latest) and install it on a device.
+
+For release candidates, tags containing `-rc.` produce **HexaBlock Preview** (`com.ucab.hexablock.preview`). It can coexist with the stable app and keeps separate local data. To test this checkout locally, set `HEXABLOCK_PREVIEW=true` in the build environment before running Flutter.
 
 To run from source, install Flutter stable with Dart 3.14 or a compatible later Dart 3 release, the Android SDK and the NDK version requested by Gradle. Start an emulator or connect a device with USB debugging enabled. Run `flutter doctor` to check the toolchain. Node.js and npm are used to install the repository's Git hooks.
 
