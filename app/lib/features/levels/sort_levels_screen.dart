@@ -105,47 +105,29 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                   children: [
-                    Text(
-                      text.sort_levelsProgress(
-                        _vm.completedCount,
-                        _vm.items.length,
-                      ),
-                      key: const Key('sort-levels-progress'),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(
-                        begin: 0,
-                        end: _vm.items.isEmpty
+                    Center(
+                      child: GameStat(
+                        Icons.auto_awesome_rounded,
+                        text.sort_levelsProgress(
+                          _vm.completedCount,
+                          _vm.items.length,
+                        ),
+                        key: const Key('sort-levels-progress'),
+                        progress: _vm.items.isEmpty
                             ? 0
                             : _vm.completedCount / _vm.items.length,
                       ),
-                      duration: motionTime(context, 650),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, value, _) => LinearProgressIndicator(
-                        value: value,
-                        minHeight: 9,
-                        borderRadius: BorderRadius.circular(10),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final (i, item) in _vm.items.indexed)
+                      _LevelStop(
+                        item: item,
+                        index: i,
+                        last: i == _vm.items.length - 1,
+                        open: () => _openLevel(item.setup),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _vm.items.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            mainAxisExtent: 114,
-                          ),
-                      itemBuilder: (context, index) =>
-                          _buildLevelCard(context, _vm.items[index]),
-                    ),
                   ],
                 ),
               ),
@@ -155,65 +137,175 @@ class _SortLevelsScreenState extends State<SortLevelsScreen> {
       ),
     );
   }
+}
 
-  Widget _buildLevelCard(BuildContext context, SortLevelItem item) {
-    final text = context.l10n;
+class _LevelStop extends StatelessWidget {
+  const _LevelStop({
+    required this.item,
+    required this.index,
+    required this.last,
+    required this.open,
+  });
+  final SortLevelItem item;
+  final int index;
+  final bool last;
+  final VoidCallback open;
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final cardColor = item.isCompleted
-        ? scheme.tertiaryContainer
-        : (item.isUnlocked
-              ? scheme.primaryContainer
-              : scheme.surfaceContainerHigh);
-    return Card(
-      color: cardColor,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      elevation: item.isUnlocked ? 3 : 0,
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        key: ValueKey('sort-level-${item.levelId.value}'),
-        onTap: item.isUnlocked ? () => _openLevel(item.setup) : null,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      text.sort_levelLabel(item.order),
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w900),
-                    ),
-                  ),
-                  if (item.isCompleted)
-                    AwardStar(
-                      key: ValueKey('sort-level-done-${item.levelId.value}'),
-                      size: 28,
-                    )
-                  else if (!item.isUnlocked)
-                    Icon(
-                      Icons.lock,
-                      key: ValueKey('sort-level-locked-${item.levelId.value}'),
-                      size: 20,
-                    ),
-                ],
+    final text = context.l10n;
+    final done = item.isCompleted;
+    final playable = item.isUnlocked;
+    final left = index.isEven;
+    final palette = done
+        ? const [Color(0xff21cba5), Color(0xff007968)]
+        : playable
+        ? const [Color(0xff9384ff), Color(0xff4932c4)]
+        : [scheme.surfaceContainerHighest, scheme.surfaceContainerHigh];
+    final label = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: left
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      children: [
+        Text(
+          text.sort_levelLabel(item.order),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: playable ? scheme.onSurface : scheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          done
+              ? text.sort_levelCompleted
+              : playable
+              ? text.lines_play
+              : text.sort_levelLocked,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: playable ? scheme.primary : scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+    final token = TweenAnimationBuilder<double>(
+      duration: motionTime(context, 350 + index.clamp(0, 8) * 45),
+      curve: Curves.easeOutBack,
+      tween: Tween(begin: .75, end: 1),
+      builder: (context, t, child) => Transform.scale(scale: t, child: child),
+      child: Container(
+        width: 70,
+        height: 70,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: palette,
+          ),
+          border: Border.all(
+            width: 2,
+            color: Colors.white.withValues(alpha: .42),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: playable
+                  ? palette.last.withValues(alpha: .34)
+                  : scheme.outlineVariant,
+              offset: const Offset(0, 4),
+            ),
+            if (playable)
+              BoxShadow(
+                color: palette.first.withValues(alpha: .32),
+                blurRadius: 22,
               ),
-              Text(
-                item.isCompleted
-                    ? text.sort_levelCompleted
-                    : (item.isUnlocked
-                          ? text.lines_play
-                          : text.sort_levelLocked),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+          ],
+        ),
+        child: Center(
+          child: done
+              ? AwardStar(
+                  key: ValueKey('sort-level-done-${item.levelId.value}'),
+                  size: 43,
+                )
+              : playable
+              ? const Icon(
+                  Icons.play_arrow_rounded,
+                  size: 44,
+                  color: Colors.white,
+                )
+              : Icon(
+                  Icons.lock_rounded,
+                  key: ValueKey('sort-level-locked-${item.levelId.value}'),
+                  color: scheme.outline,
+                  size: 23,
+                ),
+        ),
+      ),
+    );
+    return CustomPaint(
+      painter: _Trail(left, index == 0, last, scheme.outlineVariant),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: ValueKey('sort-level-${item.levelId.value}'),
+          borderRadius: BorderRadius.circular(48),
+          onTap: playable ? open : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Row(
+              textDirection: left ? TextDirection.ltr : TextDirection.rtl,
+              children: [
+                const Spacer(flex: 3),
+                Expanded(flex: 4, child: Center(child: token)),
+                Expanded(flex: 8, child: label),
+                const Spacer(),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+// Match the centre of the token's flex column on alternating rows.
+class _Trail extends CustomPainter {
+  const _Trail(this.left, this.first, this.last, this.color);
+  final bool left, first, last;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width * (left ? 5 : 11) / 16;
+    final mid = size.width / 2;
+    final y = size.height / 2;
+    final path = Path();
+    if (!first) {
+      path
+        ..moveTo(mid, 0)
+        ..cubicTo(x, 12, x, y - 24, x, y);
+    }
+    if (!last) {
+      path
+        ..moveTo(x, y)
+        ..cubicTo(x, y + 24, x, size.height - 12, mid, size.height);
+    }
+    final paint = Paint()..color = color;
+    for (final section in path.computeMetrics()) {
+      for (double d = 4; d < section.length; d += 10) {
+        final point = section.getTangentForOffset(d);
+        if (point != null) canvas.drawCircle(point.position, 2.4, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Trail old) =>
+      left != old.left ||
+      first != old.first ||
+      last != old.last ||
+      color != old.color;
 }

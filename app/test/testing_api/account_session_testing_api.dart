@@ -243,6 +243,14 @@ final class AccountSessionTestApi {
     return this;
   }
 
+  Future<void> whenOpeningAccountSettings() =>
+      _tap(const Key('account-settings'));
+
+  void thenSettingsAreVisible() {
+    expect(find.byKey(const Key('settings-mute-switch')), findsOneWidget);
+    expect(find.byKey(const Key('settings-lang-system')), findsOneWidget);
+  }
+
   // Helpers
 
   String? _textOf(Key key) => (_tester.widget(find.byKey(key)) as Text).data;

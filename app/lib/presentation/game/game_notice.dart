@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../prism.dart';
+
 class GameNotice extends StatelessWidget {
   const GameNotice({
     super.key,
@@ -14,54 +16,44 @@ class GameNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final (background, border, ink, icon) = warning
-        ? (
-            scheme.errorContainer,
-            scheme.error,
-            scheme.onErrorContainer,
-            Icons.error_outline,
-          )
+    final dark = scheme.brightness == Brightness.dark;
+    final (ink, icon) = warning
+        ? (scheme.error, Icons.error_outline_rounded)
         : positive
         ? (
-            scheme.tertiaryContainer,
-            scheme.tertiary,
-            scheme.onTertiaryContainer,
-            Icons.check_circle_outline,
+            dark ? const Color(0xff62e3b5) : const Color(0xff007759),
+            Icons.auto_awesome_rounded,
           )
-        : (
-            scheme.surfaceContainerHigh,
-            scheme.outlineVariant,
-            scheme.onSurface,
-            Icons.info_outline,
-          );
+        : (scheme.onSurfaceVariant, Icons.tips_and_updates_outlined);
     return Semantics(
       liveRegion: true,
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: background,
-          border: Border.all(color: border),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 19, color: ink),
-            const SizedBox(width: 8),
-            Flexible(
-              child: DefaultTextStyle.merge(
-                style: TextStyle(
-                  color: ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        child: TweenAnimationBuilder<double>(
+          key: ValueKey((warning, positive)),
+          duration: motionTime(context, 300),
+          curve: Curves.easeOutBack,
+          tween: Tween(begin: 0, end: 1),
+          builder: (context, t, child) =>
+              Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: ink),
+              const SizedBox(width: 7),
+              Flexible(
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                  child: child,
                 ),
-                child: child,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

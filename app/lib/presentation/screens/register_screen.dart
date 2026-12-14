@@ -56,7 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final form = _vm.state;
       final formError = form.formError;
       return Scaffold(
-        appBar: AppBar(backgroundColor: _paper, foregroundColor: _ink),
+        appBar: AppBar(),
         body: _AuthPage(
           children: [
             _AuthTitle(text.auth_registerTitle),

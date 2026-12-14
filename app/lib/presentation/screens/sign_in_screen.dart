@@ -9,7 +9,6 @@ import '../auth/sign_in_view_model.dart';
 part 'account_screen.dart';
 part 'register_screen.dart';
 
-// Same values as the private palette in `main.dart` (D7).
 const _paper = Color(0xfff7f4e9);
 const _ink = Color(0xff1e2928);
 const _mint = Color(0xffd7eaff);
@@ -283,9 +282,25 @@ class _AuthTextField extends StatelessWidget {
             ? null
             : context.l10n.authFieldError(message),
         errorMaxLines: 3,
-        border: const OutlineInputBorder(),
-        focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: _field, width: 2),
+        prefixIcon: Icon(
+          obscure
+              ? Icons.lock_outline_rounded
+              : keyboardType == TextInputType.emailAddress
+              ? Icons.alternate_email_rounded
+              : Icons.person_outline_rounded,
+        ),
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainer,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 2,
+          ),
         ),
       ),
     );
@@ -309,7 +324,7 @@ class _AuthBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: color,
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(26),
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -349,7 +364,7 @@ class _AuthSubmitButton extends StatelessWidget {
       backgroundColor: _field,
       foregroundColor: _paper,
       minimumSize: const Size.fromHeight(52),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
     ),
     onPressed: busy ? null : onPressed,
     child: busy
