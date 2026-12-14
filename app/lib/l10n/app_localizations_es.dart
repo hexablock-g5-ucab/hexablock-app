@@ -121,6 +121,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_continue => 'Seguir jugando';
 
   @override
+  String get common_darkMode => 'Modo oscuro';
+
+  @override
   String get common_defeatTitle => 'Fin de la partida';
 
   @override
@@ -164,6 +167,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String common_levelsProgress(int count) {
     return '$count completados';
   }
+
+  @override
+  String get common_lightMode => 'Modo claro';
 
   @override
   String get common_nextLevel => 'Siguiente nivel';

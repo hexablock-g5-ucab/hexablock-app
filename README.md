@@ -88,7 +88,7 @@ For a fourth variant such as Hexa Fill, implement typed rules and a factory, the
 
 ## Class model
 
-The four-layer design covers 198 classes and 446 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
+The four-layer design covers 203 classes and 451 relationships. Yellow identifies domain classes, purple application, green interfaces and blue infrastructure.
 
 [![Complete layered class diagram. Open the vector PDF](docs/diagrams/class-diagram-app-preview.png)](docs/diagrams/class-diagram-app.pdf)
 

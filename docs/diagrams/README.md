@@ -8,6 +8,8 @@ Download the HTML from GitHub and open it locally to search classes, inspect mem
 
 [Companion api model](https://github.com/hexablock-g5-ucab/hexablock-api/blob/develop/docs/diagrams/README.md)
 
+The [presentation widgets](../../app/lib/presentation/prism.dart) appear under **Inicio, premios e indicadores**. Home uses `VariantPanel` and `BoardPreview`. The shared game screen uses `ScorePanel` and shows `AwardStar` on victory. Each game module uses `GameStat` for the streak, goals or tile values. The Sort path also uses `GameStat` and `AwardStar` for progress and completed levels.
+
 ## Design contracts
 
 **Engine**
