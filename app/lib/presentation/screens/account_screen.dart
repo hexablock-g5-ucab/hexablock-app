@@ -12,6 +12,7 @@ class AccountScreen extends StatefulWidget {
     required this.createRegisterViewModel,
     required this.onSignedIn,
     required this.onSignedOut,
+    this.settingsBuilder,
   });
 
   final AccountViewModel Function() createViewModel;
@@ -19,6 +20,7 @@ class AccountScreen extends StatefulWidget {
   final RegisterViewModel Function() createRegisterViewModel;
   final VoidCallback onSignedIn;
   final VoidCallback onSignedOut;
+  final WidgetBuilder? settingsBuilder;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -77,20 +79,88 @@ class _AccountScreenState extends State<AccountScreen> {
       appBar: const _AccountAppBar(),
       body: _AuthPage(
         children: [
-          _AuthTitle(text.auth_signInTitle),
-          const SizedBox(height: 6),
-          Text(
-            text.auth_signInSubtitle,
-            style: const TextStyle(fontSize: 18, height: 1.4),
-          ),
-          const SizedBox(height: 22),
-          _AuthBanner(
-            key: const Key('account-status'),
-            color: _mint,
-            icon: Icons.verified_user_outlined,
-            message: text.auth_signedInStatus,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(32),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xff6a4fdc), Color(0xff28205e)],
+              ),
+            ),
+            child: Column(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Color(0x30ffffff),
+                  radius: 34,
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 48,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  text.auth_signInTitle,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.verified_rounded,
+                      size: 20,
+                      color: Color(0xff7affd2),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        text.auth_signedInStatus,
+                        key: const Key('account-status'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
+          Text(
+            text.auth_signInSubtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (widget.settingsBuilder case final builder?) ...[
+            ListTile(
+              key: const Key('account-settings'),
+              leading: const Icon(Icons.tune_rounded),
+              title: Text(text.common_settingsTitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              onTap: account.isBusy
+                  ? null
+                  : () => Navigator.of(context)
+                        .push<void>(MaterialPageRoute<void>(builder: builder)),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (account.signOutFailed) ...[
             _AuthBanner(
               key: const Key('account-sign-out-error'),
@@ -101,11 +171,21 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             const SizedBox(height: 18),
           ],
-          _AuthSubmitButton(
-            buttonKey: const Key('account-sign-out'),
-            label: text.auth_signOutAction,
-            busy: account.isBusy,
-            onPressed: _signOut,
+          Center(
+            child: TextButton.icon(
+              key: const Key('account-sign-out'),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              icon: account.isBusy
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.logout_rounded),
+              label: Text(text.auth_signOutAction),
+              onPressed: account.isBusy ? null : _signOut,
+            ),
           ),
         ],
       ),
@@ -120,6 +200,5 @@ class _AccountAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context) =>
-      AppBar(backgroundColor: _paper, foregroundColor: _ink);
+  Widget build(BuildContext context) => AppBar();
 }
