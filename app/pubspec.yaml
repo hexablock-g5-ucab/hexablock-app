@@ -40,7 +40,7 @@ dependencies:
     path: ../packages/hexa_infrastructure
   dio: ^5.11.1 # ADR-0004, composition root builds the client
   flutter_secure_storage: ^11.2.0 # ADR-0005
-  drift: ^2.35.4 # ADR-0006, the composition takes a QueryExecutor
+  drift: ^2.36.0 # ADR-0006, the composition takes a QueryExecutor
   path_provider: ^2.1.6 # ADR-0006, documents directory for the database file
   flutter:
     sdk: flutter
